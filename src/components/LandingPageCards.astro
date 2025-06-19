@@ -1,5 +1,5 @@
 ---
-const {icon, text, buttonText} = Astro.props;
+const {icon, altText, text, buttonText} = Astro.props;
 ---
 
     <div class="relative group w-96 h-[471px] rounded-[20px] p-[2px] overflow-hidden border-gradient-outer">
@@ -10,7 +10,7 @@ const {icon, text, buttonText} = Astro.props;
           <div class="order-first w-24 h-24 relative rounded-[20px] overflow-hidden">
             <div class="absolute inset-0 rounded-[20px] bg-gradient-to-br from-slate-800/60 to-gray-700/60 backdrop-blur-[2px] z-0"></div>
 
-            <img src={icon} alt="Binary Tree Icon" class="absolute inset-0 m-auto w-16 h-16 object-contain z-10"/>
+            <img src={icon} alt={altText} class="absolute inset-0 m-auto w-16 h-16 object-contain z-10"/>
 
             <div class="absolute bottom-0 left-0 w-full h-[2px] bg-gradient-to-r from-transparent via-[#6E5FCB] to-transparent z-20"></div>
             </div>
