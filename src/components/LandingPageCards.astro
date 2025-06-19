@@ -1,1 +1,95 @@
+---
+const {icon, text, buttonText} = Astro.props;
+---
 
+<div class="bg-[#0c0c1a] px-10 py-10">
+    <div class="relative group w-96 h-[471px] rounded-[20px] p-[2px] overflow-hidden border-gradient-outer">
+      
+      <div class="w-full h-full rounded-[18px] bg-gradient-to-br from-slate-800/10 to-gray-700/10 backdrop-blur-[2px] z-10 relative">
+        <div class="flex flex-col justify-between w-80 absolute left-[37px] top-[32.5px] items-center gap-15 z-10">
+
+          <div class="order-first w-24 h-24 relative rounded-[20px] overflow-hidden">
+            <div class="absolute inset-0 rounded-[20px] bg-gradient-to-br from-slate-800/60 to-gray-700/60 backdrop-blur-[2px] z-0"></div>
+
+            <img src={icon} alt="Binary Tree Icon" class="absolute inset-0 m-auto w-16 h-16 object-contain z-10"/>
+
+            <div class="absolute bottom-0 left-0 w-full h-[2px] bg-gradient-to-r from-transparent via-[#6E5FCB] to-transparent z-20"></div>
+            </div>
+           
+          <div class="self-stretch text-center text-stone-300 text-2xl font-normal font-['Inter']">
+            {text}                                              
+            </div>
+
+          <div class="order-last relative w-80 h-16 button-gradient-border">
+            <div class="absolute inset-0 rounded-2xl bg-gradient-to-b from-[#2e2e44] to-[#3f3f57]"></div>
+            <div class="relative h-full px-20 py-3.5 flex items-center justify-center text-white text-2xl font-normal font-['Poppins'] z-10">
+              {buttonText}
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <style>
+  .border-gradient-outer::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    padding: 2px;
+    border-radius: 20px;
+    background: linear-gradient(135deg, rgba(36, 35, 55, 0.5), #6E5FCB, #232234);
+    mask:
+      linear-gradient(#fff 0 0) content-box,
+      linear-gradient(#fff 0 0);
+    -webkit-mask:
+      linear-gradient(#fff 0 0) content-box,
+      linear-gradient(#fff 0 0);
+    mask-composite: exclude;
+    -webkit-mask-composite: xor;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .icon-gradient-border::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    padding: 2px;
+    border-radius: 20px;
+    background: linear-gradient(135deg, rgba(36, 35, 55, 0.5), #6E5FCB, #232234);
+    mask:
+      linear-gradient(#fff 0 0) content-box,
+      linear-gradient(#fff 0 0);
+    -webkit-mask:
+      linear-gradient(#fff 0 0) content-box,
+      linear-gradient(#fff 0 0);
+    mask-composite: exclude;
+    -webkit-mask-composite: xor;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  .button-gradient-border::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    padding: 2px;
+    border-radius: 1rem; /* rounded-2xl */
+    background: linear-gradient(135deg, #2e2e44, #6E5FCB, #2e2e44);
+    mask:
+      linear-gradient(#fff 0 0) content-box,
+      linear-gradient(#fff 0 0);
+    -webkit-mask:
+      linear-gradient(#fff 0 0) content-box,
+      linear-gradient(#fff 0 0);
+    mask-composite: exclude;
+    -webkit-mask-composite: xor;
+    pointer-events: none;
+    z-index: 0;
+    transition: all 0.3s ease;
+  }
+
+</style>
