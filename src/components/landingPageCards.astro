@@ -16,9 +16,8 @@ const {icon, altText, text, buttonText, buttonTarget} = Astro.props;
                 {text}                                              
             </div>
 
-            <button class="order-last relative w-80 h-16 border-mask mx-18" onclick={buttonTarget}>
-                <div class="absolute inset-0 rounded-2xl bg-gradient-to-b from-[#2e2e44] to-[#3f3f57] pointer-events-none"></div>
-                <div class="relative h-full px-20 py-3.5 flex items-center justify-center text-white text-2xl font-normal font-['Poppins'] z-10">
+            <button class="order-last relative rounded-2xl p-[2px] overflow-hidden w-80 h-16 border-mask before:absolute before:inset-0 before:p-[2px] before:rounded-2xl before:bg-linear-to-r before:from-[#6E6EA1] before:[#29293B] before:pointer-events-none before:z-0" onclick={buttonTarget}>
+                <div class="relative h-full flex items-center justify-center text-white text-xl font-['Poppins'] z-10 bg-linear-to-b from-[#21212E] to-[#686894] rounded-2xl">
                     {buttonText}
                 </div>
           </button>
