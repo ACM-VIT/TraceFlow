@@ -1,9 +1,5 @@
 ---
 import "../styles/arrayContainer.css";
-
-import { getArray } from "../cache/dataCache";
-const arr = getArray();
-const jsonData = JSON.stringify(arr);
 ---
 
 
@@ -17,8 +13,13 @@ const jsonData = JSON.stringify(arr);
 </div>
 
 <script type="module">
+    import {gsap} from "/node_modules/gsap";
 
     function renderBoxes() {
+
+        const stored = localStorage.getItem("cachedArray");
+        const array = stored ? JSON.parse(stored) : [];
+
         const boxContainer = document.getElementById("box-container");
         const iContainer = document.getElementById("i-container");
 
@@ -36,11 +37,18 @@ const jsonData = JSON.stringify(arr);
             iCount.textContent = "i=" + index;
             iContainer.appendChild(iCount);
         });
-        
-        gsap.to("#box-container *", {
-            x:200,
-            stagger:1,
-            duration:4,
-        })
-        }
+
+        gsap.from("#box-container *", {
+            x: "30vw",
+            opacity:0,
+            scale: 0.95,
+            stagger: 0.04,        
+            duration: 0.5,           
+            ease: "expo.out", 
+        });
+    }
+
+    renderBoxes();
+
+    window.addEventListener("arrayUpdated", renderBoxes); 
 </script>

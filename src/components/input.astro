@@ -1,5 +1,4 @@
 ---
-import {setArray} from "../cache/dataCache.ts"
 ---
 
 <div style = "margin-top:10px;">
@@ -56,13 +55,16 @@ import {setArray} from "../cache/dataCache.ts"
     }
 </style>
 
+
 <script type="module">
     document.getElementById("btn").addEventListener("click", () => {
-        var inputValue = document.getElementById("inpt").value;
-        const array = inputValue.split(",").map(Number).filter(x => !isNaN(x));
-        setArray(array);
-        renderBoxes();
-    });
 
+        const inputValue = document.getElementById("inpt").value;
+        const array = inputValue.split(",").map(Number).filter(x => !isNaN(x));
+        
+        localStorage.setItem("cachedArray", JSON.stringify(array));
+
+        window.dispatchEvent(new Event("arrayUpdated")); 
+    });
 </script>
 
