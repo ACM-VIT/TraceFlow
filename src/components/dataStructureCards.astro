@@ -1,3 +1,15 @@
 ---
-
+import Cards from '../components/landingPageCards.astro'
 ---
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&display=swap" rel="stylesheet">
+<h1 class="text-4xl text-center mb-[3rem] font-[Montserrat] text-[#fff]">CHOOSE A DATA STRUCTURE</h1>
+<div class="container flex flex-row flex-wrap justify-center items-center gap-8">
+<Cards icon="src/assets/array.svg" text="Explore all kinds of searching and sorting algorithms in Arrays" altText="Array Icon" buttonText="Explore Array" buttonTarget="window.location.href='/array'"/>
+<Cards icon="src/assets/stack.svg" text="Explore all kinds of searching and sorting algorithms in Stacks" altText="Stack Icon" buttonText="Explore Stack" buttonTarget="window.location.href='/stack'"/>
+<Cards icon="src/assets/queue.svg" text="Explore all kinds of searching and sorting algorithms in Queues" altText="Queue Icon" buttonText="Explore Queue" buttonTarget="window.location.href='/queue'"/>
+<Cards icon="src/assets/linkedList.svg" text="Explore all kinds of searching and sorting algorithms in Linked Lists" altText="Linked List Icon" buttonText="Explore Linked List" buttonTarget="window.location.href='/linked-list'"/>
+<Cards icon="src/assets/binaryTree.svg" text="Explore all kinds of searching and sorting algorithms in Binary Trees" altText="Binary Tree Icon" buttonText="Explore Binary Tree" buttonTarget="window.location.href='/binary-tree'"/>
+<Cards icon="src/assets/matrix.svg" text="Explore all kinds of searching and sorting algorithms in Matrices" altText="Matrix Icon" buttonText="Explore Matrix" buttonTarget="window.location.href='/matrix'"/>
+</div>
