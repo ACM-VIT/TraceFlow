@@ -5,7 +5,7 @@ const {icon, altText, text, buttonText, buttonTarget} = Astro.props;
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap" rel="stylesheet">
 
-    <div class="border-mask relative group w-[21rem] h-[25rem] rounded-2xl p-[2px] overflow-hidden before:absolute before:inset-0 before:p-[2px] before:rounded-2xl before:bg-[linear-gradient(135deg,_rgba(36,_35,_55,_0.5),_#6E5FCB,_#232234)] before:pointer-events-none before:z-0">
+    <div class="cards border-mask relative group w-[21rem] h-[25rem] rounded-2xl p-[2px] overflow-hidden before:absolute before:inset-0 before:p-[2px] before:rounded-2xl before:pointer-events-none before:z-0">
         <div class="flex flex-col justify-between items-center gap-[2rem] p-[1.5rem] w-full h-full rounded-2xl bg-gradient-to-br from-slate-800/10 to-gray-700/10 backdrop-blur-[2px] z-10 relative">
             <div class="border-mask order-first w-20 h-20 relative rounded-2xl overflow-hidden">
                 <div class="absolute inset-0 rounded-[20px] bg-gradient-to-br from-slate-800/60 to-gray-700/60 backdrop-blur-[2px] z-0"></div>
@@ -19,7 +19,7 @@ const {icon, altText, text, buttonText, buttonTarget} = Astro.props;
                 {text}                                              
             </div>
 
-            <button class="order-last relative rounded-2xl p-[2px] overflow-hidden w-[18rem] h-16 cursor-pointer border-mask before:absolute before:inset-0 before:p-[2px] before:rounded-2xl before:bg-linear-to-r before:from-[#6E6EA1] before:[#29293B] before:pointer-events-none before:z-0" onclick={buttonTarget}>
+            <button class="order-last relative rounded-2xl p-[2px] overflow-hidden w-[18rem] h-16 cursor-pointer before:absolute before:inset-0 before:p-[2px] before:rounded-2xl before:bg-linear-to-r before:from-[#6E6EA1] before:[#29293B] before:pointer-events-none before:z-0" onclick={buttonTarget}>
                 <div class="relative h-full flex items-center justify-center text-white text-xl font-[Poppins] z-10 bg-linear-to-b from-[#21212E] to-[#686894] rounded-2xl">
                     {buttonText}
                 </div>
@@ -27,9 +27,45 @@ const {icon, altText, text, buttonText, buttonTarget} = Astro.props;
         </div>
     </div>
 
+<script type="module">
+  import gsap from 'https://cdn.skypack.dev/gsap';
+
+  const cards = document.querySelectorAll('.cards');
+
+  cards.forEach(card => {
+    let angle = 135;
+    let tween;
+
+    card.addEventListener('mouseenter', () => {
+      tween = gsap.to({}, {
+        duration: 0.03,
+        repeat: -1,
+        onRepeat: () => {
+          angle += 2;
+          card.style.setProperty('--angle', `${angle % 360}deg`);
+        }
+      });
+    });
+
+    card.addEventListener('mouseleave', () => {
+      if (tween) tween.kill();
+      gsap.to(card, {
+        duration: 1.2,
+        ease: "power2.out",
+        onUpdate: () => {
+          angle = gsap.utils.interpolate(angle, 135, 0.1);
+          card.style.setProperty('--angle', `${angle % 360}deg`);
+        }
+      });
+    });
+  });
+
+</script>
+
 <style>
   .border-mask::before{   /* do not delete, required css */
     content: "";
+    background: linear-gradient(var(--angle, 135deg), rgba(36, 35, 55, 0.5), #6E5FCB, #232234);
     mask:
       linear-gradient(#fff 0 0) content-box,
       linear-gradient(#fff 0 0);
