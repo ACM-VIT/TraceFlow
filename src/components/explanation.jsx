@@ -1,37 +1,63 @@
+import { useRef, useEffect } from 'react';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import { faCompress, faExpand } from '@fortawesome/free-solid-svg-icons';
+import gsap from 'gsap';
 
 const Explanation = ({ array, iteration, target, comparison, isMinimized, onToggleMinimize, isOtherMinimized, isVisualizerExpanded }) => {
+  const cardRef = useRef(null);
+
+  useEffect(() => {
+    if (!cardRef.current || isMinimized) return;
+
+    const card = cardRef.current;
+    let angle = 135;
+    let tween;
+
+    const mouseEnter = () => {
+      tween = gsap.to({}, {
+        duration: 0.03,
+        repeat: -1,
+        onRepeat: () => {
+          angle += 2;
+          card.style.setProperty('--angle', `${angle % 360}deg`);
+        }
+      });
+    };
+
+    const mouseLeave = () => {
+      if (tween) tween.kill();
+      gsap.to({}, {
+        duration: 1.2,
+        ease: "power2.out",
+        onUpdate: () => {
+          angle = gsap.utils.interpolate(angle, 135, 0.1);
+          card.style.setProperty('--angle', `${angle % 360}deg`);
+        }
+      });
+    };
+
+    card.addEventListener('mouseenter', mouseEnter);
+    card.addEventListener('mouseleave', mouseLeave);
+
+    return () => {
+      if (tween) tween.kill();
+      card.removeEventListener('mouseenter', mouseEnter);
+      card.removeEventListener('mouseleave', mouseLeave);
+    };
+  }, [isMinimized]);
+
   return (
-    <div
-      className={`relative ${isOtherMinimized ? 'flex-1' : isMinimized ? 'flex-none h-0' : 'flex-1'} transition-all duration-300`}
-    >
+    <div className={`relative ${isOtherMinimized ? 'flex-1' : isMinimized ? 'flex-none h-0' : 'flex-1'} transition-all duration-300`}>
       {!isMinimized ? (
-        <div className="relative p-4 h-full rounded-lg">
-          <div
-            style={{
-              content: '""',
-              position: 'absolute',
-              inset: 0,
-              borderRadius: '12px',
-              border: '2px solid transparent',
-              background: 'linear-gradient(140deg, #a855f7, #000000, #a855f7) border-box',
-              WebkitMask: 'linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0)',
-              mask: 'linear-gradient(#fff 0 0) padding-box, linear-gradient(#fff 0 0)',
-              WebkitMaskComposite: 'destination-out',
-              maskComposite: 'exclude',
-              pointerEvents: 'none'
-            }}
-            className="absolute inset-0"
-          />
-          <div className="relative z-10 h-full flex flex-col">
-            <div className="flex justify-between items-center mb-4">
+        <div 
+          ref={cardRef}
+          className="cards border-mask relative group w-full h-full rounded-2xl p-[2px] overflow-hidden"
+        >
+          <div className="flex flex-col justify-between gap-4 p-6 w-full h-full rounded-2xl bg-gradient-to-br from-slate-800/10 to-gray-700/10 backdrop-blur-[2px] z-10 relative">
+            <div className="flex justify-between items-center">
               <h2 className="text-lg font-bold text-white">Explanation</h2>
               <button
-                onClick={() => {
-                  //console.log('Explanation Minimize clicked, current isMinimized:', isMinimized);
-                  onToggleMinimize();
-                }}
+                onClick={onToggleMinimize}
                 className="p-1 text-white rounded-full hover:bg-gray-500/80 transition-all backdrop-blur-sm bg-gray-500/80 w-8 h-8 flex items-center justify-center"
               >
                 <FontAwesomeIcon icon={faCompress} className="w-4 h-4" />
@@ -52,13 +78,36 @@ const Explanation = ({ array, iteration, target, comparison, isMinimized, onTogg
               </div>
             </div>
           </div>
+          {/*for border gradient css required plz plz*/}
+          <style jsx>{` 
+            .cards {
+              --angle: 135deg;
+              position: relative;
+            }
+            
+            .border-mask::before {
+              content: "";
+              
+              inset: 0;
+              border-radius: 1rem;
+              padding: 2px;
+              background: linear-gradient(var(--angle, 135deg), rgba(36, 35, 55, 0.5), #6E5FCB, #232234);
+              -webkit-mask: 
+                linear-gradient(#fff 0 0) content-box, 
+                linear-gradient(#fff 0 0);
+              mask: 
+                linear-gradient(#fff 0 0) content-box, 
+                linear-gradient(#fff 0 0);
+              -webkit-mask-composite: xor;
+              mask-composite: exclude;
+              pointer-events: none;
+              z-index: 0;
+            }
+          `}</style>
         </div>
       ) : (
         <button
-          onClick={() => {
-            //console.log('Explanation Expand clicked');
-            onToggleMinimize();
-          }}
+          onClick={onToggleMinimize}
           className={`absolute right-0 top-1/2 -translate-y-1/2 p-1 text-white rounded-l-full z-10 hover:bg-gray-500/80 transition-all backdrop-blur-sm bg-gray-500/80 w-8 h-8 flex items-center justify-center ${isVisualizerExpanded ? 'block' : ''}`}
         >
           <FontAwesomeIcon icon={faExpand} className="w-4 h-4" />
