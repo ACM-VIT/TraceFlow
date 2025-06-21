@@ -68,16 +68,14 @@ const AlgoLayout = () => {
   const bothMinimized = isExplanationMinimized && isPseudoCodeMinimized;
 
   return (
-    <div 
-      className="px-10 h-screen pt-4"
-      style={{
-        width: '100%',
-        backgroundSize: 'cover',
-      }}
-    >
+    <div className="px-10 h-screen pt-4 w-full">
       <div
         className={`grid h-1/2 w-full gap-2 ${
-          isVisualizerExpanded ? 'grid-cols-[1fr_0fr]' : bothMinimized ? 'grid-cols-[1fr_auto]' : 'grid-cols-[70%_30%]'
+          isVisualizerExpanded 
+            ? 'grid-cols-[1fr_0fr]' 
+            : bothMinimized 
+              ? 'grid-cols-[1fr_auto]' 
+              : 'grid-cols-[70%_30%]'
         }`}
       >
         <Visualizer
