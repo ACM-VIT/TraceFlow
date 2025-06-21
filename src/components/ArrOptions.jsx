@@ -16,64 +16,86 @@ export default function ArrayOptions() {
     }
   }
 
-  const sortOptions = [
-    { label: "Bubble Sort", top: "4vh", left: "-32vh", tx: "-32vh", ty: "-14vh", delay: "0ms" },
-    { label: "Selection Sort", top: "-7vh", left: "-35vh", tx: "-34vh", ty: "-7vh", delay: "50ms" },
-    { label: "Merge Sort", top: "10vh", left: "-38vh", tx: "-36vh", ty: "0vh", delay: "100ms" },
-    { label: "Quick Sort", top: "13vh", left: "-35vh", tx: "-34vh", ty: "7vh", delay: "150ms" },
-    { label: "Insertion Sort", top: "16vh", left: "-32vh", tx: "-32vh", ty: "14vh", delay: "200ms" },
+  const desktopSortOptions = [
+    { label: "Bubble Sort", top: "-top-[20vh]", left: "left-[-39vh]", delay: "delay-[0ms]" },
+    { label: "Selection Sort", top: "-top-[11vh]", left: "left-[-46vh]", delay: "delay-[50ms]" },
+    { label: "Merge Sort", top: "-top-[2vh]", left: "left-[-53vh]", delay: "delay-[100ms]" },
+    { label: "Quick Sort", top: "top-[7vh]", left: "left-[-46vh]", delay: "delay-[150ms]" },
+    { label: "Insertion Sort", top: "top-[16vh]", left: "left-[-39vh]", delay: "delay-[200ms]" },
   ]
 
-  const searchOptions = [
-    { label: "Linear Search", top: "6vh", right: "-32vh", tx: "32vh", ty: "-7vh", delay: "0ms" },
-    { label: "Binary Search", top: "11vh", right: "-32vh", tx: "32vh", ty: "7vh", delay: "100ms" },
+  const desktopSearchOptions = [
+    { label: "Linear Search", top: "-top-[11vh]", left: "left-[30vh]", delay: "delay-[0ms]" },
+    { label: "Binary Search", top: "top-[7vh]", left: "left-[30vh]", delay: "delay-[50ms]" },
+  ]
+
+  const mobileSortOptions = [
+    { label: "Bubble Sort", delay: "delay-0" },
+    { label: "Selection Sort", delay: "delay-100" },
+    { label: "Merge Sort", delay: "delay-200" },
+    { label: "Quick Sort", delay: "delay-300" },
+    { label: "Insertion Sort", delay: "delay-400" },
+  ]
+
+  const mobileSearchOptions = [
+    { label: "Linear Search", delay: "delay-0" },
+    { label: "Binary Search", delay: "delay-150" },
   ]
 
   return (
     <div className="min-h-screen bg-[#0C0C1A] relative overflow-hidden px-4">
-      {/* Main Buttons */}
-      <div className="relative mt-[10vh] flex flex-col items-center justify-center gap-6 lg:flex-row lg:h-[60vh] lg:gap-[20vh] sm:text-[2.6vh]">
+      <div className={`relative mt-[10vh] flex flex-col items-center justify-center gap-10 lg:flex-row lg:h-[60vh] lg:gap-[20vh] sm:text-[2.6vh]`}>
         {/* Sort Section */}
-        <div className="flex flex-col items-center">
+        <div className="flex flex-col items-center w-full lg:w-auto group">
           <button
             onClick={() => toggleOptions("sort")}
-            className="w-[60vw] max-w-[20vh] h-[8vh] bg-gradient-to-b from-[#6631d780] to-[#201546cc] text-white font-medium text-sm sm:text-[1.6vh] md:text-[1.8vh] lg:text-[2.2vh] md:text-lg lg:text-xl rounded-[3vh] border-none cursor-pointer transition-transform duration-150 active:scale-[0.92] active:shadow-[0_3vh_8vh_rgba(0,0,0,0.3)] hover:shadow-lg"
+            className="w-[60vw] max-w-[20vh] h-[8vh] bg-gradient-to-b from-[#6631d780] to-[#201546cc] text-white font-medium text-sm sm:text-[1.6vh] md:text-[1.8vh] lg:text-[2.2vh] md:text-lg lg:text-xl rounded-[3vh] border-none cursor-pointer transition-transform duration-150 active:scale-[0.92] hover:shadow-lg"
           >
             Sort Array
           </button>
 
           {/* Mobile Sort Options */}
-          <div className={`mt-4 flex-col items-center gap-3 lg:hidden transition-opacity duration-300 ${showSort ? "flex opacity-100" : "hidden opacity-0"}`}>
-            {sortOptions.map(({ label }) => (
-              <button
-                key={label}
-                className="w-[60vw] max-w-[24vh] h-[7vh] border-[0.3vh] border-white/20 rounded-full text-white bg-[linear-gradient(179deg,rgba(33,33,46,0.6)_0.83%,rgba(104,104,148,0.6)_212.71%)] text-sm sm:text-[1.5vh] font-medium"
-              >
-                {label}
-              </button>
-            ))}
+          <div className={`transition-all duration-500 ease-in-out overflow-hidden lg:hidden ${showSort ? "mt-4" : "h-0"}`}>
+            <div className={`flex flex-col items-center gap-3 transition-all duration-300 ${showSort ? "opacity-100 scale-100" : "opacity-0 scale-90"}`}>
+              {mobileSortOptions.map(({ label, delay }, index) => (
+                <button
+                  key={label}
+                  className={`w-[60vw] max-w-[24vh] h-[7vh] border-[0.3vh] border-white/20 rounded-full text-white 
+                  bg-[linear-gradient(179deg,rgba(33,33,46,0.6)_0.83%,rgba(104,104,148,0.6)_212.71%)] 
+                  text-sm sm:text-[1.5vh] font-medium transform transition-all duration-500 ease-out
+                  ${showSort ? `opacity-100 scale-100 translate-y-0 ${delay}` : "opacity-0 scale-90 -translate-y-3"}`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
 
         {/* Search Section */}
-        <div className="flex flex-col items-center">
+        <div className="flex flex-col items-center w-full lg:w-auto group">
           <button
             onClick={() => toggleOptions("search")}
-            className="w-[60vw] max-w-[20vh] h-[8vh] bg-gradient-to-b from-[#6631d780] to-[#201546cc] text-white font-medium text-sm sm:text-[1.6vh] md:text-[1.8vh] lg:text-[2.2vh] md:text-lg lg:text-xl rounded-[3vh] border-none cursor-pointer transition-transform duration-150 active:scale-[0.92] active:shadow-[0_3vh_8vh_rgba(0,0,0,0.3)] hover:shadow-lg"
+            className="w-[60vw] max-w-[20vh] h-[8vh] bg-gradient-to-b from-[#6631d780] to-[#201546cc] text-white font-medium text-sm sm:text-[1.6vh] md:text-[1.8vh] lg:text-[2.2vh] md:text-lg lg:text-xl rounded-[3vh] border-none cursor-pointer transition-transform duration-150 active:scale-[0.92] hover:shadow-lg"
           >
             Search Element
           </button>
 
           {/* Mobile Search Options */}
-          <div className={`mt-4 flex-col items-center gap-3 lg:hidden transition-opacity duration-300 ${showSearch ? "flex opacity-100" : "hidden opacity-0"}`}>
-            {searchOptions.map(({ label }) => (
-              <button
-                key={label}
-                className="w-[60vw] max-w-[24vh] h-[7vh] border-[0.3vh] border-white/20 rounded-full text-white bg-[linear-gradient(179deg,rgba(33,33,46,0.6)_0.83%,rgba(104,104,148,0.6)_212.71%)] text-sm sm:text-[1.5vh] font-medium"
-              >
-                {label}
-              </button>
-            ))}
+          <div className={`transition-all duration-500 ease-in-out overflow-hidden lg:hidden ${showSearch ? "mt-4" : "h-0"}`}>
+            <div className={`flex flex-col items-center gap-3 transition-all duration-300 ${showSearch ? "opacity-100 scale-100" : "opacity-0 scale-90"}`}>
+              {mobileSearchOptions.map(({ label, delay }) => (
+                <button
+                  key={label}
+                  className={`w-[60vw] max-w-[24vh] h-[7vh] border-[0.3vh] border-white/20 rounded-full text-white 
+                  bg-[linear-gradient(179deg,rgba(33,33,46,0.6)_0.83%,rgba(104,104,148,0.6)_212.71%)] 
+                  text-sm sm:text-[1.5vh] font-medium transform transition-all duration-500 ease-out
+                  ${showSearch ? `opacity-100 scale-100 translate-y-0 ${delay}` : "opacity-0 scale-90 -translate-y-3"}`}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
       </div>
@@ -81,20 +103,13 @@ export default function ArrayOptions() {
       {/* Desktop Sort Options */}
       <div className={`hidden lg:block absolute top-[38vh] left-1/2 transform -translate-x-1/2 transition-opacity duration-300 ${showSort ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"}`}>
         <div className="relative">
-          {[
-            { label: "Bubble Sort", top: "-20vh", left: "-39vh" },
-            { label: "Selection Sort", top: "-11vh", left: "-46vh" },
-            { label: "Merge Sort", top: "-2vh", left: "-53vh" },
-            { label: "Quick Sort", top: "7vh", left: "-46vh" },
-            { label: "Insertion Sort", top: "16vh", left: "-39vh" },
-          ].map(({ label, top, left }, index) => (
+          {desktopSortOptions.map(({ label, top, left, delay }) => (
             <button
               key={label}
-              style={{ position: "absolute", top, left, transitionDelay: `${index * 50}ms` }}
-              className={`w-[18vh] h-[7vh] border-[0.4vh] border-white/20 rounded-full text-white 
-                bg-[linear-gradient(179deg,rgba(33,33,46,0.7)_0.83%,rgba(104,104,148,0.5)_212.71%)] 
-                text-sm cursor-pointer transition-all duration-400 ease-out text-center leading-[3.6vh] font-medium
-                ${showSort ? "opacity-100 scale-[1]" : "opacity-0 translate-x-[4vh]"}`}
+              className={`absolute ${top} ${left} w-[18vh] h-[7vh] border-[0.4vh] border-white/20 rounded-full text-white 
+              bg-[linear-gradient(179deg,rgba(33,33,46,0.7)_0.83%,rgba(104,104,148,0.5)_212.71%)] 
+              text-sm cursor-pointer transition-all duration-400 ease-out text-center leading-[3.6vh] font-medium
+              ${delay} ${showSort ? "opacity-100 scale-[1]" : "opacity-0 translate-x-[4vh]"}`}
             >
               {label}
             </button>
@@ -105,17 +120,13 @@ export default function ArrayOptions() {
       {/* Desktop Search Options */}
       <div className={`hidden lg:block absolute top-[38vh] left-1/2 transform -translate-x-1/2 transition-opacity duration-300 ${showSearch ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"}`}>
         <div className="relative">
-          {[
-            { label: "Linear Search", top: "-11vh", left: "30vh" },
-            { label: "Binary Search", top: "7vh", left: "30vh" },
-          ].map(({ label, top, left }, index) => (
+          {desktopSearchOptions.map(({ label, top, left, delay }) => (
             <button
               key={label}
-              style={{ position: "absolute", top, left, transitionDelay: `${index * 50}ms` }}
-              className={`w-[18vh] h-[7vh] border-[0.4vh] border-white/20 rounded-full text-white 
-                bg-[linear-gradient(179deg,rgba(33,33,46,0.7)_0.83%,rgba(104,104,148,0.5)_212.71%)] 
-                text-sm cursor-pointer transition-all duration-400 ease-out text-center leading-[3.6vh] font-medium
-                ${showSearch ? "opacity-100 scale-[1]" : "opacity-0 translate-x-[4vh]"}`}
+              className={`absolute ${top} ${left} w-[18vh] h-[7vh] border-[0.4vh] border-white/20 rounded-full text-white 
+              bg-[linear-gradient(179deg,rgba(33,33,46,0.7)_0.83%,rgba(104,104,148,0.5)_212.71%)] 
+              text-sm cursor-pointer transition-all duration-400 ease-out text-center leading-[3.6vh] font-medium
+              ${delay} ${showSearch ? "opacity-100 scale-[1]" : "opacity-0 translate-x-[4vh]"}`}
             >
               {label}
             </button>
