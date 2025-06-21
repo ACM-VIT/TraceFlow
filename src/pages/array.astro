@@ -3,18 +3,18 @@ import "../styles/global.css";
 import Layout from "../layouts/Layout.astro";
 import AlgoLayout from "../components/algoLayout.jsx";
 
-const initialArray = [10, 20, 30, 40, 50];
-const handleArrayChange = (newArray: any) => {
-  console.log("Array updated:", newArray);
-  //for refernece u can pass and update array as this
-  //not including in array.astro but anyone can use it like it
-};
+//for refernece u can pass and update array as this
+//not including in array.astro but anyone can use it like it
+// const initialArray = [10, 20, 30, 40, 50];
+// const handleArrayChange = (newArray: any) => {
+//   console.log("Array updated:", newArray);
+// };
 ---
 
 <Layout>
-  <AlgoLayout
+  <!-- <AlgoLayout
     client:load
     initialArray={initialArray}
     onArrayChange={handleArrayChange}
-  />
+  /> -->
 </Layout>
