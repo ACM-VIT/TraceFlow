@@ -34,6 +34,7 @@
     }
 
     #i-container div {
+        letter-spacing:0.2em;
         aspect-ratio:1/1;
         width: min(50px, 10vw);
         margin: 5px;
@@ -47,4 +48,5 @@
 
     * {
         font-family:Poppins;
+        
     }

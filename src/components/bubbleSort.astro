@@ -1,0 +1,183 @@
+---
+/* This is The Component that will go inside the visualization box for bubble sort 
+It requires some changes to listen for dispatched events from buttons in other components */
+
+import "../components/bubbleSort.css"
+---
+
+<div class = "bubbleSortVisualization" class = "lex flex-col items-center">
+    <div id = "bubble-i-container" class = "flex flex-row justify-center items-center  w-[70vw] h-[min(50px,10vw)] gap-[0.5vw]"></div>
+    <div id = "bubble-box-container" class = "flex flex-row justify-center items-center w-[70vw] h-[min(50px,10vw)] gap-[0.5vw]"></div>
+</div>
+
+<script type="module">
+import {gsap} from "/node_modules/gsap"
+
+// Listeners for Buttons from other Components
+window.addEventListener("arrayUpdated", renderBoxes);
+window.addEventListener("playBubbleSort", () => { // Temporarily Added an Event Listener for playBubbleSort 
+    if (arr.length > 1) { // Changes can be made
+        bubbleSort(arr);
+    }
+})
+
+// Selecting bubble-box
+let boxContainer = document.getElementById("bubble-box-container");
+const iContainer = document.getElementById("bubble-i-container");
+
+let arr = []; // done to save array globally and update it
+
+function renderBoxes() {
+
+    // attaining the array from LocalStorage cache
+    const stored = localStorage.getItem("cachedArray");
+    const array = stored ? JSON.parse(stored) : [];
+    arr = array.slice();
+
+    boxContainer.innerHTML = "";
+    // If you want i-container, clear and update it too
+    if (iContainer) iContainer.innerHTML = "";
+
+    // Creating a div for holding each element
+    // This will change if we plan on implementing a component for each element
+    array.forEach((val, index) => {
+        const div = document.createElement("div");
+        div.className = `box${index}`;
+        div.textContent = val;
+        boxContainer.appendChild(div);
+
+        // display of i = {index} above the array container
+        if (iContainer) {
+            const iCount = document.createElement("div");
+            iCount.className = `index${index}`;
+            iCount.textContent = "i=" + index;
+            iContainer.appendChild(iCount);
+        }
+    });
+
+    // setting animation
+    gsap.from("#bubble-box-container *", {
+        x: "15vw",
+        opacity:0,
+        scale: 0.95,
+        stagger: 0.05,        
+        duration: 0.5,           
+        ease: "power4.out", 
+    });
+}
+    
+async function bubbleSort(array) {
+const boxes = Array.from(boxContainer.children);
+for (let i = 0; i < boxes.length - 1; i++) {
+    for (let j = 0; j < boxes.length - i - 1; j++) {
+    const box1 = boxes[j];
+    const box2 = boxes[j + 1];
+    const val1 = parseInt(box1.textContent);
+    const val2 = parseInt(box2.textContent);
+
+    if (val1 > val2) {
+        var temp = array[j];
+        array[j] = array[j+1];
+        array[j+1] = temp;
+
+        await animateSwap(box1, box2);
+
+        // Very Important!!!
+        boxContainer.insertBefore(box2, box1); // DOM swap
+        // Updates box references
+
+        // Updating boxes post swap
+        boxes[j] = box2;
+        boxes[j + 1] = box1;
+
+    } else { await animateNoSwap(box1, box2); }
+
+    }
+}
+
+function animateSwap(el1, el2) {
+    
+        return new Promise((resolve) => {
+
+        const currentWidth1 = parseFloat(getComputedStyle(el1).width);
+        const currentWidth2 = parseFloat(getComputedStyle(el2).width);
+
+        const x1 = el1.offsetLeft;
+        const x2 = el2.offsetLeft;
+
+        // for positioning el1 based on el2's right position
+        function getOffsetRight(element) {
+        return element.parentElement.offsetWidth - (element.offsetLeft + element.offsetWidth);
+        }
+        const x3 = getOffsetRight(el1);
+        const x4 = getOffsetRight(el2);
+
+        const deltal = x2 - x1;
+        const deltar = x3 - x4;
+
+        // GSAP Animations :-
+
+        var tl = gsap.timeline()
+
+        tl.set([el1, el2], {
+        background: "linear-gradient(180deg, rgba(255, 0, 0, 0.80) 0%, rgba(127, 0, 0, 0.80) 100%)"
+        });
+
+        tl.to(el2, {
+        y: -60,
+        delay:0.75
+        });
+
+        tl.to(el1, {
+        x: deltar,
+        duration: 0.75,
+        });
+
+        tl.to(el2, {
+        x: -deltal,
+        duration: 0.75,
+        }, "<" );
+
+        tl.to(el2, {
+        y: 0,
+        duration: 1
+        });
+
+        tl.set([el1,el2], {
+        background: "linear-gradient(147deg, rgba(30, 32, 60, 0.60) 12.78%, rgba(48, 51, 75, 0.60) 91.88%)",
+        onComplete: () => {
+            gsap.set([el1, el2], { x: 0, y: 0 });
+            resolve();
+            }
+        })
+    });
+}
+
+function animateNoSwap(el1, el2) {
+    return new Promise((resolve) => {
+    
+        const currentWidth1 = parseFloat(getComputedStyle(el1).width);
+        const currentWidth2 = parseFloat(getComputedStyle(el2).width);
+
+        // GSAP Animations :-
+
+        var tl = gsap.timeline();
+
+        tl.set([el1, el2], {
+        background: "linear-gradient(190deg, rgba(61, 215, 43, 0.60) 6.99%, rgba(8, 103, 35, 0.60) 92.32%)"
+        }, 0);
+
+        tl.to({}, { 
+            duration: 2.5,
+            onComplete: () => {
+                gsap.set([el1, el2], {
+                    border: "0.952px solid rgba(116, 110, 229, 0.20)",
+                    background: "linear-gradient(147deg, rgba(30, 32, 60, 0.60) 12.78%, rgba(48, 51, 75, 0.60) 91.88%)"
+                });
+                resolve();
+            }
+        });
+    });
+}};
+
+</script>
