@@ -1,17 +1,20 @@
 ---
-import "../../styles/global.css";
-import Layout from '../../layouts/Layout.astro';
+import "/src/styles/global.css";
+import Layout from "../../layouts/Layout.astro";
+import AlgoLayout from "../../components/algo-layout/AlgoLayout";
 
-import Input from "../../components/inputk.astro"
-import ArrayContainer from "../../components/arrayContainerk.astro"
-
-import BubbleSort from "../../components/bubbleSort.astro";
+//for refernece u can pass and update array as this
+//not including in array.astro but anyone can use it like it
+const initialArray = [10, 20, 30, 40, 50];
+const handleArrayChange = (newArray: any) => {
+  console.log("Array updated:", newArray);
+};
 ---
 
-<Layout>       
-        <Input />
-        <ArrayContainer />
-
-        <BubbleSort />
+<Layout>
+   <AlgoLayout
+    client:load
+    initialArray={initialArray}
+    onArrayChange={handleArrayChange}
+  /> 
 </Layout>
-
