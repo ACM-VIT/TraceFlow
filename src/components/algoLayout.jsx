@@ -35,13 +35,14 @@ const AlgoLayout = ({ initialArray = [5, 3, 8, 1, 9], onArrayChange }) => {
       onArrayChange(newArray);
     }
   };
-  //easter egg if u see this write your fav. word after current word - bleh
+  //easter egg if you see this increase the count -1
   const pseudoCode = `function example(arr) {
   for (let i = 0; i < arr.length; i++) {
     // Do something
   }
 }`;
- const handlePausePlay = () => {
+
+  const handlePausePlay = () => {
     setState((prev) => ({ ...prev, isPlaying: !prev.isPlaying }));
   };
 
@@ -84,14 +85,13 @@ const AlgoLayout = ({ initialArray = [5, 3, 8, 1, 9], onArrayChange }) => {
       setIsVisualizerExpanded(false);
     }
   };
-  
 
   const bothMinimized = isExplanationMinimized && isPseudoCodeMinimized;
 
-    return (
+  return (
     <div className="px-4 sm:px-[2rem] h-auto min-h-screen pt-4 sm:pt-[2rem] w-full overflow-auto">
-      {/* Mobile layout - vertical stacking (unchanged) */}
-      <div className="flex flex-col lg:hidden h-auto gap-4">
+      {/* Mobile layout - visible below md (768px), hidden on md and above */}
+      <div className="flex flex-col md:hidden h-auto gap-4">
         <div className="h-[300px] min-h-[300px] w-full">
           <Visualizer
             state={state}
@@ -131,8 +131,8 @@ const AlgoLayout = ({ initialArray = [5, 3, 8, 1, 9], onArrayChange }) => {
         </div>
       </div>
 
-      {/* Desktop layout - modified for half-page Visualizer */}
-      <div className="hidden md:flex  w-full gap-4">
+      {/* Desktop layout - hidden below md, visible on md and above */}
+      <div className="hidden md:flex w-full gap-4">
         <div className={`flex w-full gap-4 ${
           isVisualizerExpanded 
             ? 'grid-cols-[1fr_0fr]' 
@@ -152,7 +152,7 @@ const AlgoLayout = ({ initialArray = [5, 3, 8, 1, 9], onArrayChange }) => {
             />
           </div>
           
-          <div className={`flex flex-col h-full ${bothMinimized ? 'w-auto' : 'w-[50%]'} gap-4`}> {/* Changed from w-[30%] to w-[50%] */}
+          <div className={`flex flex-col h-full ${bothMinimized ? 'w-auto' : 'w-[50%]'} gap-4`}>
             <div className="flex-grow min-h-[200px]">
               <Explanation
                 array={state.array}
