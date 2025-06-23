@@ -27,17 +27,17 @@ export default function ArrayVisualizer({ defaultSize, defaultValue }) {
 
   // Generate array based on mode
   const handleGenerate = () => {
-    const arrSize = Number(size) || defaultSize;
     if (mode === 'custom') {
       const values = input.split(',').map(v => v.trim()).filter(v => v !== '').map(Number);
       const valid = values.every(v => !isNaN(v));
       if (values.length > 0 && valid) {
-        setArray(values.slice(0, arrSize).concat(Array(arrSize - values.length).fill('')));
+        setArray(values);
       } else {
-        setArray(Array(arrSize).fill(defaultValue));
+        setArray(Array(Number(size) || defaultSize).fill(defaultValue));
       }
     } else {
       // random mode
+      const arrSize = Number(size) || defaultSize;
       const randomArr = Array(arrSize).fill(0).map(() => Math.floor(Math.random() * 90 + 10));
       setArray(randomArr);
     }
