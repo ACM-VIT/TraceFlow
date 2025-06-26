@@ -182,21 +182,21 @@ const Visualizer: React.FC<VisualizerComponentProps> = ({
         </div>
 
         <div className="flex-grow w-full">
-          <div className="h-64 flex items-end justify-center gap-2 w-full px-4">
+          <div className="h-64 flex items-end justify-center gap-4 w-full px-4">
             {state.array.map((value: number, index: number) => (
               <div
                 key={index}
                 className={`flex flex-col items-center transition-all duration-300 ease-in-out ${
-                  mobileView ? "w-6" : "w-10"
+                  mobileView ? "w-6" : "w-15"
                 }`}
               >
                 <div
                   className={`${getBarColor(
                     index
-                  )} w-full rounded-t transition-all duration-300 ease-in-out flex items-center justify-center text-white text-lg`}
+                  )} w-full rounded-t transition-all duration-700 ease-in-out flex items-center justify-center text-white text-lg`}
                   style={{
                     height: `${(value / maxValue) * 80}%`,
-                    minHeight: "40px",
+                    minHeight: "60px",
                   }}
                 >
                   {value}
