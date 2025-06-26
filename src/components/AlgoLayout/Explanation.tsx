@@ -1,55 +1,85 @@
-import { useRef, useEffect } from 'react';
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
-import { faCompress, faExpand } from '@fortawesome/free-solid-svg-icons';
-import gsap from 'gsap';
+import { useRef, useEffect } from "react";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faCompress, faExpand } from "@fortawesome/free-solid-svg-icons";
+import gsap from "gsap";
 
-const Explanation = ({ array, iteration, target, comparison, isMinimized, onToggleMinimize, isOtherMinimized, isVisualizerExpanded }) => {
-  const cardRef = useRef(null);
+interface ExplanationProps {
+  array: number[];
+  iteration: number;
+  target: number;
+  comparison: string;
+  isMinimized: boolean;
+  onToggleMinimize: () => void;
+  isOtherMinimized: boolean;
+  isVisualizerExpanded: boolean;
+}
+
+const Explanation: React.FC<ExplanationProps> = ({
+  array,
+  iteration,
+  target,
+  comparison,
+  isMinimized,
+  onToggleMinimize,
+  isOtherMinimized,
+  isVisualizerExpanded,
+}) => {
+  const cardRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!cardRef.current || isMinimized) return;
 
     const card = cardRef.current;
-    let angle = 135;
-    let tween;
+    let angle: number = 135;
+    let tween: gsap.core.Tween | undefined;
 
     const mouseEnter = () => {
-      tween = gsap.to({}, {
-        duration: 0.03,
-        repeat: -1,
-        onRepeat: () => {
-          angle += 2;
-          card.style.setProperty('--angle', `${angle % 360}deg`);
+      tween = gsap.to(
+        {},
+        {
+          duration: 0.03,
+          repeat: -1,
+          onRepeat: () => {
+            angle += 2;
+            card.style.setProperty("--angle", `${angle % 360}deg`);
+          },
         }
-      });
+      );
     };
 
     const mouseLeave = () => {
       if (tween) tween.kill();
-      gsap.to({}, {
-        duration: 1.2,
-        ease: "power2.out",
-        onUpdate: () => {
-          angle = gsap.utils.interpolate(angle, 135, 0.1);
-          card.style.setProperty('--angle', `${angle % 360}deg`);
+      gsap.to(
+        {},
+        {
+          duration: 1.2,
+          ease: "power2.out",
+          onUpdate: () => {
+            angle = gsap.utils.interpolate(angle, 135, 0.1);
+            card.style.setProperty("--angle", `${angle % 360}deg`);
+          },
         }
-      });
+      );
     };
 
-    card.addEventListener('mouseenter', mouseEnter);
-    card.addEventListener('mouseleave', mouseLeave);
+    card.addEventListener("mouseenter", mouseEnter);
+    card.addEventListener("mouseleave", mouseLeave);
 
     return () => {
       if (tween) tween.kill();
-      card.removeEventListener('mouseenter', mouseEnter);
-      card.removeEventListener('mouseleave', mouseLeave);
+      card.removeEventListener("mouseenter", mouseEnter);
+      card.removeEventListener("mouseleave", mouseLeave);
     };
   }, [isMinimized]);
 
   return (
-    <div className={`relative ${isOtherMinimized ? 'flex-1' : isMinimized ? 'flex-none h-0' : 'flex-1'} transition-all duration-300`}>
+    <div
+      className={`relative ${
+        isOtherMinimized ? "flex-1" : isMinimized ? "flex-none h-0" : "flex-1"
+      } transition-all duration-300`}
+    >
       {!isMinimized ? (
-        <div 
+        <div
           ref={cardRef}
           className="cards border-mask relative group w-full h-full rounded-2xl p-[2px] overflow-hidden"
         >
@@ -65,7 +95,7 @@ const Explanation = ({ array, iteration, target, comparison, isMinimized, onTogg
             </div>
             <div className="flex-grow grid grid-cols-1 gap-4">
               <div className="bg-opacity-10 p-2 rounded-lg text-white bg-gray-400/15 transition-colors">
-                array - [{array.join(', ')}]
+                array - [{array.join(", ")}]
               </div>
               <div className="bg-opacity-10 p-2 rounded-lg text-white bg-gray-400/15 transition-colors">
                 I - {iteration}th iteration
@@ -78,8 +108,7 @@ const Explanation = ({ array, iteration, target, comparison, isMinimized, onTogg
               </div>
             </div>
           </div>
-          {/*for border gradient css required plz plz*/}
-          <style jsx>{` 
+          <style>{`
             .cards {
               --angle: 135deg;
               position: relative;
@@ -87,7 +116,6 @@ const Explanation = ({ array, iteration, target, comparison, isMinimized, onTogg
             
             .border-mask::before {
               content: "";
-              
               inset: 0;
               border-radius: 1rem;
               padding: 2px;
@@ -108,7 +136,9 @@ const Explanation = ({ array, iteration, target, comparison, isMinimized, onTogg
       ) : (
         <button
           onClick={onToggleMinimize}
-          className={`absolute right-0 top-1/2 -translate-y-1/2 p-1 text-white rounded-l-full z-10 hover:bg-gray-500/80 transition-all backdrop-blur-sm bg-gray-500/80 w-8 h-8 flex items-center justify-center ${isVisualizerExpanded ? 'block' : ''}`}
+          className={`absolute right-0 top-1/2 -translate-y-1/2 p-1 text-white rounded-l-full z-10 hover:bg-gray-500/80 transition-all backdrop-blur-sm bg-gray-500/80 w-8 h-8 flex items-center justify-center ${
+            isVisualizerExpanded ? "block" : ""
+          }`}
         >
           <FontAwesomeIcon icon={faExpand} className="w-4 h-4" />
         </button>

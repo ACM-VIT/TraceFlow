@@ -1,42 +1,61 @@
-import React, { useState, useEffect } from 'react';
-import Visualizer from './visualiser';
-import Explanation from './explanation';
-import PseudoCode from './pseudoCode';
+import React, { useState, useEffect } from "react";
+import Visualizer from "./Visualizer";
+import Explanation from "./Explanation";
+import PseudoCode from "./PseudoCode";
 
-const AlgoLayout = ({ initialArray = [5, 3, 8, 1, 9], onArrayChange }) => {
-  const [state, setState] = useState({
+interface AlgoLayoutProps {
+  initialArray?: number[];
+  onArrayChange?: (newArray: number[]) => void;
+}
+
+interface State {
+  array: number[];
+  iteration: number;
+  target: number;
+  comparison: string;
+  isPlaying: boolean;
+}
+
+const AlgoLayout: React.FC<AlgoLayoutProps> = ({
+  initialArray = [5, 3, 8, 1, 9],
+  onArrayChange,
+}) => {
+  const [state, setState] = useState<State>({
     array: initialArray,
     iteration: 0,
     target: 8,
-    comparison: 'None',
+    comparison: "None",
     isPlaying: false,
   });
-  const [isVisualizerExpanded, setIsVisualizerExpanded] = useState(false);
-  const [isExplanationMinimized, setIsExplanationMinimized] = useState(false);
-  const [isPseudoCodeMinimized, setIsPseudoCodeMinimized] = useState(false);
+  const [isVisualizerExpanded, setIsVisualizerExpanded] =
+    useState<boolean>(false);
+  const [isExplanationMinimized, setIsExplanationMinimized] =
+    useState<boolean>(false);
+  const [isPseudoCodeMinimized, setIsPseudoCodeMinimized] =
+    useState<boolean>(false);
 
   useEffect(() => {
-    setState(prev => ({
+    setState((prev) => ({
       ...prev,
       array: initialArray,
       iteration: 0,
-      comparison: 'None'
+      comparison: "None",
     }));
   }, [initialArray]);
 
-  const updateArray = (newArray) => {
-    setState(prev => ({
+  const updateArray = (newArray: number[]) => {
+    setState((prev) => ({
       ...prev,
       array: newArray,
       iteration: 0,
-      comparison: 'None'
+      comparison: "None",
     }));
     if (onArrayChange) {
       onArrayChange(newArray);
     }
   };
-  //easter egg if you see this increase the count -1
-  const pseudoCode = `function example(arr) {
+
+  const pseudoCode: string = `function example(arr) {
   for (let i = 0; i < arr.length; i++) {
     // Do something
   }
@@ -50,7 +69,7 @@ const AlgoLayout = ({ initialArray = [5, 3, 8, 1, 9], onArrayChange }) => {
     setState((prev) => ({
       ...prev,
       iteration: prev.iteration + 1,
-      comparison: `Comparing ${prev.array[prev.iteration] || 'N/A'} with next`,
+      comparison: `Comparing ${prev.array[prev.iteration] || "N/A"} with next`,
     }));
   };
 
@@ -86,11 +105,11 @@ const AlgoLayout = ({ initialArray = [5, 3, 8, 1, 9], onArrayChange }) => {
     }
   };
 
-  const bothMinimized = isExplanationMinimized && isPseudoCodeMinimized;
+  const bothMinimized: boolean =
+    isExplanationMinimized && isPseudoCodeMinimized;
 
   return (
     <div className="px-4 sm:px-[2rem] h-auto min-h-screen pt-4 sm:pt-[2rem] w-full overflow-auto">
-      {/* Mobile layout - visible below md (768px), hidden on md and above */}
       <div className="flex flex-col md:hidden h-auto gap-4">
         <div className="h-[300px] min-h-[300px] w-full">
           <Visualizer
@@ -104,7 +123,7 @@ const AlgoLayout = ({ initialArray = [5, 3, 8, 1, 9], onArrayChange }) => {
             mobileView={true}
           />
         </div>
-        
+
         <div className="flex flex-col gap-4 flex-grow">
           <div className="min-h-[200px]">
             <Explanation
@@ -118,7 +137,7 @@ const AlgoLayout = ({ initialArray = [5, 3, 8, 1, 9], onArrayChange }) => {
               isVisualizerExpanded={false}
             />
           </div>
-          
+
           <div className="min-h-[200px]">
             <PseudoCode
               pseudoCode={pseudoCode}
@@ -131,15 +150,16 @@ const AlgoLayout = ({ initialArray = [5, 3, 8, 1, 9], onArrayChange }) => {
         </div>
       </div>
 
-      {/* Desktop layout - hidden below md, visible on md and above */}
       <div className="hidden md:flex w-full gap-4">
-        <div className={`flex w-full gap-4 ${
-          isVisualizerExpanded 
-            ? 'grid-cols-[1fr_0fr]' 
-            : bothMinimized 
-              ? 'grid-cols-[1fr_auto]' 
-              : 'grid-cols-[50%_50%]' 
-        }`}>
+        <div
+          className={`flex w-full gap-4 ${
+            isVisualizerExpanded
+              ? "grid-cols-[1fr_0fr]"
+              : bothMinimized
+              ? "grid-cols-[1fr_auto]"
+              : "grid-cols-[50%_50%]"
+          }`}
+        >
           <div className="h-full w-full">
             <Visualizer
               state={state}
@@ -151,8 +171,12 @@ const AlgoLayout = ({ initialArray = [5, 3, 8, 1, 9], onArrayChange }) => {
               onArrayChange={updateArray}
             />
           </div>
-          
-          <div className={`flex flex-col h-full ${bothMinimized ? 'w-auto' : 'w-[50%]'} gap-4`}>
+
+          <div
+            className={`flex flex-col h-full ${
+              bothMinimized ? "w-auto" : "w-[50%]"
+            } gap-4`}
+          >
             <div className="flex-grow min-h-[200px]">
               <Explanation
                 array={state.array}
@@ -165,7 +189,7 @@ const AlgoLayout = ({ initialArray = [5, 3, 8, 1, 9], onArrayChange }) => {
                 isVisualizerExpanded={isVisualizerExpanded}
               />
             </div>
-            
+
             <div className="flex-grow min-h-[200px]">
               <PseudoCode
                 pseudoCode={pseudoCode}
