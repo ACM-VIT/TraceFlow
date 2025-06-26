@@ -3,23 +3,23 @@ const { icon, altText, text, buttonText, buttonTarget } = Astro.props;
 ---
 
 <div
-  class="cards border-mask relative group w-[19rem] h-[23rem] rounded-2xl p-[2px] overflow-hidden before:absolute before:inset-0 before:p-[2px] before:rounded-2xl before:pointer-events-none before:z-0"
+class="cards border-mask relative group w-[19rem] h-[23rem] rounded-2xl p-[2px] overflow-hidden before:absolute before:inset-0 before:p-[2px] before:rounded-2xl before:pointer-events-none before:z-0"
 >
   <div
     class="flex flex-col justify-between items-center gap-[2rem] p-[1.5rem] w-full h-full rounded-2xl bg-gradient-to-br from-slate-800/10 to-gray-700/10 backdrop-blur-[2px] z-10 relative"
   >
     <div
-      class="border-mask order-first w-17 h-17 relative rounded-2xl overflow-hidden"
+      class="border-mask order-first w-16 h-16 relative rounded-xl overflow-hidden"
     >
       <div
-        class="inset-0 rounded-[20px] bg-gradient-to-br from-slate-800/60 to-gray-700/60 backdrop-blur-[2px] z-0"
+        class="absolute inset-0 rounded-[20px] bg-gradient-to-br from-slate-800/60 to-gray-700/60 backdrop-blur-[2px] z-0"
       >
       </div>
 
       <img
         src={icon}
         alt={altText}
-        class="inset-0 m-auto w-9 h-9 object-contain z-10"
+        class="absolute inset-0 m-auto w-9 h-9 object-contain z-10"
       />
 
       <div
