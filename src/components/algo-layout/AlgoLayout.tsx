@@ -125,28 +125,40 @@ const AlgoLayout: React.FC<AlgoLayoutProps> = ({
         </div>
 
         <div className="flex flex-col gap-4 flex-grow">
-          <div className="min-h-[200px]">
-            <Explanation
-              array={state.array}
-              iteration={state.iteration}
-              target={state.target}
-              comparison={state.comparison}
-              isMinimized={false}
-              onToggleMinimize={handleToggleMinimizeExplanation}
-              isOtherMinimized={false}
-              isVisualizerExpanded={false}
-            />
-          </div>
+          {!isExplanationMinimized && (
+            <div
+              className={`${
+                isPseudoCodeMinimized ? "flex-grow" : "flex-grow-0"
+              } min-h-[200px]`}
+            >
+              <Explanation
+                array={state.array}
+                iteration={state.iteration}
+                target={state.target}
+                comparison={state.comparison}
+                isMinimized={isExplanationMinimized}
+                onToggleMinimize={handleToggleMinimizeExplanation}
+                isOtherMinimized={isPseudoCodeMinimized}
+                isVisualizerExpanded={isVisualizerExpanded}
+              />
+            </div>
+          )}
 
-          <div className="min-h-[200px]">
-            <PseudoCode
-              pseudoCode={pseudoCode}
-              isMinimized={false}
-              onToggleMinimize={handleToggleMinimizePseudoCode}
-              isOtherMinimized={false}
-              isVisualizerExpanded={false}
-            />
-          </div>
+          {!isPseudoCodeMinimized && (
+            <div
+              className={`${
+                isExplanationMinimized ? "flex-grow" : "flex-grow-0"
+              } min-h-[200px]`}
+            >
+              <PseudoCode
+                pseudoCode={pseudoCode}
+                isMinimized={isPseudoCodeMinimized}
+                onToggleMinimize={handleToggleMinimizePseudoCode}
+                isOtherMinimized={isExplanationMinimized}
+                isVisualizerExpanded={isVisualizerExpanded}
+              />
+            </div>
+          )}
         </div>
       </div>
 
