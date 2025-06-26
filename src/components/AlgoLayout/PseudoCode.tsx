@@ -2,9 +2,10 @@ import { useRef, useEffect } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faCompress, faExpand } from "@fortawesome/free-solid-svg-icons";
 import gsap from "gsap";
+import type { AlgorithmState } from "./types";
 
 interface PseudoCodeProps {
-  pseudoCode: string;
+  state: AlgorithmState;
   isMinimized: boolean;
   onToggleMinimize: () => void;
   isOtherMinimized: boolean;
@@ -12,7 +13,7 @@ interface PseudoCodeProps {
 }
 
 const PseudoCode: React.FC<PseudoCodeProps> = ({
-  pseudoCode,
+  state,
   isMinimized,
   onToggleMinimize,
   isOtherMinimized,
@@ -66,6 +67,20 @@ const PseudoCode: React.FC<PseudoCodeProps> = ({
     };
   }, [isMinimized]);
 
+  const pseudoCode = `function insertionSort(arr) {
+  for (let i = 1; i < arr.length; i++) {
+    let key = arr[i];
+    let j = i - 1;
+    
+    // Move elements that are greater than key
+    while (j >= 0 && arr[j] > key) {
+      arr[j + 1] = arr[j];  // Shift element
+      j = j - 1;
+    }
+    arr[j + 1] = key;  // Insert key at correct position
+  }
+}`;
+
   return (
     <div
       className={`relative ${
@@ -87,7 +102,7 @@ const PseudoCode: React.FC<PseudoCodeProps> = ({
                 <FontAwesomeIcon icon={faCompress} className="w-4 h-4" />
               </button>
             </div>
-            <pre className="flex-grow text-white p-2 overflow-auto max-h-full break-words">
+            <pre className="flex-grow text-white p-2 overflow-auto max-h-full break-words font-mono text-sm">
               {pseudoCode}
             </pre>
           </div>

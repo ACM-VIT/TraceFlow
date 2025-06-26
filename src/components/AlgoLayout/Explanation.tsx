@@ -2,12 +2,10 @@ import { useRef, useEffect } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faCompress, faExpand } from "@fortawesome/free-solid-svg-icons";
 import gsap from "gsap";
+import type { AlgorithmState } from "./types";
 
 interface ExplanationProps {
-  array: number[];
-  iteration: number;
-  target: number;
-  comparison: string;
+  state: AlgorithmState;
   isMinimized: boolean;
   onToggleMinimize: () => void;
   isOtherMinimized: boolean;
@@ -15,10 +13,7 @@ interface ExplanationProps {
 }
 
 const Explanation: React.FC<ExplanationProps> = ({
-  array,
-  iteration,
-  target,
-  comparison,
+  state,
   isMinimized,
   onToggleMinimize,
   isOtherMinimized,
@@ -72,6 +67,14 @@ const Explanation: React.FC<ExplanationProps> = ({
     };
   }, [isMinimized]);
 
+  const getStatus = () => {
+    if (state.swapping) return "Swapping elements";
+    if (state.comparing.length > 0) return "Comparing elements";
+    if (state.sortedIndices.length === state.array.length) return "Completed";
+    if (state.currentI >= 0) return "Inserting element";
+    return "Ready";
+  };
+
   return (
     <div
       className={`relative ${
@@ -95,16 +98,22 @@ const Explanation: React.FC<ExplanationProps> = ({
             </div>
             <div className="flex-grow grid grid-cols-1 gap-4">
               <div className="bg-opacity-10 p-2 rounded-lg text-white bg-gray-400/15 transition-colors">
-                array - [{array.join(", ")}]
+                Array - [{state.array.join(", ")}]
               </div>
               <div className="bg-opacity-10 p-2 rounded-lg text-white bg-gray-400/15 transition-colors">
-                I - {iteration}th iteration
+                Current Index - {state.currentI >= 0 ? state.currentI : "N/A"}
               </div>
               <div className="bg-opacity-10 p-2 rounded-lg text-white bg-gray-400/15 transition-colors">
-                target - {target}
+                Comparisons - {state.comparisons}
               </div>
               <div className="bg-opacity-10 p-2 rounded-lg text-white bg-gray-400/15 transition-colors">
-                comparison - {comparison}
+                Swaps - {state.swaps}
+              </div>
+              <div className="bg-opacity-10 p-2 rounded-lg text-white bg-gray-400/15 transition-colors">
+                Status - {getStatus()}
+              </div>
+              <div className="bg-opacity-10 p-2 rounded-lg text-white bg-gray-400/15 transition-colors">
+                Sorted Elements - {state.sortedIndices.length}
               </div>
             </div>
           </div>
