@@ -108,7 +108,7 @@ export default function ArrayOptions() {
             value={searchValue}
             onChange={e => setSearchValue(e.target.value)}
             placeholder="Search Value"
-            className="w-48 h-12 border-2 md:border-1/2 border-white/20 rounded-full text-white bg-[linear-gradient(179deg,rgba(33,33,46,0.6)_0.83%,rgba(104,104,148,0.6)_212.71%)] text-md md:text-sm px-6 focus:outline-none focus:ring-2 focus:ring-[#6E6EA1] transition-all duration-300 hover:shadow-[0_0_8px_#6E6EA1]"
+            className="z-20 w-48 h-12 border-2 md:border-1/2 border-white/20 rounded-full text-white bg-[linear-gradient(179deg,rgba(33,33,46,0.6)_0.83%,rgba(104,104,148,0.6)_212.71%)] text-md md:text-sm px-6 focus:outline-none focus:ring-2 focus:ring-[#6E6EA1] transition-all duration-300 hover:shadow-[0_0_8px_#6E6EA1]"
           />
         </div>
       )}
