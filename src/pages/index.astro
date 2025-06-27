@@ -1,11 +1,10 @@
 ---
 import "../styles/global.css";
-import Layout from '../layouts/Layout.astro';
-import Introduction from '../components/Introduction.astro';
-import DataStructures from '../components/dataStructureCards.astro';
-import ArrayOptions from "../components/ArrOptions";
+import Layout from "../layouts/Layout.astro";
+import DataStructureContainer from "../components/landing/DataStructureContainer.astro";
+import Introduction from "../components/landing/Introduction.astro";
 ---
 <Layout>
-    <ArrayOptions></ArrayOptions>
+  <Introduction />
+  <DataStructureContainer />
 </Layout>
-
