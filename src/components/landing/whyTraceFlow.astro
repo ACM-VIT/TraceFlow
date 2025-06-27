@@ -76,8 +76,8 @@
   function handleLeftCardLeave() {
     const middleCard = document.getElementById('middle-card');
     if (middleCard) {
-      middleCard.style.opacity = '';
-      middleCard.style.transform = '';
+      middleCard.style.removeProperty('opacity');
+      middleCard.style.removeProperty('transform');
     }
   }
   
@@ -92,13 +92,15 @@
   function handleRightCardLeave() {
     const middleCard = document.getElementById('middle-card');
     if (middleCard) {
-      middleCard.style.opacity = '';
-      middleCard.style.transform = '';
+      middleCard.style.removeProperty('opacity');
+      middleCard.style.removeProperty('transform');
     }
   }
   
   // Only run on mobile devices
-  if (window.innerWidth < 768) {
+  function initializeScrollIndicator() {
+    if (window.innerWidth >= 768) return;
+    
     const container = document.getElementById('cards-container');
     const cards = document.querySelectorAll('[data-card]');
     const progressBars = [document.getElementById('progress1'), document.getElementById('progress2'), document.getElementById('progress3')];
@@ -137,9 +139,9 @@
     }
     
     // Throttle function to limit scroll events
-    function throttle(func, limit) {
-      let inThrottle;
-      return function() {
+    function throttle(func: Function, limit: number) {
+      let inThrottle: boolean;
+      return function(this: any) {
         const args = arguments;
         const context = this;
         if (!inThrottle) {
@@ -158,4 +160,10 @@
     // Initial update
     updateIndicator();
   }
+  
+  // Initialize on load
+  initializeScrollIndicator();
+  
+  // Re-initialize on window resize
+  window.addEventListener('resize', initializeScrollIndicator);
 </script>
