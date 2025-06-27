@@ -5,6 +5,7 @@ import { useState } from "react"
 export default function ArrayOptions() {
   const [showSort, setShowSort] = useState(false)
   const [showSearch, setShowSearch] = useState(false)
+  const [searchValue, setSearchValue] = useState("")
 
   const toggleOptions = (type) => {
     if (type === "sort") {
@@ -43,7 +44,7 @@ export default function ArrayOptions() {
   ]
 
   return (
-    <div className="min-h-screen bg-[#0C0C1A] relative overflow-hidden px-4">
+    <div className="relative px-4">
       <div className={`relative mt-[10vh] flex flex-col items-center justify-center gap-10 lg:flex-row lg:h-[60vh] lg:gap-[20vh] sm:text-[2.6vh]`}>
         {/* Sort Section */}
         <div className="flex flex-col items-center w-full lg:w-auto group">
@@ -62,8 +63,7 @@ export default function ArrayOptions() {
                   key={label}
                   className={`w-[60vw] max-w-[24vh] h-[7vh] border-[0.3vh] border-white/20 rounded-full text-white 
                   bg-[linear-gradient(179deg,rgba(33,33,46,0.6)_0.83%,rgba(104,104,148,0.6)_212.71%)] 
-                  text-sm sm:text-[1.5vh] font-medium transform transition-all duration-500 ease-out
-                  ${showSort ? `opacity-100 scale-100 translate-y-0 ${delay}` : "opacity-0 scale-90 -translate-y-3"}`}
+                  text-sm sm:text-[1.5vh] font-medium transform transition-all duration-500 ease-out hover:shadow-[0_0_8px_#6E6EA1] ${showSort ? `opacity-100 scale-100 translate-y-0 ${delay}` : "opacity-0 scale-90 -translate-y-3"}`}
                 >
                   {label}
                 </button>
@@ -89,8 +89,7 @@ export default function ArrayOptions() {
                   key={label}
                   className={`w-[60vw] max-w-[24vh] h-[7vh] border-[0.3vh] border-white/20 rounded-full text-white 
                   bg-[linear-gradient(179deg,rgba(33,33,46,0.6)_0.83%,rgba(104,104,148,0.6)_212.71%)] 
-                  text-sm sm:text-[1.5vh] font-medium transform transition-all duration-500 ease-out
-                  ${showSearch ? `opacity-100 scale-100 translate-y-0 ${delay}` : "opacity-0 scale-90 -translate-y-3"}`}
+                  text-sm sm:text-[1.5vh] font-medium transform transition-all duration-500 ease-out hover:shadow-[0_0_8px_#6E6EA1] ${showSearch ? `opacity-100 scale-100 translate-y-0 ${delay}` : "opacity-0 scale-90 -translate-y-3"}`}
                 >
                   {label}
                 </button>
@@ -100,7 +99,19 @@ export default function ArrayOptions() {
         </div>
       </div>
 
-      {/* Desktop Sort Options */}
+      {/* Search Element */}
+      {showSearch && (
+        <div className="flex justify-center mt-8 md:-mt-16 w-full">
+          <input
+            type="number"
+            pattern="[0-9]*"
+            value={searchValue}
+            onChange={e => setSearchValue(e.target.value)}
+            placeholder="Search Value"
+            className="w-48 h-12 border-2 md:border-1/2 border-white/20 rounded-full text-white bg-[linear-gradient(179deg,rgba(33,33,46,0.6)_0.83%,rgba(104,104,148,0.6)_212.71%)] text-md md:text-sm px-6 focus:outline-none focus:ring-2 focus:ring-[#6E6EA1] transition-all duration-300 hover:shadow-[0_0_8px_#6E6EA1]"
+          />
+        </div>
+      )}
       <div className={`hidden lg:block absolute top-[38vh] left-1/2 transform -translate-x-1/2 transition-opacity duration-300 ${showSort ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"}`}>
         <div className="relative">
           {desktopSortOptions.map(({ label, top, left, delay }) => (
@@ -108,8 +119,7 @@ export default function ArrayOptions() {
               key={label}
               className={`absolute ${top} ${left} w-[18vh] h-[7vh] border-[0.4vh] border-white/20 rounded-full text-white 
               bg-[linear-gradient(179deg,rgba(33,33,46,0.7)_0.83%,rgba(104,104,148,0.5)_212.71%)] 
-              text-sm cursor-pointer transition-all duration-400 ease-out text-center leading-[3.6vh] font-medium
-              ${delay} ${showSort ? "opacity-100 scale-[1]" : "opacity-0 translate-x-[4vh]"}`}
+              text-sm cursor-pointer transition-all duration-400 ease-out text-center leading-[3.6vh] hover:shadow-[0_0_8px_#6E6EA1] font-medium ${delay} ${showSort ? "opacity-100 scale-[1]" : "opacity-0 translate-x-[4vh]"}`}
             >
               {label}
             </button>
@@ -126,7 +136,7 @@ export default function ArrayOptions() {
               className={`absolute ${top} ${left} w-[18vh] h-[7vh] border-[0.4vh] border-white/20 rounded-full text-white 
               bg-[linear-gradient(179deg,rgba(33,33,46,0.7)_0.83%,rgba(104,104,148,0.5)_212.71%)] 
               text-sm cursor-pointer transition-all duration-400 ease-out text-center leading-[3.6vh] font-medium
-              ${delay} ${showSearch ? "opacity-100 scale-[1]" : "opacity-0 translate-x-[4vh]"}`}
+              hover:shadow-[0_0_8px_#6E6EA1] ${delay} ${showSearch ? "opacity-100 scale-[1]" : "opacity-0 translate-x-[4vh]"}`}
             >
               {label}
             </button>
