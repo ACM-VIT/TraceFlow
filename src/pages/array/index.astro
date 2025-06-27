@@ -2,9 +2,17 @@
 import "/src/styles/global.css";
 import ArrayOptions from "../../components/ArrOptions.jsx";
 import Layout from "../../layouts/Layout.astro";
-import InsertionSortVisualizer from "../../components/fafo/InsertionSortVisualizer";
+import AlgoLayout from "../../components/AlgoLayout/AlgoLayout";
+const initialArray = [10, 20, 30, 40, 50];
+const handleArrayChange = (newArray: any) => {
+  console.log("Array updated:", newArray);
+};
 ---
 <Layout title="TraceFlow Array">
   <ArrayOptions client:load />
-  <InsertionSortVisualizer client:load />
+  <AlgoLayout
+    client:load
+    initialArray={initialArray}
+    onArrayChange={handleArrayChange}
+  /> 
 </Layout>
