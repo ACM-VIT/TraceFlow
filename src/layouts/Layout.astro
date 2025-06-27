@@ -18,9 +18,9 @@
 	<body class="flex flex-col justify-center items-center bg-[#0C0C1A]">
 		<img src="src/assets/logo.svg" class="fixed top-4 left-7 w-[min(80px,7vw)]">
 
-		<div class="fixed flex flex-col justify-between items-center w-full h-screen z-[-5] mt-[-50%]">
-				<div id = "bg-layer-1" class = "w-[150%] rounded-[50%] bg-gradient-to-l from-[rgba(49,49,78,0.10)] to-[rgba(33,33,56,0.10)] mt-[-60%] aspect-[1995/1345]"></div>
-				<div id = "bg-layer-2" class = "w-[150%] rounded-[50%] bg-gradient-to-l from-[rgba(49,49,78,0.10)] to-[rgba(33,33,56,0.10)] mt-[100%] aspect-[2338/1643]"></div>
+		<div class="fixed flex flex-col justify-between items-center w-full h-screen z-[-5] mt-[-100%]">
+				<div id = "bg-layer-1" class = "w-[150%] rounded-[50%] bg-gradient-to-l from-[rgba(49,49,78,0.10)] to-[rgba(33,33,56,0.10)] mt-[-75%] aspect-[1995/1345]"></div>
+				<div id = "bg-layer-2" class = "w-[150%] rounded-[50%] bg-gradient-to-l from-[rgba(49,49,78,0.10)] to-[rgba(33,33,56,0.10)] mt-[30%] aspect-[2338/1643]"></div>
 		</div>
 		
 		<slot />
@@ -33,7 +33,7 @@
 			window.addEventListener("DOMContentLoaded", () => {
 			
 			gsap.to("#bg-layer-1", {
-				y: -1000,
+				y: -750,
 				scrollTrigger: {
 				trigger: "body",
 				start: "top top",
@@ -43,7 +43,7 @@
 			});
 
 			gsap.to("#bg-layer-2", {
-				y: -2000, 
+				y: -750, 
 				scrollTrigger: {
 				trigger: "body",
 				start: "top top",
