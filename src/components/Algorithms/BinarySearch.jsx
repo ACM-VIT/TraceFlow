@@ -9,7 +9,7 @@ export default function BinarySearch({ array, searchValue, isPlaying, onStepChan
   const timelineRef = useRef(null);
   const containerRef = useRef(null);
   const isPausedRef = useRef(false);
-  const fadedElementsRef = useRef(new Set()); 
+  const fadedElementsRef = useRef(new Set());
 
   useEffect(() => {
     if (searchValue) {
@@ -41,7 +41,7 @@ export default function BinarySearch({ array, searchValue, isPlaying, onStepChan
 
   const resetBoxStylesWithPersistence = () => {
     if (!containerRef.current) return;
-    
+
     const allBoxes = containerRef.current.querySelectorAll('[data-index] > div:last-child');
     allBoxes.forEach((box, index) => {
       gsap.set(box, { scale: 1 });
@@ -59,7 +59,7 @@ export default function BinarySearch({ array, searchValue, isPlaying, onStepChan
     setCurrentStep(0);
     isPausedRef.current = false;
     fadedElementsRef.current.clear();
-    
+
     steps.push({
       array: [...sortedArray],
       description: `Starting Binary Search for ${target} (Array sorted first)`,
@@ -67,11 +67,11 @@ export default function BinarySearch({ array, searchValue, isPlaying, onStepChan
       comparison: null,
       isSorted: true
     });
-    
+
     let left = 0;
     let right = sortedArray.length - 1;
     let found = false;
-    
+
     while (left <= right) {
       const mid = Math.floor((left + right) / 2);
 
@@ -85,7 +85,7 @@ export default function BinarySearch({ array, searchValue, isPlaying, onStepChan
         comparison: `Checking middle element: ${sortedArray[mid]}`,
         searchRange: { left, right, mid }
       });
-      
+
       steps.push({
         array: [...sortedArray],
         leftIndex: left,
@@ -96,7 +96,7 @@ export default function BinarySearch({ array, searchValue, isPlaying, onStepChan
         variables: { left, right, mid, target },
         comparison: `${sortedArray[mid]} == ${target} ?`
       });
-      
+
       if (sortedArray[mid] === target) {
         steps.push({
           array: [...sortedArray],
@@ -137,7 +137,7 @@ export default function BinarySearch({ array, searchValue, isPlaying, onStepChan
         right = mid - 1;
       }
     }
-    
+
     if (!found) {
       steps.push({
         array: [...sortedArray],
@@ -146,7 +146,7 @@ export default function BinarySearch({ array, searchValue, isPlaying, onStepChan
         comparison: 'Element not found - search space exhausted'
       });
     }
-    
+
     setSteps(steps);
   };
 
@@ -168,18 +168,18 @@ export default function BinarySearch({ array, searchValue, isPlaying, onStepChan
 
   const startGSAPAnimation = () => {
     if (!containerRef.current || steps.length === 0) return;
-    
+
     // Kill any existing timeline
     if (timelineRef.current) {
       timelineRef.current.kill();
     }
-    
+
     // Reset styles with persistence before starting
     resetBoxStylesWithPersistence();
-    
+
     setIsAnimating(true);
     isPausedRef.current = false;
-    
+
     // Create GSAP timeline
     const tl = gsap.timeline({
       onComplete: () => {
@@ -188,40 +188,40 @@ export default function BinarySearch({ array, searchValue, isPlaying, onStepChan
         if (onComplete) onComplete();
       }
     });
-    
+
     timelineRef.current = tl;
-    
+
     // Start from current step
     const startStep = currentStep;
-    
+
     // Animate through each step starting from current step
     steps.slice(startStep).forEach((step, index) => {
       const actualIndex = startStep + index;
-      
+
       tl.call(() => {
         setCurrentStep(actualIndex);
       })
-      .to({}, { duration: 0.8 }); // Pause between steps
-      
+        .to({}, { duration: 0.8 }); // Pause between steps
+
       // Reset scales but preserve faded opacity
       const allBoxes = containerRef.current?.querySelectorAll('[data-index] > div:last-child');
       if (allBoxes) {
         allBoxes.forEach((box, boxIndex) => {
           const shouldBeFaded = fadedElementsRef.current.has(boxIndex);
-          tl.set(box, { 
-            scale: 1, 
-            opacity: shouldBeFaded ? 0.3 : 1 
+          tl.set(box, {
+            scale: 1,
+            opacity: shouldBeFaded ? 0.3 : 1
           }, "<");
         });
       }
-      
+
       // Animate based on step type
       if (step.searchRange) {
         // Highlight search range
         const leftBox = containerRef.current?.querySelector(`[data-index="${step.leftIndex}"] > div:last-child`);
         const rightBox = containerRef.current?.querySelector(`[data-index="${step.rightIndex}"] > div:last-child`);
         const midBox = containerRef.current?.querySelector(`[data-index="${step.midIndex}"] > div:last-child`);
-        
+
         if (leftBox && rightBox && midBox) {
           // Highlight the search range
           tl.to(leftBox, {
@@ -229,19 +229,19 @@ export default function BinarySearch({ array, searchValue, isPlaying, onStepChan
             duration: 0.3,
             ease: "back.out(1.7)"
           }, "<")
-          .to(rightBox, {
-            scale: 1.1,
-            duration: 0.3,
-            ease: "back.out(1.7)"
-          }, "<")
-          .to(midBox, {
-            scale: 1.2,
-            duration: 0.3,
-            ease: "back.out(1.7)"
-          }, "<");
+            .to(rightBox, {
+              scale: 1.1,
+              duration: 0.3,
+              ease: "back.out(1.7)"
+            }, "<")
+            .to(midBox, {
+              scale: 1.2,
+              duration: 0.3,
+              ease: "back.out(1.7)"
+            }, "<");
         }
       }
-      
+
       if (step.comparing && step.midIndex !== undefined) {
         // Animate comparison
         const midBox = containerRef.current?.querySelector(`[data-index="${step.midIndex}"] > div:last-child`);
@@ -251,14 +251,14 @@ export default function BinarySearch({ array, searchValue, isPlaying, onStepChan
             duration: 0.4,
             ease: "back.out(2)"
           }, "<")
-          .to(midBox, {
-            scale: 1.1,
-            duration: 0.3,
-            ease: "power2.out"
-          });
+            .to(midBox, {
+              scale: 1.1,
+              duration: 0.3,
+              ease: "power2.out"
+            });
         }
       }
-      
+
       if (step.found && step.foundIndex !== undefined) {
         // Success animation
         const foundBox = containerRef.current?.querySelector(`[data-index="${step.foundIndex}"] > div:last-child`);
@@ -268,14 +268,14 @@ export default function BinarySearch({ array, searchValue, isPlaying, onStepChan
             duration: 0.5,
             ease: "back.out(2)"
           }, "<")
-          .to(foundBox, {
-            scale: 1.2,
-            duration: 0.3,
-            ease: "power2.out"
-          });
+            .to(foundBox, {
+              scale: 1.2,
+              duration: 0.3,
+              ease: "power2.out"
+            });
         }
       }
-      
+
       if (step.eliminateLeft && step.leftIndex !== undefined && step.midIndex !== undefined) {
         // Sequential fade out left half - exactly like your code example
         for (let i = step.leftIndex; i <= step.midIndex; i++) {
@@ -285,7 +285,7 @@ export default function BinarySearch({ array, searchValue, isPlaying, onStepChan
               opacity: 0.3,
               duration: 0.2,
             }, "<0.1"); // Small delay between each element for sequential effect
-            
+
             // Add to faded elements set for persistence
             tl.call(() => {
               fadedElementsRef.current.add(i);
@@ -293,7 +293,7 @@ export default function BinarySearch({ array, searchValue, isPlaying, onStepChan
           }
         }
       }
-      
+
       if (step.eliminateRight && step.midIndex !== undefined && step.rightIndex !== undefined) {
         // Sequential fade out right half - exactly like your code example
         for (let i = step.midIndex; i <= step.rightIndex; i++) {
@@ -303,7 +303,7 @@ export default function BinarySearch({ array, searchValue, isPlaying, onStepChan
               opacity: 0.3,
               duration: 0.2,
             }, "<0.1"); // Small delay between each element for sequential effect
-            
+
             // Add to faded elements set for persistence
             tl.call(() => {
               fadedElementsRef.current.add(i);
@@ -319,13 +319,13 @@ export default function BinarySearch({ array, searchValue, isPlaying, onStepChan
     if (timelineRef.current) {
       timelineRef.current.kill();
     }
-    
+
     setIsAnimating(false);
     isPausedRef.current = false;
-    
+
     const newStep = Math.max(0, Math.min(step, steps.length - 1));
     setCurrentStep(newStep);
-    
+
     // Update faded elements based on the target step
     fadedElementsRef.current.clear();
     for (let i = 0; i <= newStep; i++) {
@@ -341,7 +341,7 @@ export default function BinarySearch({ array, searchValue, isPlaying, onStepChan
         }
       }
     }
-    
+
     // Reset styles with updated persistence
     setTimeout(() => {
       resetBoxStylesWithPersistence();
@@ -388,17 +388,17 @@ export default function BinarySearch({ array, searchValue, isPlaying, onStepChan
           className="bg-gray-500/80 backdrop-blur-sm text-white p-3 rounded-full disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-600/80 transition-colors"
         >
           <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/>
+            <path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z" />
           </svg>
         </button>
-        
+
         <button
           onClick={() => goToStep(currentStep + 1)}
           disabled={currentStep >= steps.length - 1 || isAnimating}
           className="bg-gray-500/80 backdrop-blur-sm text-white p-3 rounded-full disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-600/80 transition-colors"
         >
           <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/>
+            <path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z" />
           </svg>
         </button>
       </div>

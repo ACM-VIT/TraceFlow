@@ -42,7 +42,7 @@ export default function BubbleSort({ array, isPlaying, onStepChange, onComplete 
 
   const resetAllBoxScales = () => {
     if (!containerRef.current) return;
-    
+
     const allBoxes = containerRef.current.querySelectorAll('[data-index] > div:last-child');
     gsap.set(allBoxes, { scale: 1, x: 0 });
   };
@@ -51,18 +51,18 @@ export default function BubbleSort({ array, isPlaying, onStepChange, onComplete 
     const steps = [];
     const workingArray = [...array];
     const n = workingArray.length;
-    
+
     // Reset current step when generating new steps
     setCurrentStep(0);
     isPausedRef.current = false;
-    
+
     steps.push({
       array: [...workingArray],
       description: 'Starting Bubble Sort',
       variables: { i: 0, j: 0, n },
       comparison: null
     });
-    
+
     for (let i = 0; i < n - 1; i++) {
       for (let j = 0; j < n - i - 1; j++) {
         steps.push({
@@ -73,7 +73,7 @@ export default function BubbleSort({ array, isPlaying, onStepChange, onComplete 
           variables: { i, j, n },
           comparison: `${workingArray[j]} vs ${workingArray[j + 1]}`
         });
-        
+
         if (workingArray[j] > workingArray[j + 1]) {
           [workingArray[j], workingArray[j + 1]] = [workingArray[j + 1], workingArray[j]];
           steps.push({
@@ -88,14 +88,14 @@ export default function BubbleSort({ array, isPlaying, onStepChange, onComplete 
         }
       }
     }
-    
+
     steps.push({
       array: [...workingArray],
       description: 'Bubble Sort Complete!',
       variables: { i: n - 1, j: 0, n },
       comparison: 'Array is now sorted'
     });
-    
+
     setSteps(steps);
   };
 
@@ -117,18 +117,18 @@ export default function BubbleSort({ array, isPlaying, onStepChange, onComplete 
 
   const startGSAPAnimation = () => {
     if (!containerRef.current || steps.length === 0) return;
-    
+
     // Kill any existing timeline
     if (timelineRef.current) {
       timelineRef.current.kill();
     }
-    
+
     // Reset all scales and positions before starting
     resetAllBoxScales();
-    
+
     setIsAnimating(true);
     isPausedRef.current = false;
-    
+
     // Create GSAP timeline
     const tl = gsap.timeline({
       onComplete: () => {
@@ -137,60 +137,60 @@ export default function BubbleSort({ array, isPlaying, onStepChange, onComplete 
         if (onComplete) onComplete();
       }
     });
-    
+
     timelineRef.current = tl;
-    
+
     // Start from current step
     const startStep = currentStep;
-    
+
     // Animate through each step starting from current step
     steps.slice(startStep).forEach((step, index) => {
       const actualIndex = startStep + index;
-      
+
       tl.call(() => {
         setCurrentStep(actualIndex);
       })
-      .to({}, { duration: 0.8 }); // Pause between steps
-      
+        .to({}, { duration: 0.8 }); // Pause between steps
+
       // Add special animations for comparisons and swaps
       if (step.activeIndex !== undefined) {
         const activeBox = containerRef.current?.querySelector(`[data-index="${step.activeIndex}"] > div:last-child`);
         const comparingBox = containerRef.current?.querySelector(`[data-index="${step.comparingIndex}"] > div:last-child`);
-        
+
         if (activeBox && comparingBox) {
           // Reset scales and positions first
           tl.set([activeBox, comparingBox], { scale: 1, x: 0 }, "<");
-          
+
           // Highlight comparison with clean scale animation
           tl.to([activeBox, comparingBox], {
             scale: 1.1,
             duration: 0.3,
             ease: "back.out(1.7)"
           }, "<");
-          
+
           // If swapped, animate the swap
           if (step.swapped) {
             const activeRect = activeBox.getBoundingClientRect();
             const comparingRect = comparingBox.getBoundingClientRect();
             const distance = comparingRect.left - activeRect.left;
-            
+
             // Animate the swap movement
             tl.to(activeBox, {
               x: distance,
               duration: 0.5,
               ease: "power2.inOut"
             }, ">-0.1")
-            .to(comparingBox, {
-              x: -distance,
-              duration: 0.5,
-              ease: "power2.inOut"
-            }, "<")
-            // Don't snap back to x: 0 immediately - let it settle naturally
-            .to([activeBox, comparingBox], {
-              scale: 1,
-              duration: 0.2,
-              ease: "power2.out"
-            }, ">-0.2");
+              .to(comparingBox, {
+                x: -distance,
+                duration: 0.5,
+                ease: "power2.inOut"
+              }, "<")
+              // Don't snap back to x: 0 immediately - let it settle naturally
+              .to([activeBox, comparingBox], {
+                scale: 1,
+                duration: 0.2,
+                ease: "power2.out"
+              }, ">-0.2");
           } else {
             // Just scale back down if no swap
             tl.to([activeBox, comparingBox], {
@@ -209,13 +209,13 @@ export default function BubbleSort({ array, isPlaying, onStepChange, onComplete 
     if (timelineRef.current) {
       timelineRef.current.kill();
     }
-    
+
     setIsAnimating(false);
     isPausedRef.current = false;
-    
+
     const newStep = Math.max(0, Math.min(step, steps.length - 1));
     setCurrentStep(newStep);
-    
+
     // Reset all scales when manually changing steps
     setTimeout(() => {
       resetAllBoxScales();
@@ -250,17 +250,17 @@ export default function BubbleSort({ array, isPlaying, onStepChange, onComplete 
           className="bg-gray-500/80 backdrop-blur-sm text-white p-3 rounded-full disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-600/80 transition-colors"
         >
           <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/>
+            <path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z" />
           </svg>
         </button>
-        
+
         <button
           onClick={() => goToStep(currentStep + 1)}
           disabled={currentStep >= steps.length - 1 || isAnimating}
           className="bg-gray-500/80 backdrop-blur-sm text-white p-3 rounded-full disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-600/80 transition-colors"
         >
           <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/>
+            <path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z" />
           </svg>
         </button>
       </div>

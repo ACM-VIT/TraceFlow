@@ -1,14 +1,14 @@
 import React from 'react';
 
-export default function ArrayBox({ 
-  value, 
-  index, 
-  prefix = "i", 
-  isActive = false, 
-  isComparing = false, 
+export default function ArrayBox({
+  value,
+  index,
+  prefix = "i",
+  isActive = false,
+  isComparing = false,
   isFound = false,
   isPivot = false,
-  isSwapping = false 
+  isSwapping = false
 }) {
   const getBoxStyle = () => {
     if (isFound) return 'bg-green-500 text-white border-green-400';
