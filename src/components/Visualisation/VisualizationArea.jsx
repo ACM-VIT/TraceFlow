@@ -3,6 +3,7 @@ import { gsap } from 'gsap';
 import BubbleSort from '../Algorithms/BubbleSort';
 import LinearSearch from '../Algorithms/LinearSearch';
 import BinarySearch from '../Algorithms/BinarySearch';
+import SelectionSort from '../Algorithms/SelectionSort';
 
 export default function VisualizationArea({ array, algorithm, searchValue, isPlaying, onPlayStateChange, onStepChange, onFullscreenChange }) {
   const [currentStepData, setCurrentStepData] = useState(null);
@@ -104,6 +105,8 @@ export default function VisualizationArea({ array, algorithm, searchValue, isPla
     switch (algorithm.id) {
       case 'bubble':
         return <BubbleSort {...commonProps} />;
+      case 'selection':
+        return <SelectionSort {...commonProps} />;
       case 'linear':
         return <LinearSearch {...commonProps} searchValue={searchValue} />;
       case 'binary':
