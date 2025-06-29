@@ -1,8 +1,8 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { gsap } from 'gsap';
-import BubbleSort from './algorithms/BubbleSort';
-import LinearSearch from './algorithms/LinearSearch';
-import BinarySearch from './algorithms/BinarySearch';
+import BubbleSort from '../Algorithms/BubbleSort';
+import LinearSearch from '../Algorithms/LinearSearch';
+import BinarySearch from '../Algorithms/BinarySearch';
 
 export default function VisualizationArea({ array, algorithm, searchValue, isPlaying, onPlayStateChange, onStepChange, onFullscreenChange }) {
   const [currentStepData, setCurrentStepData] = useState(null);

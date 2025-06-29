@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { gsap } from 'gsap';
-import ArrayBox from '../ArrayBox';
+import ArrayBox from '../Visualisation/ArrayBox';
 
 export default function BinarySearch({ array, searchValue, isPlaying, onStepChange, onComplete }) {
   const [steps, setSteps] = useState([]);
