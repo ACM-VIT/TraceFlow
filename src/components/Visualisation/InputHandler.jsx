@@ -20,22 +20,28 @@ export default function ArrayVisualizer({ defaultSize = 5, defaultValue = 0, onG
 
   const handleSizeChange = (e) => {
     const val = e.target.value.replace(/[^0-9]/g, '');
-    setSize(val ? Math.max(1, Math.min(20, Number(val))) : '');
+    setSize(val ? Math.max(1, Math.min(8, Number(val))) : '');
   };
 
   const handleGenerate = () => {
-    let newArray = [];
-    if (mode === 'custom') {
-      const values = input.split(',').map(v => v.trim()).filter(v => v !== '').map(Number);
-      const valid = values.every(v => !isNaN(v));
-      newArray = (values.length > 0 && valid) ? values : [10, 20, 30, 40, 50];
-    } else {
-      const arrSize = Number(size) || defaultSize;
-      newArray = Array(arrSize).fill(0).map(() => Math.floor(Math.random() * 90 + 10));
-    }
-    setArray(newArray);
-    if (onGenerate) onGenerate(newArray);
-  };
+  let newArray = [];
+  if (mode === 'custom') {
+    const values = input
+      .split(',')
+      .map(v => v.trim())
+      .filter(v => v !== '')
+      .map(Number)
+      .slice(0, 8);
+
+    const valid = values.every(v => !isNaN(v));
+    newArray = (values.length > 0 && valid) ? values : [10, 20, 30, 40, 50];
+  } else {
+    const arrSize = Number(size) || defaultSize;
+    newArray = Array(arrSize).fill(0).map(() => Math.floor(Math.random() * 90 + 10));
+  }
+  setArray(newArray);
+  if (onGenerate) onGenerate(newArray);
+};
 
   return (
     <div className="p-4 md:p-8 mt-8 w-full max-w-4xl">
