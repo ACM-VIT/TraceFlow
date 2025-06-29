@@ -6,7 +6,7 @@ import ExplanationPanel from './ExplanationPanel';
 import PseudoCodePanel from './PseudoCodePanel';
 
 export default function AlgorithmVisualizer() {
-  const [array, setArray] = useState([10, 20, 30, 40, 50]); // Fixed: Use proper default array
+  const [array, setArray] = useState([10, 20, 30, 40, 50]); 
   const [selectedAlgorithm, setSelectedAlgorithm] = useState(null);
   const [searchValue, setSearchValue] = useState('');
   const [isPlaying, setIsPlaying] = useState(false);
@@ -53,22 +53,25 @@ export default function AlgorithmVisualizer() {
 
   return (
     <div className="min-h-screen p-4">
-      <div className="max-w-7xl mx-auto space-y-8">
-        <div className="text-center py-8">
-          <h1 className="text-4xl md:text-5xl font-bold text-white mb-4">
+      <div className="max-w-7xl mx-auto space-y-4">
+        {/* Header */}
+        <div className="text-center">
+          <h1 className="text-4xl md:text-5xl font-bold text-white">
             Array
           </h1>
         </div>
 
-        <div className="flex justify-center">
-          <InputHandler onGenerate={handleArrayGenerate} />
-        </div>
+        <div className="space-y-1 -mt-4">
+          <div className="flex justify-center">
+            <InputHandler onGenerate={handleArrayGenerate} />
+          </div>
 
-        <div className="flex justify-center">
-          <ArrayOptions 
-            onAlgorithmSelect={handleAlgorithmSelect}
-            onSearchValueChange={handleSearchValueChange}
-          />
+          <div className="flex justify-center -mt-2">
+            <ArrOptions 
+              onAlgorithmSelect={handleAlgorithmSelect}
+              onSearchValueChange={handleSearchValueChange}
+            />
+          </div>
         </div>
 
         <div className="grid grid-cols-1 xl:grid-cols-3 gap-6 relative">
@@ -125,7 +128,7 @@ export default function AlgorithmVisualizer() {
               </button>
             </div>
           )}
-        </div>s
+        </div>
       </div>
     </div>
   );

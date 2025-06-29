@@ -72,7 +72,7 @@ export default function ArrOptions({ onAlgorithmSelect, onSearchValueChange }) {
 
   return (
     <div className="relative px-4">
-      <div className={`relative mt-[10vh] flex flex-col items-center justify-center gap-10 lg:flex-row lg:h-[60vh] lg:gap-[20vh] sm:text-[2.6vh]`}>
+      <div className={`relative mt-[4vh] flex flex-col items-center justify-center gap-10 lg:flex-row lg:h-[60vh] lg:gap-[20vh] sm:text-[2.6vh]`}>
         <div className="flex flex-col items-center w-full lg:w-auto group">
           <button
             onClick={() => toggleOptions("sort")}
@@ -139,7 +139,7 @@ export default function ArrOptions({ onAlgorithmSelect, onSearchValueChange }) {
       )}
 
       {/* Desktop Sort Options */}
-      <div className={`hidden lg:block absolute top-[38vh] left-1/2 transform -translate-x-1/2 transition-opacity duration-300 ${showSort ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"}`}>
+      <div className={`hidden lg:block absolute top-[32vh] left-1/2 transform -translate-x-1/2 transition-opacity duration-300 ${showSort ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"}`}>
         <div className="relative">
           {desktopSortOptions.map(({ label, id, top, left, delay }) => (
             <button
@@ -155,7 +155,7 @@ export default function ArrOptions({ onAlgorithmSelect, onSearchValueChange }) {
       </div>
 
       {/* Desktop Search Options */}
-      <div className={`hidden lg:block absolute top-[38vh] left-1/2 transform -translate-x-1/2 transition-opacity duration-300 ${showSearch ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"}`}>
+      <div className={`hidden lg:block absolute top-[32vh] left-1/2 transform -translate-x-1/2 transition-opacity duration-300 ${showSearch ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"}`}>
         <div className="relative">
           {desktopSearchOptions.map(({ label, id, top, left, delay }) => (
             <button
