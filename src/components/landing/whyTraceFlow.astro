@@ -21,7 +21,7 @@
     >
       <img src="src/assets/whyTraceFlow/interactiveWhiteboard.svg" class="h-[25%] mt-[8%] flex-1 opacity-80 transition-all duration-300" />
       <p class="text-white text-center font-[Montserrat] font-bold text-[max(2.2vw,16px)] flex-1 opacity-80 transition-all duration-300">Interactive Visualizations</p>
-      <p class="text-white text-center font-[Poppins] font-[250] tracking-wider text-[max(1.2vw,18px)] flex-2 opacity-80 transition-all duration-300 leading-[1.4]">Visualize array, sorting algorithms and searching techniques with interactive whiteboard</p>
+      <p class="text-white text-center font-[Poppins] font-[250] tracking-wider text-[max(1.3vw,15px)] flex-2 opacity-80 transition-all duration-300 leading-[1.4]">Visualize array, sorting algorithms and searching techniques with interactive whiteboard</p>
     </div>
     <!-- Middle-->
     <div
@@ -31,6 +31,8 @@
       active:scale-95 active:opacity-100 md:active:scale-100"
       data-card="2"
       id="middle-card"
+      onmouseenter="handleMiddleCardHover()"
+      onmouseleave="handleMiddleCardLeave()"
     >
       <img src="src/assets/whyTraceFlow/multipleAlgorithms.svg" class="h-[15%] mt-[8%] flex-1 opacity-80 transition-all duration-300" />
       <p class="text-white text-center font-[Montserrat] font-bold text-[max(2.5vw,20px)] flex-1 opacity-80 transition-all duration-300">Multiple Algorithms</p>
@@ -51,7 +53,7 @@
     >
       <img src="src/assets/whyTraceFlow/easyToUnderstand.svg" class="h-[15%] mt-[8%] flex-1 opacity-80 transition-all duration-300" />
       <p class="text-white text-center font-[Montserrat] font-bold text-[max(2.2vw,16px)] flex-1 opacity-80 transition-all duration-300">Easy To Understand</p>
-      <p class="text-white text-center font-[Poppins] font-[250] tracking-wider text-[max(1.2vw,18px)] flex-2 opacity-80 transition-all duration-300 leading-[1.4]">Learn complex algorithms through intuitive and easy-to-follow visualizations</p>
+      <p class="text-white text-center font-[Poppins] font-[250] tracking-wider text-[max(1.3vw,15px)] flex-2 opacity-80 transition-all duration-300 leading-[1.4]">Learn complex algorithms through intuitive and easy-to-follow visualizations</p>
     </div>
   </div>
   
@@ -64,43 +66,116 @@
 </div>
 
 <script>
-  // Middle card opacity control functions
-  function handleLeftCardHover() {
-    const middleCard = document.getElementById('middle-card');
+// @ts-nocheck - Disable TypeScript checking for this script
+  // Define functions immediately when script loads
+  window.handleLeftCardHover = function() {
+    try {
+      const middleCard = document.getElementById('middle-card') as HTMLElement;
     if (middleCard) {
-      middleCard.style.opacity = '0.4';
-      middleCard.style.transform = 'scale(0.95)';
+        // Create smoother gradient opacity from right (max) to left (0)
+        middleCard.style.setProperty('mask-image', 'linear-gradient(to right, transparent 0%, transparent 20%, rgba(255,255,255,0.1) 35%, rgba(255,255,255,0.3) 50%, rgba(255,255,255,0.6) 70%, rgba(255,255,255,0.9) 85%, rgba(255,255,255,1) 100%)', 'important');
+        middleCard.style.setProperty('-webkit-mask-image', 'linear-gradient(to right, transparent 0%, transparent 20%, rgba(255,255,255,0.1) 35%, rgba(255,255,255,0.3) 50%, rgba(255,255,255,0.6) 70%, rgba(255,255,255,0.9) 85%, rgba(255,255,255,1) 100%)', 'important');
+        middleCard.style.setProperty('transform', 'scale(0.95)', 'important');
+        middleCard.style.setProperty('transition', 'all 0.5s ease-out', 'important');
+      }
+    } catch (error) {
+      console.warn('Error in handleLeftCardHover:', error);
     }
-  }
+  };
   
-  function handleLeftCardLeave() {
-    const middleCard = document.getElementById('middle-card');
+  window.handleLeftCardLeave = function() {
+    try {
+      const middleCard = document.getElementById('middle-card') as HTMLElement;
     if (middleCard) {
-      middleCard.style.removeProperty('opacity');
+        middleCard.style.removeProperty('mask-image');
+        middleCard.style.removeProperty('-webkit-mask-image');
       middleCard.style.removeProperty('transform');
+        middleCard.style.removeProperty('transition');
+      }
+    } catch (error) {
+      console.warn('Error in handleLeftCardLeave:', error);
     }
-  }
+  };
   
-  function handleRightCardHover() {
-    const middleCard = document.getElementById('middle-card');
+  window.handleRightCardHover = function() {
+    try {
+      const middleCard = document.getElementById('middle-card') as HTMLElement;
     if (middleCard) {
-      middleCard.style.opacity = '0.4';
-      middleCard.style.transform = 'scale(0.95)';
+        // Create smoother gradient opacity from left (max) to right (0)
+        middleCard.style.setProperty('mask-image', 'linear-gradient(to left, transparent 0%, transparent 20%, rgba(255,255,255,0.1) 35%, rgba(255,255,255,0.3) 50%, rgba(255,255,255,0.6) 70%, rgba(255,255,255,0.9) 85%, rgba(255,255,255,1) 100%)', 'important');
+        middleCard.style.setProperty('-webkit-mask-image', 'linear-gradient(to left, transparent 0%, transparent 20%, rgba(255,255,255,0.1) 35%, rgba(255,255,255,0.3) 50%, rgba(255,255,255,0.6) 70%, rgba(255,255,255,0.9) 85%, rgba(255,255,255,1) 100%)', 'important');
+        middleCard.style.setProperty('transform', 'scale(0.95)', 'important');
+        middleCard.style.setProperty('transition', 'all 0.5s ease-out', 'important');
+      }
+    } catch (error) {
+      console.warn('Error in handleRightCardHover:', error);
     }
-  }
+  };
   
-  function handleRightCardLeave() {
-    const middleCard = document.getElementById('middle-card');
+  window.handleRightCardLeave = function() {
+    try {
+      const middleCard = document.getElementById('middle-card') as HTMLElement;
     if (middleCard) {
-      middleCard.style.removeProperty('opacity');
+        middleCard.style.removeProperty('mask-image');
+        middleCard.style.removeProperty('-webkit-mask-image');
       middleCard.style.removeProperty('transform');
+        middleCard.style.removeProperty('transition');
     }
-  }
+    } catch (error) {
+      console.warn('Error in handleRightCardLeave:', error);
+    }
+  };
+  
+  window.handleMiddleCardHover = function() {
+    try {
+      const leftCard = document.querySelector('[data-card="1"]') as HTMLElement;
+      const rightCard = document.querySelector('[data-card="3"]') as HTMLElement;
+      
+      if (leftCard) {
+        // Left card fades from left (max) to right (0) - towards middle
+        leftCard.style.setProperty('mask-image', 'linear-gradient(to left, transparent 0%, transparent 20%, rgba(255,255,255,0.1) 35%, rgba(255,255,255,0.3) 50%, rgba(255,255,255,0.6) 70%, rgba(255,255,255,0.9) 85%, rgba(255,255,255,1) 100%)', 'important');
+        leftCard.style.setProperty('-webkit-mask-image', 'linear-gradient(to left, transparent 0%, transparent 20%, rgba(255,255,255,0.1) 35%, rgba(255,255,255,0.3) 50%, rgba(255,255,255,0.6) 70%, rgba(255,255,255,0.9) 85%, rgba(255,255,255,1) 100%)', 'important');
+        leftCard.style.setProperty('transform', 'scale(0.95)', 'important');
+        leftCard.style.setProperty('transition', 'all 0.5s ease-out', 'important');
+      }
+      
+      if (rightCard) {
+        // Right card fades from right (max) to left (0) - towards middle
+        rightCard.style.setProperty('mask-image', 'linear-gradient(to right, transparent 0%, transparent 20%, rgba(255,255,255,0.1) 35%, rgba(255,255,255,0.3) 50%, rgba(255,255,255,0.6) 70%, rgba(255,255,255,0.9) 85%, rgba(255,255,255,1) 100%)', 'important');
+        rightCard.style.setProperty('-webkit-mask-image', 'linear-gradient(to right, transparent 0%, transparent 20%, rgba(255,255,255,0.1) 35%, rgba(255,255,255,0.3) 50%, rgba(255,255,255,0.6) 70%, rgba(255,255,255,0.9) 85%, rgba(255,255,255,1) 100%)', 'important');
+        rightCard.style.setProperty('transform', 'scale(0.95)', 'important');
+        rightCard.style.setProperty('transition', 'all 0.5s ease-out', 'important');
+      }
+    } catch (error) {
+      console.warn('Error in handleMiddleCardHover:', error);
+    }
+  };
+  
+  window.handleMiddleCardLeave = function() {
+    try {
+      const leftCard = document.querySelector('[data-card="1"]') as HTMLElement;
+      const rightCard = document.querySelector('[data-card="3"]') as HTMLElement;
+      
+      if (leftCard) {
+        leftCard.style.removeProperty('mask-image');
+        leftCard.style.removeProperty('-webkit-mask-image');
+        leftCard.style.removeProperty('transform');
+        leftCard.style.removeProperty('transition');
+      }
+      
+      if (rightCard) {
+        rightCard.style.removeProperty('mask-image');
+        rightCard.style.removeProperty('-webkit-mask-image');
+        rightCard.style.removeProperty('transform');
+        rightCard.style.removeProperty('transition');
+      }
+    } catch (error) {
+      console.warn('Error in handleMiddleCardLeave:', error);
+    }
+  };
   
   // Only run on mobile devices
-  function initializeScrollIndicator() {
-    if (window.innerWidth >= 768) return;
-    
+  if (window.innerWidth < 768) {
     const container = document.getElementById('cards-container');
     const cards = document.querySelectorAll('[data-card]');
     const progressBars = [document.getElementById('progress1'), document.getElementById('progress2'), document.getElementById('progress3')];
@@ -108,6 +183,7 @@
     function updateIndicator() {
       if (!container) return;
       
+      try {
       const containerRect = container.getBoundingClientRect();
       const containerCenter = containerRect.left + containerRect.width / 2;
       
@@ -136,34 +212,17 @@
           bar.classList.add('w-4', 'bg-white/20');
         }
       });
-    }
-    
-    // Throttle function to limit scroll events
-    function throttle(func: Function, limit: number) {
-      let inThrottle: boolean;
-      return function(this: any) {
-        const args = arguments;
-        const context = this;
-        if (!inThrottle) {
-          func.apply(context, args);
-          inThrottle = true;
-          setTimeout(() => inThrottle = false, limit);
-        }
+      } catch (error) {
+        console.warn('Error in updateIndicator:', error);
       }
     }
     
-    // Add scroll event listener with throttling
+    // Add scroll event listener without throttling for maximum responsiveness
     if (container) {
-      container.addEventListener('scroll', throttle(updateIndicator, 100));
+      container.addEventListener('scroll', updateIndicator);
     }
     
     // Initial update
     updateIndicator();
   }
-  
-  // Initialize on load
-  initializeScrollIndicator();
-  
-  // Re-initialize on window resize
-  window.addEventListener('resize', initializeScrollIndicator);
 </script>
