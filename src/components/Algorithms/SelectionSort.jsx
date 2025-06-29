@@ -1,184 +1,340 @@
-import React, { useEffect, useRef } from 'react';
-import gsap from 'gsap';
+import React, { useState, useEffect, useRef } from 'react';
+import { gsap } from 'gsap';
+import ArrayBox from '../Visualisation/ArrayBox';
 
-export default function SelectionSort({ array, isPlaying }) {
+export default function SelectionSort({ array, isPlaying, onStepChange, onComplete }) {
+  const [steps, setSteps] = useState([]);
+  const [currentStep, setCurrentStep] = useState(0);
+  const [isAnimating, setIsAnimating] = useState(false);
+  const timelineRef = useRef(null);
   const containerRef = useRef(null);
-  const animationRef = useRef(null);
-  const hasSortedRef = useRef(false);
-  const prevIsPlayingRef = useRef(false);
+  const isPausedRef = useRef(false);
 
   useEffect(() => {
-    if (!prevIsPlayingRef.current && isPlaying && hasSortedRef.current) {
-      hasSortedRef.current = false;
+    generateSteps();
+  }, [array]);
+
+  useEffect(() => {
+    if (onStepChange) {
+      onStepChange(steps[currentStep] || null);
     }
-    prevIsPlayingRef.current = isPlaying;
-  }, [isPlaying]);
+  }, [currentStep, steps, onStepChange]);
 
   useEffect(() => {
-    if (!isPlaying || array.length === 0 || hasSortedRef.current) return;
+    if (isPlaying && !isAnimating && steps.length > 0) {
+      if (isPausedRef.current) {
+        resumeAnimation();
+      } else {
+        startGSAPAnimation();
+      }
+    } else if (!isPlaying && timelineRef.current) {
+      pauseAnimation();
+    }
+  }, [isPlaying, steps, isAnimating]);
 
-    let cancelled = false;
-    const arr = [...array];
+  useEffect(() => {
+    resetAllBoxScales();
+  }, [steps, currentStep]);
 
-    if (animationRef.current) animationRef.current.kill();
-    const timeline = gsap.timeline();
-    animationRef.current = timeline;
+  const resetAllBoxScales = () => {
+    if (!containerRef.current) return;
+    
+    const allBoxes = containerRef.current.querySelectorAll('[data-index] > div:last-child');
+    gsap.set(allBoxes, { scale: 1, x: 0 });
+  };
 
-    const RED_GRADIENT = 'linear-gradient(180deg, rgba(255, 0, 0, 0.80) 0%, rgba(127, 0, 0, 0.80) 100%)';
-    const GREEN_GRADIENT = 'linear-gradient(190deg, rgba(61, 215, 43, 0.60) 6.99%, rgba(8, 103, 35, 0.60) 92.32%)';
-    const BASE_GRADIENT = 'linear-gradient(147deg, rgba(30, 32, 60, 0.60) 12.78%, rgba(48, 51, 75, 0.60) 91.88%)';
-
-    const createRow = (values) => {
-      const row = document.createElement('div');
-      row.className = 'flex flex-wrap gap-x-12 gap-y-16 mb-32';
-      values.forEach((val, i) => {
-        const container = document.createElement('div');
-        container.className = 'flex flex-col items-center';
-
-        const label = document.createElement('div');
-        label.className = 'text-[1.2vh] text-gray-300 mb-1';
-        label.innerText = `i=${i}`;
-
-        const el = document.createElement('div');
-        el.className =
-          'text-white text-xl font-bold flex items-center justify-center shadow-md transition-all';
-        el.style.width = '6vh';
-        el.style.height = '6vh';
-        el.style.margin = '8px';
-        el.style.borderRadius = '12.812px';
-        el.style.border = '0.3vh solid rgba(116, 110, 229, 0.20)';
-        el.style.background = BASE_GRADIENT;
-        el.style.backdropFilter = 'blur(1.281vh)';
-        el.innerText = val;
-        el.id = `vis-box-${i}`;
-
-        container.appendChild(label);
-        container.appendChild(el);
-        row.appendChild(container);
+  const generateSteps = () => {
+    const steps = [];
+    const workingArray = [...array];
+    const n = workingArray.length;
+    
+    setCurrentStep(0);
+    setIsAnimating(false);
+    isPausedRef.current = false;
+  
+    if (timelineRef.current) {
+      timelineRef.current.kill();
+      timelineRef.current = null;
+    }
+    
+    steps.push({
+      array: [...workingArray],
+      description: 'Starting Selection Sort',
+      variables: { i: 0, j: 0, minIndex: 0, n },
+      comparison: null
+    });
+    
+    for (let i = 0; i < n - 1; i++) {
+      let minIndex = i;
+      
+      steps.push({
+        array: [...workingArray],
+        activeIndex: i,
+        minIndex: minIndex,
+        description: `Finding minimum element from position ${i} onwards`,
+        variables: { i, j: i + 1, minIndex, n },
+        comparison: `Current minimum: ${workingArray[minIndex]} at index ${minIndex}`
       });
-      return row;
-    };
-
-    const resetContainer = () => {
-      if (containerRef.current) {
-        containerRef.current.innerHTML = '';
-        const row = createRow(arr);
-        containerRef.current.appendChild(row);
-      }
-    };
-
-    const isSorted = (arr) => {
-      for (let i = 0; i < arr.length - 1; i++) {
-        if (arr[i] > arr[i + 1]) return false;
-      }
-      return true;
-    };
-
-    resetContainer();
-
-    const sort = async () => {
-      for (let i = 0; i < arr.length; i++) {
-        if (cancelled) return;
-
-        let minIdx = i;
-        const rowEls = containerRef.current.lastChild.children;
-        const elI = rowEls[i].children[1];
-
-        const originalBorder = elI.style.border;
-        elI.style.border = '0.3vh solid red';
-
-        for (let j = i + 1; j < arr.length; j++) {
-          if (cancelled) return;
-
-          const elJ = rowEls[j].children[1];
-
-          await new Promise((resolve) => {
-            gsap.to(elJ, {
-              background: RED_GRADIENT,
-              duration: 0.3,
-              onComplete: () => {
-                gsap.to(elJ, {
-                  background: BASE_GRADIENT,
-                  duration: 0.3,
-                  onComplete: resolve,
-                });
-              },
-            });
-          });
-
-          if (arr[j] < arr[minIdx]) {
-            minIdx = j;
-          }
-        }
-
-        elI.style.border = originalBorder;
-
-        if (cancelled) return;
-
-        if (minIdx !== i) {
-          const elJ = rowEls[minIdx].children[1];
-          const dist = elJ.offsetLeft - elI.offsetLeft;
-
-          await new Promise((resolve) => {
-            const swapTimeline = gsap.timeline({ onComplete: resolve });
-
-            swapTimeline.to([elI, elJ], {
-              background: GREEN_GRADIENT,
-              scale: 1.1,
-              duration: 0.4,
-            });
-
-            swapTimeline.to(elI, { x: dist, duration: 0.8 }, '<');
-            swapTimeline.to(elJ, { x: -dist, duration: 0.8 }, '<');
-
-            swapTimeline.add(() => {
-              const temp = arr[i];
-              arr[i] = arr[minIdx];
-              arr[minIdx] = temp;
-              elI.innerText = arr[i];
-              elJ.innerText = arr[minIdx];
-              gsap.set([elI, elJ], { x: 0 });
-            });
-
-            swapTimeline.to([elI, elJ], {
-              background: BASE_GRADIENT,
-              scale: 1,
-              duration: 0.4,
-            });
+      
+      for (let j = i + 1; j < n; j++) {
+        steps.push({
+          array: [...workingArray],
+          activeIndex: i,
+          comparingIndex: j,
+          minIndex: minIndex,
+          description: `Comparing element at position ${j} with current minimum`,
+          variables: { i, j, minIndex, n },
+          comparison: `${workingArray[j]} < ${workingArray[minIndex]} ?`
+        });
+        
+        if (workingArray[j] < workingArray[minIndex]) {
+          minIndex = j;
+          steps.push({
+            array: [...workingArray],
+            activeIndex: i,
+            comparingIndex: j,
+            minIndex: minIndex,
+            foundNewMin: true,
+            description: `Found new minimum: ${workingArray[j]} at position ${j}`,
+            variables: { i, j, minIndex, n },
+            comparison: `New minimum found: ${workingArray[minIndex]}`
           });
         }
+      }
+      
+      if (minIndex !== i) {
+        [workingArray[i], workingArray[minIndex]] = [workingArray[minIndex], workingArray[i]];
+        steps.push({
+          array: [...workingArray],
+          activeIndex: i,
+          minIndex: minIndex,
+          swapped: true,
+          description: `Swapped ${workingArray[i]} and ${workingArray[minIndex]}`,
+          variables: { i, j: n, minIndex, n },
+          comparison: `Swapped positions ${i} and ${minIndex}`
+        });
+      } else {
+        steps.push({
+          array: [...workingArray],
+          activeIndex: i,
+          minIndex: minIndex,
+          noSwapNeeded: true,
+          description: `No swap needed - element ${workingArray[i]} is already in correct position`,
+          variables: { i, j: n, minIndex, n },
+          comparison: `Element already in correct position`
+        });
+      }
+    }
+    
+    steps.push({
+      array: [...workingArray],
+      description: 'Selection Sort Complete!',
+      variables: { i: n - 1, j: n, minIndex: n - 1, n },
+      comparison: 'Array is now sorted'
+    });
+    
+    setSteps(steps);
+  };
 
-        const newRow = createRow(arr);
-        containerRef.current.appendChild(newRow);
+  const pauseAnimation = () => {
+    if (timelineRef.current) {
+      timelineRef.current.pause();
+      isPausedRef.current = true;
+      setIsAnimating(false);
+    }
+  };
 
-        // Turn sorted elements green for current iteration
-        const currentRowEls = containerRef.current.lastChild.children;
-        for (let k = 0; k <= i; k++) {
-          currentRowEls[k].children[1].style.background = GREEN_GRADIENT;
-        }
+  const resumeAnimation = () => {
+    if (timelineRef.current && isPausedRef.current) {
+      timelineRef.current.resume();
+      isPausedRef.current = false;
+      setIsAnimating(true);
+    }
+  };
 
-        // Final check
-        if (isSorted(arr)) {
-          hasSortedRef.current = true;
-          for (let k = 0; k < arr.length; k++) {
-            currentRowEls[k].children[1].style.background = GREEN_GRADIENT;
-          }
-          break;
+  const startGSAPAnimation = () => {
+    if (!containerRef.current || steps.length === 0) return;
+
+    if (timelineRef.current) {
+      timelineRef.current.kill();
+    }
+
+    resetAllBoxScales();
+    
+    setIsAnimating(true);
+    isPausedRef.current = false;
+    
+    // Create GSAP timeline
+    const tl = gsap.timeline({
+      onComplete: () => {
+        setIsAnimating(false);
+        isPausedRef.current = false;
+        if (onComplete) onComplete();
+      }
+    });
+    
+    timelineRef.current = tl;
+
+    const startStep = currentStep;
+
+    steps.slice(startStep).forEach((step, index) => {
+      const actualIndex = startStep + index;
+      
+      tl.call(() => {
+        setCurrentStep(actualIndex);
+      })
+      .to({}, { duration: 0.8 }); 
+ 
+      const allBoxes = containerRef.current?.querySelectorAll('[data-index] > div:last-child');
+      if (allBoxes) {
+        tl.set(allBoxes, { scale: 1, x: 0 }, "<");
+      }
+      
+      if (step.activeIndex !== undefined) {
+        const activeBox = containerRef.current?.querySelector(`[data-index="${step.activeIndex}"] > div:last-child`);
+        if (activeBox) {
+          tl.to(activeBox, {
+            scale: 1.1,
+            duration: 0.3,
+            ease: "back.out(1.7)"
+          }, "<");
         }
       }
-    };
-
-    sort();
-
-    return () => {
-      cancelled = true;
-      if (animationRef.current) {
-        animationRef.current.kill();
+      
+      if (step.comparingIndex !== undefined) {
+        const comparingBox = containerRef.current?.querySelector(`[data-index="${step.comparingIndex}"] > div:last-child`);
+        if (comparingBox) {
+          tl.to(comparingBox, {
+            scale: 1.15,
+            duration: 0.3,
+            ease: "back.out(1.7)"
+          }, "<");
+        }
       }
-    };
-  }, [isPlaying, array]);
+      
+      if (step.minIndex !== undefined && step.minIndex !== step.activeIndex) {
+        const minBox = containerRef.current?.querySelector(`[data-index="${step.minIndex}"] > div:last-child`);
+        if (minBox) {
+          tl.to(minBox, {
+            scale: 1.05,
+            duration: 0.3,
+            ease: "back.out(1.7)"
+          }, "<");
+        }
+      }
+      
+      if (step.foundNewMin) {
+        const newMinBox = containerRef.current?.querySelector(`[data-index="${step.minIndex}"] > div:last-child`);
+        if (newMinBox) {
+          tl.to(newMinBox, {
+            scale: 1.2,
+            duration: 0.4,
+            ease: "back.out(2)"
+          }, "<")
+          .to(newMinBox, {
+            scale: 1.05,
+            duration: 0.3,
+            ease: "power2.out"
+          });
+        }
+      }
+      
+      if (step.swapped) {
+        const activeBox = containerRef.current?.querySelector(`[data-index="${step.activeIndex}"] > div:last-child`);
+        const minBox = containerRef.current?.querySelector(`[data-index="${step.minIndex}"] > div:last-child`);
+        
+        if (activeBox && minBox) {
+          const activeRect = activeBox.getBoundingClientRect();
+          const minRect = minBox.getBoundingClientRect();
+          const distance = minRect.left - activeRect.left;
+   
+          tl.to([activeBox, minBox], {
+            scale: 1.2,
+            duration: 0.3,
+            ease: "back.out(1.7)"
+          }, "<")
+          .to(activeBox, {
+            x: distance,
+            duration: 0.6,
+            ease: "power2.inOut"
+          }, ">-0.1")
+          .to(minBox, {
+            x: -distance,
+            duration: 0.6,
+            ease: "power2.inOut"
+          }, "<")
+          .to([activeBox, minBox], {
+            scale: 1,
+            duration: 0.3,
+            ease: "power2.out"
+          }, ">-0.2");
+        }
+      }
+    });
+  };
+
+  const goToStep = (step) => {
+    if (timelineRef.current) {
+      timelineRef.current.kill();
+    }
+    
+    setIsAnimating(false);
+    isPausedRef.current = false;
+    
+    const newStep = Math.max(0, Math.min(step, steps.length - 1));
+    setCurrentStep(newStep);
+    setTimeout(() => {
+      resetAllBoxScales();
+    }, 50);
+  };
+
+  const currentStepData = steps[currentStep] || { array, variables: {}, comparison: null };
 
   return (
-    <div className="flex flex-col items-center mt-20 px-4" ref={containerRef}></div>
+    <div className="space-y-6">
+      <div ref={containerRef} className="flex justify-center gap-2 flex-wrap">
+        {currentStepData.array.map((value, index) => (
+          <div key={index} data-index={index}>
+            <ArrayBox
+              value={value}
+              index={index}
+              prefix="i"
+              isActive={currentStepData.activeIndex === index}
+              isComparing={currentStepData.comparingIndex === index}
+              isPivot={currentStepData.minIndex === index && currentStepData.minIndex !== currentStepData.activeIndex}
+              isSwapping={currentStepData.swapped && (currentStepData.activeIndex === index || currentStepData.minIndex === index)}
+              isFound={currentStepData.foundNewMin && currentStepData.minIndex === index}
+            />
+          </div>
+        ))}
+      </div>
+
+      <div className="flex justify-center items-center gap-4">
+        <button
+          onClick={() => goToStep(currentStep - 1)}
+          disabled={currentStep === 0 || isAnimating}
+          className="bg-gray-500/80 backdrop-blur-sm text-white p-3 rounded-full disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-600/80 transition-colors"
+        >
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/>
+          </svg>
+        </button>
+        
+        <button
+          onClick={() => goToStep(currentStep + 1)}
+          disabled={currentStep >= steps.length - 1 || isAnimating}
+          className="bg-gray-500/80 backdrop-blur-sm text-white p-3 rounded-full disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-600/80 transition-colors"
+        >
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/>
+          </svg>
+        </button>
+      </div>
+
+      <div className="text-center text-gray-300">
+        <p>Step {currentStep + 1} of {steps.length}</p>
+        <p className="text-sm mt-1">{currentStepData.description}</p>
+      </div>
+    </div>
   );
 }
