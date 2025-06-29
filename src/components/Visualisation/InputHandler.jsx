@@ -86,10 +86,9 @@ export default function ArrayVisualizer({ defaultSize = 5, defaultValue = 0, onG
         </button>
       </div>
 
-      {/* Render array using ArrayBox */}
       <div className="flex justify-center gap-2 sm:gap-4 mt-8 flex-wrap">
         {array.map((val, idx) => (
-          <ArrayBox key={idx} value={val} index={idx} prefix="box" />
+          <ArrayBox key={idx} value={val} index={idx} prefix="i" />
         ))}
       </div>
     </div>
