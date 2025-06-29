@@ -1,12 +1,12 @@
 import React, { useState } from 'react';
 import InputHandler from './InputHandler';
-import AlgorithmSelector from './AlgorithmSelector';
+import ArrayOptions from '../ArrOptions';
 import VisualizationArea from './VisualizationArea';
 import ExplanationPanel from './ExplanationPanel';
 import PseudoCodePanel from './PseudoCodePanel';
 
 export default function AlgorithmVisualizer() {
-  const [array, setArray] = useState([10, 20, 30, 40, 50]); 
+  const [array, setArray] = useState([10, 20, 30, 40, 50]); // Fixed: Use proper default array
   const [selectedAlgorithm, setSelectedAlgorithm] = useState(null);
   const [searchValue, setSearchValue] = useState('');
   const [isPlaying, setIsPlaying] = useState(false);
@@ -59,12 +59,13 @@ export default function AlgorithmVisualizer() {
             Array
           </h1>
         </div>
+
         <div className="flex justify-center">
           <InputHandler onGenerate={handleArrayGenerate} />
         </div>
 
         <div className="flex justify-center">
-          <AlgorithmSelector 
+          <ArrayOptions 
             onAlgorithmSelect={handleAlgorithmSelect}
             onSearchValueChange={handleSearchValueChange}
           />
@@ -124,8 +125,7 @@ export default function AlgorithmVisualizer() {
               </button>
             </div>
           )}
-        </div>
-
+        </div>s
       </div>
     </div>
   );
