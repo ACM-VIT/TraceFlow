@@ -52,7 +52,7 @@ export default function AlgorithmVisualizer() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-[#0f0f23] to-[#1a1a2e] p-4">
+    <div className="min-h-screen p-4">
       <div className="max-w-7xl mx-auto space-y-8">
         <div className="text-center py-8">
           <h1 className="text-4xl md:text-5xl font-bold text-white mb-4">
