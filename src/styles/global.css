@@ -23,4 +23,16 @@
   mask-composite: exclude;
   pointer-events: none;
   z-index: 0;
+
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.scrollbar-hide {
+  scroll-behavior: smooth;
 }
