@@ -1,0 +1,232 @@
+import React, { useState, useRef, useEffect } from 'react';
+import { gsap } from 'gsap';
+
+const pseudoCode = {
+  linear: [
+    'procedure linearSearch(arr, target)',
+    '  for i = 0 to length(arr) - 1 do',
+    '    if arr[i] = target then',
+    '      return i // target found at index i',
+    '    end if',
+    '  end for',
+    '  return -1 // target not found',
+    'end procedure'
+  ],
+  binary: [
+    'procedure binarySearch(arr, target)',
+    '  left = 0',
+    '  right = length(arr) - 1',
+    '  while left <= right do',
+    '    mid = (left + right) / 2',
+    '    if arr[mid] = target then',
+    '      return mid',
+    '    else if arr[mid] < target then',
+    '      left = mid + 1',
+    '    else',
+    '      right = mid - 1',
+    '    end if',
+    '  end while',
+    '  return -1',
+    'end procedure'
+  ],
+  bubble: [
+    'procedure bubbleSort(arr)',
+    '  n = length(arr)',
+    '  for i = 0 to n-2 do',
+    '    for j = 0 to n-i-2 do',
+    '      if arr[j] > arr[j+1] then',
+    '        swap arr[j] and arr[j+1]',
+    '      end if',
+    '    end for',
+    '  end for',
+    'end procedure'
+  ],
+  selection: [
+    'procedure selectionSort(arr)',
+    '  n = length(arr)',
+    '  for i = 0 to n-2 do',
+    '    minIndex = i',
+    '    for j = i+1 to n-1 do',
+    '      if arr[j] < arr[minIndex] then',
+    '        minIndex = j',
+    '      end if',
+    '    end for',
+    '    swap arr[i] and arr[minIndex]',
+    '  end for',
+    'end procedure'
+  ]
+};
+
+export default function PseudoCodePanel({ algorithm, currentStep }) {
+  const [isMinimized, setIsMinimized] = useState(false);
+  const cardRef = useRef(null);
+  const code = algorithm ? pseudoCode[algorithm.id] : null;
+
+  useEffect(() => {
+    if (!cardRef.current) return;
+
+    const card = cardRef.current;
+    let angle = 135;
+    let tween;
+
+    const mouseEnter = () => {
+      tween = gsap.to(
+        {},
+        {
+          duration: 0.03,
+          repeat: -1,
+          onRepeat: () => {
+            angle += 2;
+            card.style.setProperty("--angle", `${angle % 360}deg`);
+          },
+        }
+      );
+    };
+
+    const mouseLeave = () => {
+      if (tween) tween.kill();
+      gsap.to(
+        {},
+        {
+          duration: 1.2,
+          ease: "power2.out",
+          onUpdate: () => {
+            angle = gsap.utils.interpolate(angle, 135, 0.1);
+            card.style.setProperty("--angle", `${angle % 360}deg`);
+          },
+        }
+      );
+    };
+
+    card.addEventListener("mouseenter", mouseEnter);
+    card.addEventListener("mouseleave", mouseLeave);
+
+    return () => {
+      if (tween) tween.kill();
+      card.removeEventListener("mouseenter", mouseEnter);
+      card.removeEventListener("mouseleave", mouseLeave);
+    };
+  }, []);
+
+  if (!code) {
+    return (
+      <div 
+        ref={cardRef}
+        className="cards border-mask relative group w-full rounded-2xl p-[2px] overflow-hidden transition-all duration-300" 
+        style={{ minHeight: isMinimized ? '80px' : '290px' }}
+      >
+        <div className="absolute inset-[2px] bg-gradient-to-br from-slate-800/10 to-gray-700/10 backdrop-blur-[2px] rounded-2xl z-0"></div>
+        
+        <div className="relative z-10 h-full flex flex-col">
+          <div className="flex items-center justify-between p-4 border-b border-gray-700/50">
+            <h2 className="text-white text-lg font-bold">Pseudo Code</h2>
+            <div className="flex items-center gap-4">
+              <button
+                onClick={() => setIsMinimized(!isMinimized)}
+                className="text-gray-400 hover:text-white transition-colors p-2 rounded-lg hover:bg-gray-700/50 bg-gray-500/80 backdrop-blur-sm"
+                title={isMinimized ? "Maximize" : "Minimize"}
+              >
+                {isMinimized ? (
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>
+                  </svg>
+                ) : (
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/>
+                  </svg>
+                )}
+              </button>
+              <div className="flex gap-1">
+                {[0, 1, 2].map((dot) => (
+                  <div
+                    key={dot}
+                    className={`w-2 h-2 rounded-full ${
+                      dot === 2 ? 'bg-gray-400' : 'bg-gray-600'
+                    }`}
+                  />
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {!isMinimized && (
+            <div className="flex-1 p-4 flex items-center justify-center">
+              <div className="text-center space-y-4">
+                <svg className="w-12 h-12 mx-auto text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
+                </svg>
+                <p className="text-gray-400 text-sm">Select an algorithm to see pseudo code</p>
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div 
+      ref={cardRef}
+      className="cards border-mask relative group w-full rounded-2xl p-[2px] overflow-hidden transition-all duration-300" 
+      style={{ minHeight: isMinimized ? '80px' : '290px' }}
+    >
+      <div className="absolute inset-[2px] bg-gradient-to-br from-slate-800/10 to-gray-700/10 backdrop-blur-[2px] rounded-2xl z-0"></div>
+      
+      <div className="relative z-10 h-full flex flex-col">
+        <div className="flex items-center justify-between p-4 border-b border-gray-700/50">
+          <h2 className="text-white text-lg font-bold">Pseudo Code</h2>
+          <div className="flex items-center gap-4">
+            <button
+              onClick={() => setIsMinimized(!isMinimized)}
+              className="text-gray-400 hover:text-white transition-colors p-2 rounded-lg hover:bg-gray-700/50 bg-gray-500/80 backdrop-blur-sm"
+              title={isMinimized ? "Maximize" : "Minimize"}
+            >
+              {isMinimized ? (
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>
+                </svg>
+              ) : (
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                  <path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/>
+                </svg>
+              )}
+            </button>
+
+            <div className="flex gap-1">
+              {[0, 1, 2].map((dot) => (
+                <div
+                  key={dot}
+                  className={`w-2 h-2 rounded-full ${
+                    dot === 2 ? 'bg-gray-400' : 'bg-gray-600'
+                  }`}
+                />
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {!isMinimized && (
+          <div className="flex-1 p-4 overflow-y-auto">
+            <div className="bg-gray-900/50 backdrop-blur-sm rounded-lg p-3 font-mono text-xs h-full">
+              {code.map((line, index) => (
+                <div
+                  key={index}
+                  className={`py-0.5 px-1 rounded transition-colors ${
+                    index === 0 || index === code.length - 1
+                      ? 'text-purple-400'
+                      : 'text-gray-300'
+                  }`}
+                >
+                  <span className="text-gray-500 mr-2 select-none">
+                    {(index + 1).toString().padStart(2, ' ')}.
+                  </span>
+                  {line}
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
