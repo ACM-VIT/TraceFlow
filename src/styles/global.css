@@ -23,6 +23,7 @@
   mask-composite: exclude;
   pointer-events: none;
   z-index: 0;
+}
 
 .scrollbar-hide::-webkit-scrollbar {
   display: none;

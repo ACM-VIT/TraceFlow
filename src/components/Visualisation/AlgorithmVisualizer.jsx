@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import InputHandler from './InputHandler';
-import ArrayOptions from '../ArrOptions';
+import ArrayOptions from './ArrayOptions';
 import VisualizationArea from './VisualizationArea';
 import ExplanationPanel from './ExplanationPanel';
 import PseudoCodePanel from './PseudoCodePanel';
