@@ -40,7 +40,7 @@ export default function LinearSearch({ array, searchValue, isPlaying, onStepChan
 
   const resetAllBoxScales = () => {
     if (!containerRef.current) return;
-    
+
     const allBoxes = containerRef.current.querySelectorAll('[data-index] > div:last-child');
     gsap.set(allBoxes, { scale: 1 });
   };
@@ -48,17 +48,17 @@ export default function LinearSearch({ array, searchValue, isPlaying, onStepChan
   const generateSteps = () => {
     const steps = [];
     const target = parseInt(searchValue);
-    
+
     setCurrentStep(0);
     isPausedRef.current = false;
-    
+
     steps.push({
       array: [...array],
       description: `Starting Linear Search for ${target}`,
       variables: { i: 0, target, length: array.length },
       comparison: null
     });
-    
+
     for (let i = 0; i < array.length; i++) {
       steps.push({
         array: [...array],
@@ -68,7 +68,7 @@ export default function LinearSearch({ array, searchValue, isPlaying, onStepChan
         comparison: `${array[i]} == ${target} ?`,
         found: array[i] === target
       });
-      
+
       if (array[i] === target) {
         steps.push({
           array: [...array],
@@ -81,7 +81,7 @@ export default function LinearSearch({ array, searchValue, isPlaying, onStepChan
         break;
       }
     }
-    
+
     if (!steps.some(step => step.found)) {
       steps.push({
         array: [...array],
@@ -90,7 +90,7 @@ export default function LinearSearch({ array, searchValue, isPlaying, onStepChan
         comparison: 'Element not found'
       });
     }
-    
+
     setSteps(steps);
   };
 
@@ -118,7 +118,7 @@ export default function LinearSearch({ array, searchValue, isPlaying, onStepChan
     }
 
     resetAllBoxScales();
-    
+
     setIsAnimating(true);
     isPausedRef.current = false;
 
@@ -129,46 +129,46 @@ export default function LinearSearch({ array, searchValue, isPlaying, onStepChan
         if (onComplete) onComplete();
       }
     });
-    
+
     timelineRef.current = tl;
     const startStep = currentStep;
-    
+
     steps.slice(startStep).forEach((step, index) => {
       const actualIndex = startStep + index;
-      
+
       tl.call(() => {
         setCurrentStep(actualIndex);
       })
-      .to({}, { duration: 0.8 }); 
+        .to({}, { duration: 0.8 });
 
       if (step.activeIndex !== undefined) {
         const activeBox = containerRef.current?.querySelector(`[data-index="${step.activeIndex}"] > div:last-child`);
-        
+
         if (activeBox) {
           tl.set(activeBox, { scale: 1 }, "<");
-          
+
           if (step.found) {
             tl.to(activeBox, {
               scale: 1.3,
               duration: 0.4,
               ease: "back.out(2)"
             }, "<")
-            .to(activeBox, {
-              scale: 1.1,
-              duration: 0.3,
-              ease: "power2.out"
-            });
+              .to(activeBox, {
+                scale: 1.1,
+                duration: 0.3,
+                ease: "power2.out"
+              });
           } else {
             tl.to(activeBox, {
               scale: 1.15,
               duration: 0.3,
               ease: "power2.out"
             }, "<")
-            .to(activeBox, {
-              scale: 1,
-              duration: 0.3,
-              ease: "power2.out"
-            });
+              .to(activeBox, {
+                scale: 1,
+                duration: 0.3,
+                ease: "power2.out"
+              });
           }
         }
       }
@@ -179,13 +179,13 @@ export default function LinearSearch({ array, searchValue, isPlaying, onStepChan
     if (timelineRef.current) {
       timelineRef.current.kill();
     }
-    
+
     setIsAnimating(false);
     isPausedRef.current = false;
-    
+
     const newStep = Math.max(0, Math.min(step, steps.length - 1));
     setCurrentStep(newStep);
-    
+
     setTimeout(() => {
       resetAllBoxScales();
     }, 50);
@@ -216,17 +216,17 @@ export default function LinearSearch({ array, searchValue, isPlaying, onStepChan
           className="bg-gray-500/80 backdrop-blur-sm text-white p-3 rounded-full disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-600/80 transition-colors"
         >
           <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/>
+            <path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z" />
           </svg>
         </button>
-        
+
         <button
           onClick={() => goToStep(currentStep + 1)}
           disabled={currentStep >= steps.length - 1 || isAnimating}
           className="bg-gray-500/80 backdrop-blur-sm text-white p-3 rounded-full disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-600/80 transition-colors"
         >
           <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/>
+            <path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z" />
           </svg>
         </button>
       </div>

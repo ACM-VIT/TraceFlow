@@ -1,9 +1,8 @@
 ---
 const { icon, altText, text, buttonText, buttonTarget } = Astro.props;
 ---
-
 <div
-class="cards border-mask relative group w-[19rem] h-[23rem] rounded-2xl p-[2px] overflow-hidden before:absolute before:inset-0 before:p-[2px] before:rounded-2xl before:pointer-events-none before:z-0"
+  class="cards border-mask relative group w-[19rem] h-[23rem] rounded-2xl p-[2px] overflow-hidden before:absolute before:inset-0 before:p-[2px] before:rounded-2xl before:pointer-events-none before:z-0"
 >
   <div
     class="flex flex-col justify-between items-center gap-[2rem] p-[1.5rem] w-full h-full rounded-2xl bg-gradient-to-br from-slate-800/10 to-gray-700/10 backdrop-blur-[2px] z-10 relative"
@@ -29,23 +28,24 @@ class="cards border-mask relative group w-[19rem] h-[23rem] rounded-2xl p-[2px] 
     </div>
 
     <div
-      class="self-stretch text-center text-stone-300 font-normal font-[Inter] text-[120%] sm:text-[100%] md:text-[150%]">
+      class="self-stretch text-center text-stone-300 font-normal font-[Inter] text-[120%] sm:text-[100%] md:text-[150%]"
+    >
       {text}
     </div>
     <a href={buttonTarget}>
-    <button
-      class="order-last relative rounded-2xl p-[2px] overflow-hidden w-[15rem] h-13 cursor-pointer
+      <button
+        class="order-last relative rounded-2xl p-[2px] overflow-hidden w-[15rem] h-13 cursor-pointer
          before:absolute before:inset-0 before:p-[2px] before:rounded-2xl before:bg-gradient-to-r before:from-[#6E6EA1] before:to-[#29293B] before:pointer-events-none before:z-0
          transition-all duration-300 ease-in-out hover:scale-[1.03] hover:shadow-[0_0_8px_#6E6EA1]"
       >
-      <div
-        class="relative h-full flex items-center justify-center text-white text-base font-[Poppins] z-10
+        <div
+          class="relative h-full flex items-center justify-center text-white text-base font-[Poppins] z-10
            bg-gradient-to-b from-[#21212E] to-[#686894] rounded-2xl
            transition-colors duration-300 ease-in-out hover:from-[#2a2a3e] hover:to-[#7c7caf]"
         >
-        {buttonText}
-      </div>
-    </button>
+          {buttonText}
+        </div>
+      </button>
     </a>
   </div>
 </div>

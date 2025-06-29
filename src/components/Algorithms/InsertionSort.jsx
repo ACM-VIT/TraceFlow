@@ -218,21 +218,21 @@ export default function InsertionSort({ array, isPlaying, onStepChange, onComple
             duration: 0.3,
             ease: "power2.out"
           }, "<")
-          .to(fromBox, {
-            x: dx,
-            duration: 0.5,
-            ease: "power2.inOut"
-          })
-          .to(fromBox, {
-            y: 0,
-            duration: 0.3,
-            ease: "back.out(1.7)"
-          })
-          .to(fromBox, {
-            scale: 1,
-            opacity: 1,
-            duration: 0.2
-          });
+            .to(fromBox, {
+              x: dx,
+              duration: 0.5,
+              ease: "power2.inOut"
+            })
+            .to(fromBox, {
+              y: 0,
+              duration: 0.3,
+              ease: "back.out(1.7)"
+            })
+            .to(fromBox, {
+              scale: 1,
+              opacity: 1,
+              duration: 0.2
+            });
         }
       }
     });

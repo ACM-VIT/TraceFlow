@@ -22,7 +22,7 @@ export default function ArrOptions({ onAlgorithmSelect, onSearchValueChange }) {
       name: algorithmName,
       needsSearch: needsSearch
     };
-    
+
     setSelectedAlgorithm(algorithm);
     onAlgorithmSelect(algorithm);
     if (!needsSearch) {
@@ -65,8 +65,8 @@ export default function ArrOptions({ onAlgorithmSelect, onSearchValueChange }) {
 
   const getButtonStyle = (algorithmId) => {
     const isSelected = selectedAlgorithm?.id === algorithmId;
-    return isSelected 
-      ? "bg-gradient-to-r from-purple-600 to-blue-600 shadow-lg border-purple-400" 
+    return isSelected
+      ? "bg-gradient-to-r from-purple-600 to-blue-600 shadow-lg border-purple-400"
       : "bg-[linear-gradient(179deg,rgba(33,33,46,0.6)_0.83%,rgba(104,104,148,0.6)_212.71%)] border-white/20";
   };
 
