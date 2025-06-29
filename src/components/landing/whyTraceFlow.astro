@@ -5,7 +5,7 @@
 <div class="flex flex-col justify-center items-center text-center my-8 md:my-[50px] text-white w-[95vw] md:w-[90vw] lg:w-[80vw] xl:w-[70vw] px-4">
   <h1 class="text-4xl sm:text-4xl md:text-5xl text-center mb-8 md:mb-12 lg:mb-[6rem] font-[Montserrat] text-[#fff] [text-shadow:0px_4px_4px_#6745EB] mt-4 md:mt-[50px]">WHY TRACEFLOW?</h1>
   
-  <div id="cards-container" class="group flex flex-row justify-start md:justify-center gap-4 md:gap-2 lg:gap-4 overflow-x-auto md:overflow-visible w-full md:min-w-[550px] md:max-w-6xl scrollbar-hide pb-4 md:pb-0 px-2 md:px-0 relative py-8 md:py-12">
+  <div id="cards-container" class="group flex flex-row justify-start md:justify-center gap-4 md:gap-2 lg:gap-4 overflow-x-auto md:overflow-visible w-full md:min-w-[550px] md:max-w-6xl scrollbar-hide pb-8 md:pb-12 lg:pb-16 px-8 md:px-12 lg:px-16 xl:px-20 relative py-8 md:py-12">
     <!-- Left -->
     <div
       class="card flex flex-col items-center pt-[1%] pb-[1%] px-[2%] text-center gap-2 rounded-[7%] transition-all duration-300 cursor-pointer relative overflow-hidden w-[240px] md:w-[30%] my-[5%] aspect-[551/739] bg-gradient-to-r from-[#6d35e640] to-[#170f3500] opacity-90 z-0 md:-ml-6 flex-shrink-0
@@ -21,7 +21,7 @@
     >
       <img src="src/assets/whyTraceFlow/interactiveWhiteboard.svg" class="h-[25%] mt-[8%] flex-1 opacity-80 transition-all duration-300" />
       <p class="text-white text-center font-[Montserrat] font-bold text-[max(2.2vw,16px)] flex-1 opacity-80 transition-all duration-300">Interactive Visualizations</p>
-      <p class="text-white text-center font-[Poppins] font-[250] tracking-wider text-[max(1.3vw,15px)] flex-2 opacity-80 transition-all duration-300 leading-[1.4]">Visualize array, sorting algorithms and searching techniques with interactive whiteboard</p>
+      <p class="text-white text-center font-[Poppins] font-[250] tracking-wider text-[max(1.2vw,13px)] flex-2 opacity-80 transition-all duration-300 leading-[1.4]">Visualize array, sorting algorithms and searching techniques with interactive whiteboard</p>
     </div>
     <!-- Middle-->
     <div
@@ -36,7 +36,7 @@
     >
       <img src="src/assets/whyTraceFlow/multipleAlgorithms.svg" class="h-[15%] mt-[8%] flex-1 opacity-80 transition-all duration-300" />
       <p class="text-white text-center font-[Montserrat] font-bold text-[max(2.5vw,20px)] flex-1 opacity-80 transition-all duration-300">Multiple Algorithms</p>
-      <p class="text-white text-center font-[Poppins] font-[250] tracking-wider text-[max(1.6vw,19px)] flex-2 opacity-80 transition-all duration-300 leading-[1.4]">Explore various sorting and searching algorithms with step-by-step visualization</p>
+      <p class="text-white text-center font-[Poppins] font-[250] tracking-wider text-[max(1.5vw,17px)] flex-2 opacity-80 transition-all duration-300 leading-[1.4]">Explore various sorting and searching algorithms with step-by-step visualization</p>
     </div>
     <!-- Right-->
     <div
@@ -53,7 +53,7 @@
     >
       <img src="src/assets/whyTraceFlow/easyToUnderstand.svg" class="h-[15%] mt-[8%] flex-1 opacity-80 transition-all duration-300" />
       <p class="text-white text-center font-[Montserrat] font-bold text-[max(2.2vw,16px)] flex-1 opacity-80 transition-all duration-300">Easy To Understand</p>
-      <p class="text-white text-center font-[Poppins] font-[250] tracking-wider text-[max(1.3vw,15px)] flex-2 opacity-80 transition-all duration-300 leading-[1.4]">Learn complex algorithms through intuitive and easy-to-follow visualizations</p>
+      <p class="text-white text-center font-[Poppins] font-[250] tracking-wider text-[max(1.2vw,13px)] flex-2 opacity-80 transition-all duration-300 leading-[1.4]">Learn complex algorithms through intuitive and easy-to-follow visualizations</p>
     </div>
   </div>
   
@@ -67,129 +67,129 @@
 
 <script>
 // @ts-nocheck - Disable TypeScript checking for this script
-  // Define functions immediately when script loads
-  window.handleLeftCardHover = function() {
-    try {
-      const middleCard = document.getElementById('middle-card') as HTMLElement;
+
+// Desktop hover functions
+window.handleLeftCardHover = function() {
+  try {
+    const middleCard = document.getElementById('middle-card');
     if (middleCard) {
-        // Create smoother gradient opacity from right (max) to left (0)
-        middleCard.style.setProperty('mask-image', 'linear-gradient(to right, transparent 0%, transparent 20%, rgba(255,255,255,0.1) 35%, rgba(255,255,255,0.3) 50%, rgba(255,255,255,0.6) 70%, rgba(255,255,255,0.9) 85%, rgba(255,255,255,1) 100%)', 'important');
-        middleCard.style.setProperty('-webkit-mask-image', 'linear-gradient(to right, transparent 0%, transparent 20%, rgba(255,255,255,0.1) 35%, rgba(255,255,255,0.3) 50%, rgba(255,255,255,0.6) 70%, rgba(255,255,255,0.9) 85%, rgba(255,255,255,1) 100%)', 'important');
-        middleCard.style.setProperty('transform', 'scale(0.95)', 'important');
-        middleCard.style.setProperty('transition', 'all 0.5s ease-out', 'important');
-      }
-    } catch (error) {
-      console.warn('Error in handleLeftCardHover:', error);
+      middleCard.style.setProperty('mask-image', 'linear-gradient(to right, transparent 0%, transparent 20%, rgba(255,255,255,0.1) 35%, rgba(255,255,255,0.3) 50%, rgba(255,255,255,0.6) 70%, rgba(255,255,255,0.9) 85%, rgba(255,255,255,1) 100%)', 'important');
+      middleCard.style.setProperty('-webkit-mask-image', 'linear-gradient(to right, transparent 0%, transparent 20%, rgba(255,255,255,0.1) 35%, rgba(255,255,255,0.3) 50%, rgba(255,255,255,0.6) 70%, rgba(255,255,255,0.9) 85%, rgba(255,255,255,1) 100%)', 'important');
+      middleCard.style.setProperty('transform', 'scale(0.95)', 'important');
+      middleCard.style.setProperty('transition', 'all 0.5s ease-out', 'important');
     }
-  };
-  
-  window.handleLeftCardLeave = function() {
-    try {
-      const middleCard = document.getElementById('middle-card') as HTMLElement;
+  } catch (error) {
+    console.warn('Error in handleLeftCardHover:', error);
+  }
+};
+
+window.handleLeftCardLeave = function() {
+  try {
+    const middleCard = document.getElementById('middle-card');
     if (middleCard) {
-        middleCard.style.removeProperty('mask-image');
-        middleCard.style.removeProperty('-webkit-mask-image');
+      middleCard.style.removeProperty('mask-image');
+      middleCard.style.removeProperty('-webkit-mask-image');
       middleCard.style.removeProperty('transform');
-        middleCard.style.removeProperty('transition');
-      }
-    } catch (error) {
-      console.warn('Error in handleLeftCardLeave:', error);
+      middleCard.style.removeProperty('transition');
     }
-  };
-  
-  window.handleRightCardHover = function() {
-    try {
-      const middleCard = document.getElementById('middle-card') as HTMLElement;
+  } catch (error) {
+    console.warn('Error in handleLeftCardLeave:', error);
+  }
+};
+
+window.handleRightCardHover = function() {
+  try {
+    const middleCard = document.getElementById('middle-card');
     if (middleCard) {
-        // Create smoother gradient opacity from left (max) to right (0)
-        middleCard.style.setProperty('mask-image', 'linear-gradient(to left, transparent 0%, transparent 20%, rgba(255,255,255,0.1) 35%, rgba(255,255,255,0.3) 50%, rgba(255,255,255,0.6) 70%, rgba(255,255,255,0.9) 85%, rgba(255,255,255,1) 100%)', 'important');
-        middleCard.style.setProperty('-webkit-mask-image', 'linear-gradient(to left, transparent 0%, transparent 20%, rgba(255,255,255,0.1) 35%, rgba(255,255,255,0.3) 50%, rgba(255,255,255,0.6) 70%, rgba(255,255,255,0.9) 85%, rgba(255,255,255,1) 100%)', 'important');
-        middleCard.style.setProperty('transform', 'scale(0.95)', 'important');
-        middleCard.style.setProperty('transition', 'all 0.5s ease-out', 'important');
-      }
-    } catch (error) {
-      console.warn('Error in handleRightCardHover:', error);
+      middleCard.style.setProperty('mask-image', 'linear-gradient(to left, transparent 0%, transparent 20%, rgba(255,255,255,0.1) 35%, rgba(255,255,255,0.3) 50%, rgba(255,255,255,0.6) 70%, rgba(255,255,255,0.9) 85%, rgba(255,255,255,1) 100%)', 'important');
+      middleCard.style.setProperty('-webkit-mask-image', 'linear-gradient(to left, transparent 0%, transparent 20%, rgba(255,255,255,0.1) 35%, rgba(255,255,255,0.3) 50%, rgba(255,255,255,0.6) 70%, rgba(255,255,255,0.9) 85%, rgba(255,255,255,1) 100%)', 'important');
+      middleCard.style.setProperty('transform', 'scale(0.95)', 'important');
+      middleCard.style.setProperty('transition', 'all 0.5s ease-out', 'important');
     }
-  };
-  
-  window.handleRightCardLeave = function() {
-    try {
-      const middleCard = document.getElementById('middle-card') as HTMLElement;
+  } catch (error) {
+    console.warn('Error in handleRightCardHover:', error);
+  }
+};
+
+window.handleRightCardLeave = function() {
+  try {
+    const middleCard = document.getElementById('middle-card');
     if (middleCard) {
-        middleCard.style.removeProperty('mask-image');
-        middleCard.style.removeProperty('-webkit-mask-image');
+      middleCard.style.removeProperty('mask-image');
+      middleCard.style.removeProperty('-webkit-mask-image');
       middleCard.style.removeProperty('transform');
-        middleCard.style.removeProperty('transition');
+      middleCard.style.removeProperty('transition');
     }
-    } catch (error) {
-      console.warn('Error in handleRightCardLeave:', error);
-    }
-  };
-  
-  window.handleMiddleCardHover = function() {
-    try {
-      const leftCard = document.querySelector('[data-card="1"]') as HTMLElement;
-      const rightCard = document.querySelector('[data-card="3"]') as HTMLElement;
-      
-      if (leftCard) {
-        // Left card fades from left (max) to right (0) - towards middle
-        leftCard.style.setProperty('mask-image', 'linear-gradient(to left, transparent 0%, transparent 20%, rgba(255,255,255,0.1) 35%, rgba(255,255,255,0.3) 50%, rgba(255,255,255,0.6) 70%, rgba(255,255,255,0.9) 85%, rgba(255,255,255,1) 100%)', 'important');
-        leftCard.style.setProperty('-webkit-mask-image', 'linear-gradient(to left, transparent 0%, transparent 20%, rgba(255,255,255,0.1) 35%, rgba(255,255,255,0.3) 50%, rgba(255,255,255,0.6) 70%, rgba(255,255,255,0.9) 85%, rgba(255,255,255,1) 100%)', 'important');
-        leftCard.style.setProperty('transform', 'scale(0.95)', 'important');
-        leftCard.style.setProperty('transition', 'all 0.5s ease-out', 'important');
-      }
-      
-      if (rightCard) {
-        // Right card fades from right (max) to left (0) - towards middle
-        rightCard.style.setProperty('mask-image', 'linear-gradient(to right, transparent 0%, transparent 20%, rgba(255,255,255,0.1) 35%, rgba(255,255,255,0.3) 50%, rgba(255,255,255,0.6) 70%, rgba(255,255,255,0.9) 85%, rgba(255,255,255,1) 100%)', 'important');
-        rightCard.style.setProperty('-webkit-mask-image', 'linear-gradient(to right, transparent 0%, transparent 20%, rgba(255,255,255,0.1) 35%, rgba(255,255,255,0.3) 50%, rgba(255,255,255,0.6) 70%, rgba(255,255,255,0.9) 85%, rgba(255,255,255,1) 100%)', 'important');
-        rightCard.style.setProperty('transform', 'scale(0.95)', 'important');
-        rightCard.style.setProperty('transition', 'all 0.5s ease-out', 'important');
-      }
-    } catch (error) {
-      console.warn('Error in handleMiddleCardHover:', error);
-    }
-  };
-  
-  window.handleMiddleCardLeave = function() {
-    try {
-      const leftCard = document.querySelector('[data-card="1"]') as HTMLElement;
-      const rightCard = document.querySelector('[data-card="3"]') as HTMLElement;
-      
-      if (leftCard) {
-        leftCard.style.removeProperty('mask-image');
-        leftCard.style.removeProperty('-webkit-mask-image');
-        leftCard.style.removeProperty('transform');
-        leftCard.style.removeProperty('transition');
-      }
-      
-      if (rightCard) {
-        rightCard.style.removeProperty('mask-image');
-        rightCard.style.removeProperty('-webkit-mask-image');
-        rightCard.style.removeProperty('transform');
-        rightCard.style.removeProperty('transition');
-      }
-    } catch (error) {
-      console.warn('Error in handleMiddleCardLeave:', error);
-    }
-  };
-  
-  // Only run on mobile devices
-  if (window.innerWidth < 768) {
-    const container = document.getElementById('cards-container');
-    const cards = document.querySelectorAll('[data-card]');
-    const progressBars = [document.getElementById('progress1'), document.getElementById('progress2'), document.getElementById('progress3')];
+  } catch (error) {
+    console.warn('Error in handleRightCardLeave:', error);
+  }
+};
+
+window.handleMiddleCardHover = function() {
+  try {
+    const leftCard = document.querySelector('[data-card="1"]');
+    const rightCard = document.querySelector('[data-card="3"]');
     
-    function updateIndicator() {
-      if (!container) return;
-      
-      try {
+    if (leftCard) {
+      leftCard.style.setProperty('mask-image', 'linear-gradient(to left, transparent 0%, transparent 20%, rgba(255,255,255,0.1) 35%, rgba(255,255,255,0.3) 50%, rgba(255,255,255,0.6) 70%, rgba(255,255,255,0.9) 85%, rgba(255,255,255,1) 100%)', 'important');
+      leftCard.style.setProperty('-webkit-mask-image', 'linear-gradient(to left, transparent 0%, transparent 20%, rgba(255,255,255,0.1) 35%, rgba(255,255,255,0.3) 50%, rgba(255,255,255,0.6) 70%, rgba(255,255,255,0.9) 85%, rgba(255,255,255,1) 100%)', 'important');
+      leftCard.style.setProperty('transform', 'scale(0.95)', 'important');
+      leftCard.style.setProperty('transition', 'all 0.5s ease-out', 'important');
+    }
+    
+    if (rightCard) {
+      rightCard.style.setProperty('mask-image', 'linear-gradient(to right, transparent 0%, transparent 20%, rgba(255,255,255,0.1) 35%, rgba(255,255,255,0.3) 50%, rgba(255,255,255,0.6) 70%, rgba(255,255,255,0.9) 85%, rgba(255,255,255,1) 100%)', 'important');
+      rightCard.style.setProperty('-webkit-mask-image', 'linear-gradient(to right, transparent 0%, transparent 20%, rgba(255,255,255,0.1) 35%, rgba(255,255,255,0.3) 50%, rgba(255,255,255,0.6) 70%, rgba(255,255,255,0.9) 85%, rgba(255,255,255,1) 100%)', 'important');
+      rightCard.style.setProperty('transform', 'scale(0.95)', 'important');
+      rightCard.style.setProperty('transition', 'all 0.5s ease-out', 'important');
+    }
+  } catch (error) {
+    console.warn('Error in handleMiddleCardHover:', error);
+  }
+};
+
+window.handleMiddleCardLeave = function() {
+  try {
+    const leftCard = document.querySelector('[data-card="1"]');
+    const rightCard = document.querySelector('[data-card="3"]');
+    
+    if (leftCard) {
+      leftCard.style.removeProperty('mask-image');
+      leftCard.style.removeProperty('-webkit-mask-image');
+      leftCard.style.removeProperty('transform');
+      leftCard.style.removeProperty('transition');
+    }
+    
+    if (rightCard) {
+      rightCard.style.removeProperty('mask-image');
+      rightCard.style.removeProperty('-webkit-mask-image');
+      rightCard.style.removeProperty('transform');
+      rightCard.style.removeProperty('transition');
+    }
+  } catch (error) {
+    console.warn('Error in handleMiddleCardLeave:', error);
+  }
+};
+
+// Mobile scroll functionality
+if (window.innerWidth < 768) {
+  const container = document.getElementById('cards-container');
+  const cards = document.querySelectorAll('[data-card]');
+  const progressBars = [document.getElementById('progress1'), document.getElementById('progress2'), document.getElementById('progress3')];
+  
+  let previousActiveCardIndex = -1;
+  
+  function updateIndicator() {
+    if (!container) return;
+    
+    try {
       const containerRect = container.getBoundingClientRect();
       const containerCenter = containerRect.left + containerRect.width / 2;
       
       let activeCardIndex = 0;
       let minDistance = Infinity;
       
+      // Find the most visible card
       cards.forEach((card, index) => {
         const cardRect = card.getBoundingClientRect();
         const cardCenter = cardRect.left + cardRect.width / 2;
@@ -212,17 +212,47 @@
           bar.classList.add('w-4', 'bg-white/20');
         }
       });
-      } catch (error) {
-        console.warn('Error in updateIndicator:', error);
-      }
+
+      // Apply mobile highlight effects
+      cards.forEach((card, index) => {
+        if (index === activeCardIndex) {
+          // Highlight active card
+          card.style.setProperty('transform', 'scale(1.12)', 'important');
+          card.style.setProperty('opacity', '1', 'important');
+          card.style.setProperty('z-index', '30', 'important');
+          card.style.setProperty('box-shadow', '0px 8px 16px 0px rgba(109,53,229,0.4),0px 4px 8px 0px rgba(0,0,0,0.3)', 'important');
+          card.style.setProperty('background', 'linear-gradient(to bottom, rgba(109,53,229,0.3), rgba(23,15,53,0.5), rgba(23,15,53,0.125))', 'important');
+          
+          // Center card if it's newly active
+          if (previousActiveCardIndex !== activeCardIndex) {
+            card.scrollIntoView({
+              behavior: 'smooth',
+              block: 'nearest',
+              inline: 'center'
+            });
+          }
+        } else {
+          // Dim other cards
+          card.style.setProperty('opacity', '0.4', 'important');
+          card.style.setProperty('transform', 'scale(0.95)', 'important');
+          card.style.removeProperty('z-index');
+          card.style.removeProperty('box-shadow');
+          card.style.removeProperty('background');
+          card.style.removeProperty('mask-image');
+          card.style.removeProperty('-webkit-mask-image');
+        }
+      });
+      
+      previousActiveCardIndex = activeCardIndex;
+    } catch (error) {
+      console.warn('Error in updateIndicator:', error);
     }
-    
-    // Add scroll event listener without throttling for maximum responsiveness
-    if (container) {
-      container.addEventListener('scroll', updateIndicator);
-    }
-    
-    // Initial update
-    updateIndicator();
   }
+  
+  // Initialize mobile functionality
+  if (container) {
+    container.addEventListener('scroll', updateIndicator);
+    updateIndicator(); // Initial update
+  }
+}
 </script>
