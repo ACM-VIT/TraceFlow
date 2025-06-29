@@ -18,9 +18,9 @@ const { title } = Astro.props;
 	<body class="flex flex-col justify-center items-center bg-[#0C0C1A]">
 		<img src="src/assets/logo.svg" class="fixed top-4 left-7 w-[min(80px,7vw)]">
 
-		<div class="fixed flex flex-col justify-between items-center w-full h-screen z-[-5] mt-[-100%]">
-				<div id = "bg-layer-1" class = "w-[150%] rounded-[50%] bg-gradient-to-l from-[rgba(49,49,78,0.10)] to-[rgba(33,33,56,0.10)] mt-[-75%] aspect-[1995/1345]"></div>
-				<div id = "bg-layer-2" class = "w-[150%] rounded-[50%] bg-gradient-to-l from-[rgba(49,49,78,0.10)] to-[rgba(33,33,56,0.10)] mt-[30%] aspect-[2338/1643]"></div>
+		<div class="fixed inset-0 z-[-5] overflow-hidden">
+				<div id = "bg-layer-1" class = "absolute w-[150%] rounded-[50%] bg-gradient-to-l from-[rgba(49,49,78,0.10)] to-[rgba(33,33,56,0.10)] aspect-[1995/1345] left-1/2 transform -translate-x-1/2"></div>
+				<div id = "bg-layer-2" class = "absolute w-[150%] rounded-[50%] bg-gradient-to-l from-[rgba(49,49,78,0.10)] to-[rgba(33,33,56,0.10)] aspect-[2338/1643] left-1/2 transform -translate-x-1/2"></div>
 		</div>
 		
 		<slot />
@@ -31,26 +31,42 @@ const { title } = Astro.props;
 			gsap.registerPlugin(ScrollTrigger);
 
 			window.addEventListener("DOMContentLoaded", () => {
+				const documentHeight = Math.max(
+					document.body.scrollHeight,
+					document.body.offsetHeight,
+					document.documentElement.clientHeight,
+					document.documentElement.scrollHeight,
+					document.documentElement.offsetHeight
+				);
+				
+				const scrollDistance = documentHeight - window.innerHeight;
+				const layer1 = document.getElementById("bg-layer-1")!;
+				const layer2 = document.getElementById("bg-layer-2")!;
+				const layer1Height = layer1.offsetHeight;
+				const layer2Height = layer2.offsetHeight;
+				
+				gsap.set("#bg-layer-1", { top: `-${layer1Height * 0.65}px` });
+				gsap.set("#bg-layer-2", { top: `${window.innerHeight + layer2Height * 0.2}px` });
 			
-			gsap.to("#bg-layer-1", {
-				y: -750,
-				scrollTrigger: {
-				trigger: "body",
-				start: "top top",
-				end: "bottom bottom",
-				scrub: 1
-				}
-			});
+				gsap.to("#bg-layer-1", {
+					y: -scrollDistance * 0.4,
+					scrollTrigger: {
+						trigger: "body",
+						start: "top top",
+						end: "bottom bottom",
+						scrub: 1.5
+					}
+				});
 
-			gsap.to("#bg-layer-2", {
-				y: -750, 
-				scrollTrigger: {
-				trigger: "body",
-				start: "top top",
-				end: "bottom bottom",
-				scrub: 1
-				}
-			});
+				gsap.to("#bg-layer-2", {
+					y: -scrollDistance * 0.4, 
+					scrollTrigger: {
+						trigger: "body",
+						start: "top top",
+						end: "bottom bottom",
+						scrub: 1.5
+					}
+				});
 			})
 		</script>
 
