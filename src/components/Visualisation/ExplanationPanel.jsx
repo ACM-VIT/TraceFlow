@@ -55,6 +55,19 @@ const algorithmData = {
       'Move boundary of sorted array',
       'Repeat for remaining elements'
     ]
+  },
+  insertion: {
+    title: 'Insertion Sort',
+    explanation: 'Insertion sort builds the final sorted array one element at a time by inserting each element into its correct position within the already sorted portion.',
+    timeComplexity: 'O(n²)',
+    spaceComplexity: 'O(1)',
+    steps: [
+      'Start with second element (first is considered sorted)',
+      'Compare with elements in sorted portion',
+      'Shift larger elements to the right',
+      'Insert current element in correct position',
+      'Repeat for all remaining elements'
+    ]
   }
 };
 
