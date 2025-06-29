@@ -1,10 +1,8 @@
 ---
 import "/src/styles/global.css";
-import ArrayOptions from "../../components/ArrOptions.jsx";
 import Layout from "../../layouts/Layout.astro";
-import InsertionSortVisualizer from "../../components/fafo/InsertionSortVisualizer";
+import AlgorithmVisualizer from "../../components/Visualisation/AlgorithmVisualizer"
 ---
 <Layout title="TraceFlow Array">
-  <ArrayOptions client:load />
-  <InsertionSortVisualizer client:load />
+  <AlgorithmVisualizer client:load />
 </Layout>
