@@ -67,7 +67,7 @@ export default function AlgorithmVisualizer() {
           </div>
 
           <div className="flex justify-center -mt-2">
-            <ArrayOptions
+            <ArrayOptions 
               onAlgorithmSelect={handleAlgorithmSelect}
               onSearchValueChange={handleSearchValueChange}
             />
