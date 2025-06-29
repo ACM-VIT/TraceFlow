@@ -1,227 +1,309 @@
-import React, { useState, useRef, useEffect, useLayoutEffect, useMemo } from 'react';
-import gsap from 'gsap';
+import React, { useState, useEffect, useRef } from 'react';
+import { gsap } from 'gsap';
+import ArrayBox from '../Visualisation/ArrayBox';
 
-function getInsertionSortPassesWithIds(inputArr) {
-  const arr = inputArr.map((val, idx) => ({ id: idx, val }));
-  const n = arr.length;
-  const passes = [];
-  let workingArr = arr.map(x => ({ ...x }));
+export default function InsertionSort({ array, isPlaying, onStepChange, onComplete }) {
+  const [steps, setSteps] = useState([]);
+  const [currentStep, setCurrentStep] = useState(0);
+  const [isAnimating, setIsAnimating] = useState(false);
+  const timelineRef = useRef(null);
+  const containerRef = useRef(null);
+  const isPausedRef = useRef(false);
 
-  for (let i = 1; i < n; i++) {
+  useEffect(() => {
+    generateSteps();
+  }, [array]);
+
+  useEffect(() => {
+    if (onStepChange) onStepChange(steps[currentStep] || null);
+  }, [currentStep, steps, onStepChange]);
+
+  useEffect(() => {
+    if (isPlaying && !isAnimating && steps.length > 0) {
+      isPausedRef.current ? resumeAnimation() : startGSAPAnimation();
+    } else if (!isPlaying && timelineRef.current) {
+      pauseAnimation();
+    }
+  }, [isPlaying, steps, isAnimating]);
+
+  useEffect(() => {
+    resetAllBoxScales();
+  }, [steps, currentStep]);
+
+  const resetAllBoxScales = () => {
+    if (!containerRef.current) return;
+    const allBoxes = containerRef.current.querySelectorAll('[data-index] > div:last-child');
+    gsap.set(allBoxes, { scale: 1, x: 0, opacity: 1, y: 0 });
+  };
+
+  const generateSteps = () => {
     const steps = [];
-    let arrCopy = workingArr.map(x => ({ ...x }));
+    const workingArray = [...array];
+    const n = workingArray.length;
 
-    let j = i;
-    while (j > 0 && arrCopy[j - 1].val > arrCopy[j].val) {
-      steps.push({
-        array: arrCopy.map(x => ({ ...x })),
-        compare: [j - 1, j],
-        swap: true
-      });
-      [arrCopy[j - 1], arrCopy[j]] = [arrCopy[j], arrCopy[j - 1]];
-      j--;
+    setCurrentStep(0);
+    setIsAnimating(false);
+    isPausedRef.current = false;
+
+    if (timelineRef.current) {
+      timelineRef.current.kill();
+      timelineRef.current = null;
     }
 
-    if (j === i) {
+    steps.push({
+      array: [...workingArray],
+      description: 'Starting Insertion Sort - First element is considered sorted',
+      variables: { i: 1, j: 0, key: workingArray[1], n },
+      sortedBoundary: 0
+    });
+
+    for (let i = 1; i < n; i++) {
+      const key = workingArray[i];
       steps.push({
-        array: arrCopy.map(x => ({ ...x })),
-        compare: [j - 1, j],
-        swap: false
+        array: [...workingArray],
+        activeIndex: i,
+        key,
+        description: `Taking element ${key} at position ${i} to insert into sorted portion`,
+        variables: { i, j: i - 1, key, n },
+        sortedBoundary: i - 1
+      });
+
+      let j = i - 1;
+      while (j >= 0 && workingArray[j] > key) {
+        steps.push({
+          array: [...workingArray],
+          activeIndex: i,
+          comparingIndex: j,
+          key,
+          description: `Comparing ${workingArray[j]} with key ${key}`,
+          variables: { i, j, key, n },
+          sortedBoundary: i - 1,
+          shifting: true
+        });
+
+        workingArray[j + 1] = workingArray[j];
+        steps.push({
+          array: [...workingArray],
+          activeIndex: i,
+          shiftedIndex: j + 1,
+          key,
+          description: `Shifted ${workingArray[j + 1]} one position to the right`,
+          variables: { i, j, key, n },
+          sortedBoundary: i - 1,
+          shifted: true
+        });
+
+        j--;
+      }
+
+      if (j >= 0) {
+        steps.push({
+          array: [...workingArray],
+          activeIndex: i,
+          comparingIndex: j,
+          key,
+          description: `${workingArray[j]} <= ${key} - found correct position`,
+          variables: { i, j, key, n },
+          sortedBoundary: i - 1,
+          foundPosition: true
+        });
+      }
+
+      workingArray[j + 1] = key;
+      steps.push({
+        array: [...workingArray],
+        activeIndex: i,
+        insertedIndex: j + 1,
+        key,
+        description: `Inserted ${key} at position ${j + 1}`,
+        variables: { i, j, key, n },
+        sortedBoundary: i,
+        inserted: true
       });
     }
 
     steps.push({
-      array: arrCopy.map(x => ({ ...x })),
-      compare: [],
-      swap: false
+      array: [...workingArray],
+      description: 'Insertion Sort Complete!',
+      variables: { i: n, j: n - 1, key: null, n },
+      sortedBoundary: n - 1,
+      completed: true
     });
 
-    passes.push(steps);
-    workingArr = arrCopy;
-  }
+    setSteps(steps);
+  };
 
-  return passes;
-}
+  const pauseAnimation = () => {
+    timelineRef.current?.pause();
+    isPausedRef.current = true;
+    setIsAnimating(false);
+  };
 
-const BOX_WIDTH = 56;
-const ROW_HEIGHT = 64;
-
-const InsertionSort = ({ array }) => {
-  if (!array || array.length === 0) {
-    return (
-      <div className="flex flex-col items-center justify-center h-full w-full">
-        <div className="text-white text-xl mt-12">Please enter an array and click Generate to visualize Insertion Sort.</div>
-      </div>
-    );
-  }
-
-  const n = array.length;
-  const initialArray = useMemo(() => array.map((val, idx) => ({ id: idx, val })), [array]);
-  const passes = useMemo(() => getInsertionSortPassesWithIds(array), [array]);
-  const [currentPass, setCurrentPass] = useState(0);
-  const [step, setStep] = useState(0);
-  const [isPlaying, setIsPlaying] = useState(false);
-  const [isAnimating, setIsAnimating] = useState(false);
-  const itemRefs = useRef({});
-
-  const totalWidth = n * BOX_WIDTH;
-  const totalRows = passes.length;
-
-  const currentSteps = passes[currentPass] || [];
-  const current = currentSteps[step] || { array: initialArray, compare: [], swap: false };
-
-  const idToIndex = {};
-  current.array.forEach((item, idx) => {
-    idToIndex[item.id] = idx;
-  });
-
-  useEffect(() => {
-    if (!current || !current.compare.length) return;
-    const [i, j] = current.compare;
-    const color = current.swap ? '#dc2626' : '#22c55e';
+  const resumeAnimation = () => {
+    timelineRef.current?.resume();
+    isPausedRef.current = false;
     setIsAnimating(true);
-    const idA = current.array[i]?.id;
-    const idB = current.array[j]?.id;
-    const elA = idA !== undefined ? itemRefs.current[idA] : null;
-    const elB = idB !== undefined ? itemRefs.current[idB] : null;
-    if (!elA || !elB) {
-      setIsAnimating(false);
-      return;
-    }
+  };
+
+  const startGSAPAnimation = () => {
+    if (!containerRef.current || steps.length === 0) return;
+
+    timelineRef.current?.kill();
+    resetAllBoxScales();
+
+    setIsAnimating(true);
+    isPausedRef.current = false;
+
     const tl = gsap.timeline({
       onComplete: () => {
-        gsap.to([elA, elB], { backgroundColor: '#18182a', duration: 0.2 });
         setIsAnimating(false);
+        isPausedRef.current = false;
+        onComplete?.();
       }
     });
-    tl.to(elA, { backgroundColor: color, duration: 0.35 })
-      .to(elB, { backgroundColor: color, duration: 0.35 }, "+=0.25")
-      .to([elA, elB], { backgroundColor: '#18182a', duration: 0.25 }, "+=0.3");
-    return () => tl.kill();
-  }, [step, currentPass]);
 
-  useLayoutEffect(() => {
-    initialArray.forEach((item, origIdx) => {
-      const el = itemRefs.current[item.id];
-      if (!el) return;
-      const newIdx = idToIndex[item.id];
-      const x = (newIdx - origIdx) * BOX_WIDTH;
-      gsap.to(el, { x, duration: 0.4, ease: 'power2.inOut' });
-    });
-  }, [step, currentPass, initialArray, idToIndex]);
+    timelineRef.current = tl;
 
-  useEffect(() => {
-    if (isPlaying && !isAnimating) {
-      if (step < currentSteps.length - 1) {
-        const timeout = setTimeout(() => setStep(s => s + 1), 500);
-        return () => clearTimeout(timeout);
-      } else if (currentPass < passes.length - 1) {
-        const timeout = setTimeout(() => {
-          setCurrentPass(p => p + 1);
-          setStep(0);
-        }, 700);
-        return () => clearTimeout(timeout);
-      } else {
-        setIsPlaying(false);
+    const startStep = currentStep;
+
+    steps.slice(startStep).forEach((step, index) => {
+      const actualIndex = startStep + index;
+
+      tl.call(() => setCurrentStep(actualIndex)).to({}, { duration: 0.8 });
+
+      // Dull key during comparison
+      if (step.key !== undefined && step.activeIndex !== undefined) {
+        const keyBox = containerRef.current?.querySelector(`[data-index="${step.activeIndex}"] > div:last-child`);
+        if (keyBox && !step.inserted) {
+          tl.to(keyBox, { opacity: 0.4, duration: 0.2 }, "<");
+        }
       }
-    }
-  }, [isPlaying, isAnimating, step, currentSteps.length, currentPass, passes.length]);
 
-  const play = () => {
-    if (isPlaying || (currentPass === passes.length - 1 && step === currentSteps.length - 1)) return;
-    setIsPlaying(true);
-  };
-  const pause = () => setIsPlaying(false);
-  const stepForward = () => {
-    if (isAnimating) return;
-    if (step < currentSteps.length - 1) {
-      setStep(s => s + 1);
-    } else if (currentPass < passes.length - 1) {
-      setCurrentPass(p => p + 1);
-      setStep(0);
-    }
-  };
-  const stepBack = () => {
-    if (isAnimating) return;
-    if (step > 0) {
-      setStep(s => s - 1);
-    } else if (currentPass > 0) {
-      setCurrentPass(p => p - 1);
-      setStep(passes[currentPass - 1].length - 1);
-    }
+      if (step.comparingIndex !== undefined) {
+        const comparingBox = containerRef.current?.querySelector(`[data-index="${step.comparingIndex}"] > div:last-child`);
+        if (comparingBox) {
+          tl.to(comparingBox, { scale: 1.1, duration: 0.3 }, "<").to(comparingBox, { scale: 1, duration: 0.3 });
+        }
+      }
+
+      if (step.shifting && step.comparingIndex !== undefined) {
+        const shiftingBox = containerRef.current?.querySelector(`[data-index="${step.comparingIndex}"] > div:last-child`);
+        if (shiftingBox) {
+          tl.to(shiftingBox, { scale: 1.15, duration: 0.4 }, "<").to(shiftingBox, { scale: 1, duration: 0.3 });
+        }
+      }
+
+      if (step.shifted && step.shiftedIndex !== undefined) {
+        const shiftedBox = containerRef.current?.querySelector(`[data-index="${step.shiftedIndex}"] > div:last-child`);
+        if (shiftedBox) {
+          tl.to(shiftedBox, { x: 30, duration: 0.3 }, "<").to(shiftedBox, { x: 0, duration: 0.3 });
+        }
+      }
+
+      // Insert with down-slide-up animation
+      if (step.inserted && step.insertedIndex !== undefined && step.activeIndex !== undefined) {
+        const fromBox = containerRef.current?.querySelector(`[data-index="${step.activeIndex}"] > div:last-child`);
+        const toBox = containerRef.current?.querySelector(`[data-index="${step.insertedIndex}"] > div:last-child`);
+
+        if (fromBox && toBox) {
+          const fromRect = fromBox.getBoundingClientRect();
+          const toRect = toBox.getBoundingClientRect();
+
+          const dx = toRect.left - fromRect.left;
+          const dy = 40;
+
+          tl.to(fromBox, {
+            opacity: 1,
+            y: dy,
+            duration: 0.3,
+            ease: "power2.out"
+          }, "<")
+          .to(fromBox, {
+            x: dx,
+            duration: 0.5,
+            ease: "power2.inOut"
+          })
+          .to(fromBox, {
+            y: 0,
+            duration: 0.3,
+            ease: "back.out(1.7)"
+          })
+          .to(fromBox, {
+            scale: 1,
+            opacity: 1,
+            duration: 0.2
+          });
+        }
+      }
+    });
   };
 
-  useEffect(() => {
-    setCurrentPass(0);
-    setStep(0);
-    setIsPlaying(false);
-  }, [array]);
+  const goToStep = (step) => {
+    timelineRef.current?.kill();
+    setIsAnimating(false);
+    isPausedRef.current = false;
+
+    const newStep = Math.max(0, Math.min(step, steps.length - 1));
+    setCurrentStep(newStep);
+
+    setTimeout(() => {
+      resetAllBoxScales();
+    }, 50);
+  };
+
+  const currentStepData = steps[currentStep] || { array, variables: {}, comparison: null };
 
   return (
-    <div className="flex flex-col gap-8 w-full items-center">
-      <div className="bg-[#18182a] p-8 rounded-2xl shadow-lg flex flex-col items-center w-fit mx-auto">
-        <div className="mb-4 text-2xl font-bold text-center text-white">Visualisation</div>
-        <div className="flex justify-center mb-2 gap-2">
-          {initialArray.map((_, i) => (
-            <div key={i} className="w-14 h-6 text-xs text-center text-gray-300 font-mono" style={{ lineHeight: '1.5rem' }}>
-              i={i}
-            </div>
-          ))}
-        </div>
-        <div className="flex flex-col items-center gap-2 overflow-y-auto" style={{ maxHeight: '70vh', minHeight: ROW_HEIGHT * totalRows + 'px' }}>
-          {passes.slice(0, currentPass).map((steps, i) => {
-            const lastStep = steps[steps.length - 1];
-            return (
-              <div key={i} className="flex gap-2 justify-center">
-                {Array.from({ length: n }).map((_, colIdx) => {
-                  const item = lastStep.array[colIdx];
-                  let cellClass = 'bg-[#23233a] border-2 border-white';
-                  if (i >= 0 && colIdx <= i) cellClass = 'bg-green-600 border-green-400';
-                  return (
-                    <div key={colIdx} className={`w-14 h-14 rounded-lg flex flex-col justify-center items-center font-mono text-lg font-bold text-white transition-all duration-200 ${cellClass}`}>
-                      {item?.val ?? ''}
-                    </div>
-                  );
-                })}
-              </div>
-            );
-          })}
-          <div className="flex gap-2 justify-center">
-            {Array.from({ length: n }).map((_, colIdx) => {
-              const item = current.array[colIdx];
-              let cellClass = 'bg-[#23233a] border-2 border-white';
-              if (current.compare.length && (colIdx === current.compare[0] || colIdx === current.compare[1])) {
-                cellClass = current.swap ? 'bg-red-600 border-red-400' : 'bg-yellow-500 border-yellow-400';
-              }
-              if (currentPass >= 0 && colIdx <= currentPass) {
-                cellClass = 'bg-green-600 border-green-400';
-              }
-              return (
-                <div key={colIdx} className={`w-14 h-14 rounded-lg flex flex-col justify-center items-center font-mono text-lg font-bold text-white transition-all duration-200 ${cellClass}`}>
-                  {item?.val ?? ''}
-                </div>
-              );
-            })}
+    <div className="space-y-6">
+      <div ref={containerRef} className="flex justify-center gap-2 flex-wrap">
+        {currentStepData.array.map((value, index) => (
+          <div key={index} data-index={index}>
+            <ArrayBox
+              value={value}
+              index={index}
+              prefix="i"
+              isActive={currentStepData.activeIndex === index}
+              isComparing={currentStepData.comparingIndex === index}
+              isPivot={currentStepData.key === value && currentStepData.activeIndex === index}
+              isFound={currentStepData.inserted && currentStepData.insertedIndex === index}
+              isSwapping={currentStepData.shifted && currentStepData.shiftedIndex === index}
+            />
           </div>
-          {currentPass === passes.length - 1 && step === currentSteps.length - 1 && (
-            <div className="flex gap-2 justify-center mt-4">
-              {current.array.map((item, colIdx) => (
-                <div key={colIdx} className="w-14 h-14 rounded-lg flex flex-col justify-center items-center font-mono text-lg font-bold text-white bg-green-600 border-3 border-white-700">
-                  {item?.val ?? ''}
-                </div>
-              ))}
-            </div>
-          )}
+        ))}
+      </div>
+
+      {currentStepData.sortedBoundary !== undefined && (
+        <div className="text-center text-gray-300 text-sm">
+          <div className="flex justify-center gap-6">
+            <span className="text-green-400">Sorted portion: indices 0 to {currentStepData.sortedBoundary}</span>
+            {currentStepData.key && (
+              <span className="text-yellow-400">Key: {currentStepData.key}</span>
+            )}
+          </div>
         </div>
-        <div className="flex gap-2 justify-center mt-6">
-          <button onClick={stepBack} className="bg-gray-600 hover:bg-gray-800 px-4 py-2 rounded text-white" disabled={currentPass === 0 && step === 0 || isAnimating}>Prev</button>
-          <button onClick={play} className="bg-yellow-600 hover:bg-yellow-800 px-4 py-2 rounded text-white" disabled={isPlaying || (currentPass === passes.length - 1 && step === currentSteps.length - 1) || isAnimating}>Play</button>
-          <button onClick={pause} className="bg-gray-600 hover:bg-gray-800 px-4 py-2 rounded text-white" disabled={!isPlaying}>Pause</button>
-          <button onClick={stepForward} className="bg-gray-600 hover:bg-gray-800 px-4 py-2 rounded text-white" disabled={(currentPass === passes.length - 1 && step === currentSteps.length - 1) || isAnimating}>Next</button>
-        </div>
+      )}
+
+      <div className="flex justify-center items-center gap-4">
+        <button
+          onClick={() => goToStep(currentStep - 1)}
+          disabled={currentStep === 0 || isAnimating}
+          className="bg-gray-500/80 backdrop-blur-sm text-white p-3 rounded-full disabled:opacity-50 hover:bg-gray-600/80 transition-colors"
+        >
+          ◀
+        </button>
+        <button
+          onClick={() => goToStep(currentStep + 1)}
+          disabled={currentStep >= steps.length - 1 || isAnimating}
+          className="bg-gray-500/80 backdrop-blur-sm text-white p-3 rounded-full disabled:opacity-50 hover:bg-gray-600/80 transition-colors"
+        >
+          ▶
+        </button>
+      </div>
+
+      <div className="text-center text-gray-300">
+        <p>Step {currentStep + 1} of {steps.length}</p>
+        <p className="text-sm mt-1">{currentStepData.description}</p>
       </div>
     </div>
   );
-};
-
-export default InsertionSort;
+}
