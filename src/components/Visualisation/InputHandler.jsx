@@ -47,8 +47,8 @@ export default function ArrayVisualizer({ defaultSize = 5, defaultValue = 0, onG
             className={`
               text-base sm:text-lg font-bold py-3 px-4 sm:px-8 border-none cursor-pointer outline-none transition-all duration-300
               transform hover:scale-105 hover:shadow-lg relative overflow-hidden
-              ${mode === m 
-                ? 'bg-gradient-to-b from-[#6D35E5] to-[#170F35] text-white shadow-lg' 
+              ${mode === m
+                ? 'bg-gradient-to-b from-[#6D35E5] to-[#170F35] text-white shadow-lg'
                 : 'bg-[#23223a]/80 backdrop-blur-sm text-[#bdbdbd] hover:bg-[#2a2940]/80'
               }
               ${m === 'custom' ? 'rounded-l-2xl' : 'rounded-r-2xl'}

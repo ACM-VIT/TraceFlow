@@ -38,7 +38,7 @@ export default function SelectionSort({ array, isPlaying, onStepChange, onComple
 
   const resetAllBoxScales = () => {
     if (!containerRef.current) return;
-    
+
     const allBoxes = containerRef.current.querySelectorAll('[data-index] > div:last-child');
     gsap.set(allBoxes, { scale: 1, x: 0 });
   };
@@ -47,26 +47,26 @@ export default function SelectionSort({ array, isPlaying, onStepChange, onComple
     const steps = [];
     const workingArray = [...array];
     const n = workingArray.length;
-    
+
     setCurrentStep(0);
     setIsAnimating(false);
     isPausedRef.current = false;
-  
+
     if (timelineRef.current) {
       timelineRef.current.kill();
       timelineRef.current = null;
     }
-    
+
     steps.push({
       array: [...workingArray],
       description: 'Starting Selection Sort',
       variables: { i: 0, j: 0, minIndex: 0, n },
       comparison: null
     });
-    
+
     for (let i = 0; i < n - 1; i++) {
       let minIndex = i;
-      
+
       steps.push({
         array: [...workingArray],
         activeIndex: i,
@@ -75,7 +75,7 @@ export default function SelectionSort({ array, isPlaying, onStepChange, onComple
         variables: { i, j: i + 1, minIndex, n },
         comparison: `Current minimum: ${workingArray[minIndex]} at index ${minIndex}`
       });
-      
+
       for (let j = i + 1; j < n; j++) {
         steps.push({
           array: [...workingArray],
@@ -86,7 +86,7 @@ export default function SelectionSort({ array, isPlaying, onStepChange, onComple
           variables: { i, j, minIndex, n },
           comparison: `${workingArray[j]} < ${workingArray[minIndex]} ?`
         });
-        
+
         if (workingArray[j] < workingArray[minIndex]) {
           minIndex = j;
           steps.push({
@@ -101,7 +101,7 @@ export default function SelectionSort({ array, isPlaying, onStepChange, onComple
           });
         }
       }
-      
+
       if (minIndex !== i) {
         [workingArray[i], workingArray[minIndex]] = [workingArray[minIndex], workingArray[i]];
         steps.push({
@@ -125,14 +125,14 @@ export default function SelectionSort({ array, isPlaying, onStepChange, onComple
         });
       }
     }
-    
+
     steps.push({
       array: [...workingArray],
       description: 'Selection Sort Complete!',
       variables: { i: n - 1, j: n, minIndex: n - 1, n },
       comparison: 'Array is now sorted'
     });
-    
+
     setSteps(steps);
   };
 
@@ -160,10 +160,10 @@ export default function SelectionSort({ array, isPlaying, onStepChange, onComple
     }
 
     resetAllBoxScales();
-    
+
     setIsAnimating(true);
     isPausedRef.current = false;
-    
+
     // Create GSAP timeline
     const tl = gsap.timeline({
       onComplete: () => {
@@ -172,24 +172,24 @@ export default function SelectionSort({ array, isPlaying, onStepChange, onComple
         if (onComplete) onComplete();
       }
     });
-    
+
     timelineRef.current = tl;
 
     const startStep = currentStep;
 
     steps.slice(startStep).forEach((step, index) => {
       const actualIndex = startStep + index;
-      
+
       tl.call(() => {
         setCurrentStep(actualIndex);
       })
-      .to({}, { duration: 0.8 }); 
- 
+        .to({}, { duration: 0.8 });
+
       const allBoxes = containerRef.current?.querySelectorAll('[data-index] > div:last-child');
       if (allBoxes) {
         tl.set(allBoxes, { scale: 1, x: 0 }, "<");
       }
-      
+
       if (step.activeIndex !== undefined) {
         const activeBox = containerRef.current?.querySelector(`[data-index="${step.activeIndex}"] > div:last-child`);
         if (activeBox) {
@@ -200,7 +200,7 @@ export default function SelectionSort({ array, isPlaying, onStepChange, onComple
           }, "<");
         }
       }
-      
+
       if (step.comparingIndex !== undefined) {
         const comparingBox = containerRef.current?.querySelector(`[data-index="${step.comparingIndex}"] > div:last-child`);
         if (comparingBox) {
@@ -211,7 +211,7 @@ export default function SelectionSort({ array, isPlaying, onStepChange, onComple
           }, "<");
         }
       }
-      
+
       if (step.minIndex !== undefined && step.minIndex !== step.activeIndex) {
         const minBox = containerRef.current?.querySelector(`[data-index="${step.minIndex}"] > div:last-child`);
         if (minBox) {
@@ -222,7 +222,7 @@ export default function SelectionSort({ array, isPlaying, onStepChange, onComple
           }, "<");
         }
       }
-      
+
       if (step.foundNewMin) {
         const newMinBox = containerRef.current?.querySelector(`[data-index="${step.minIndex}"] > div:last-child`);
         if (newMinBox) {
@@ -231,43 +231,43 @@ export default function SelectionSort({ array, isPlaying, onStepChange, onComple
             duration: 0.4,
             ease: "back.out(2)"
           }, "<")
-          .to(newMinBox, {
-            scale: 1.05,
-            duration: 0.3,
-            ease: "power2.out"
-          });
+            .to(newMinBox, {
+              scale: 1.05,
+              duration: 0.3,
+              ease: "power2.out"
+            });
         }
       }
-      
+
       if (step.swapped) {
         const activeBox = containerRef.current?.querySelector(`[data-index="${step.activeIndex}"] > div:last-child`);
         const minBox = containerRef.current?.querySelector(`[data-index="${step.minIndex}"] > div:last-child`);
-        
+
         if (activeBox && minBox) {
           const activeRect = activeBox.getBoundingClientRect();
           const minRect = minBox.getBoundingClientRect();
           const distance = minRect.left - activeRect.left;
-   
+
           tl.to([activeBox, minBox], {
             scale: 1.2,
             duration: 0.3,
             ease: "back.out(1.7)"
           }, "<")
-          .to(activeBox, {
-            x: distance,
-            duration: 0.6,
-            ease: "power2.inOut"
-          }, ">-0.1")
-          .to(minBox, {
-            x: -distance,
-            duration: 0.6,
-            ease: "power2.inOut"
-          }, "<")
-          .to([activeBox, minBox], {
-            scale: 1,
-            duration: 0.3,
-            ease: "power2.out"
-          }, ">-0.2");
+            .to(activeBox, {
+              x: distance,
+              duration: 0.6,
+              ease: "power2.inOut"
+            }, ">-0.1")
+            .to(minBox, {
+              x: -distance,
+              duration: 0.6,
+              ease: "power2.inOut"
+            }, "<")
+            .to([activeBox, minBox], {
+              scale: 1,
+              duration: 0.3,
+              ease: "power2.out"
+            }, ">-0.2");
         }
       }
     });
@@ -277,10 +277,10 @@ export default function SelectionSort({ array, isPlaying, onStepChange, onComple
     if (timelineRef.current) {
       timelineRef.current.kill();
     }
-    
+
     setIsAnimating(false);
     isPausedRef.current = false;
-    
+
     const newStep = Math.max(0, Math.min(step, steps.length - 1));
     setCurrentStep(newStep);
     setTimeout(() => {
@@ -316,17 +316,17 @@ export default function SelectionSort({ array, isPlaying, onStepChange, onComple
           className="bg-gray-500/80 backdrop-blur-sm text-white p-3 rounded-full disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-600/80 transition-colors"
         >
           <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/>
+            <path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z" />
           </svg>
         </button>
-        
+
         <button
           onClick={() => goToStep(currentStep + 1)}
           disabled={currentStep >= steps.length - 1 || isAnimating}
           className="bg-gray-500/80 backdrop-blur-sm text-white p-3 rounded-full disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-600/80 transition-colors"
         >
           <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/>
+            <path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z" />
           </svg>
         </button>
       </div>

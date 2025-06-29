@@ -2,77 +2,88 @@
 import "../styles/global.css";
 const { title } = Astro.props;
 ---
-
 <html lang="en">
-	<head>
-		<link rel="preconnect" href="https://fonts.googleapis.com">
-		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-		<link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,100..900;1,100..900&family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap" rel="stylesheet">
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
+  <head>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <meta charset="utf-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width" />
+    <meta name="generator" content={Astro.generator} />
     <title>{title}</title>
-	</head>
-      
-	<body class="flex flex-col justify-center items-center bg-[#0C0C1A]">
-		<a href="/">
-			<img src="assets/logo.svg" class="fixed top-4 left-7 w-[min(80px,7vw)]" alt="TraceFlow">
-		</a>
+  </head>
 
-		<div class="fixed inset-0 z-[-5] overflow-hidden">
-				<div id = "bg-layer-1" class = "absolute w-[150%] rounded-[50%] bg-gradient-to-l from-[rgba(49,49,78,0.10)] to-[rgba(33,33,56,0.10)] aspect-[1995/1345] left-1/2 transform -translate-x-1/2"></div>
-				<div id = "bg-layer-2" class = "absolute w-[150%] rounded-[50%] bg-gradient-to-l from-[rgba(49,49,78,0.10)] to-[rgba(33,33,56,0.10)] aspect-[2338/1643] left-1/2 transform -translate-x-1/2"></div>
-		</div>
-		
-		<slot />
-		<footer class="w-full text-center py-4 bg-transparent text-white">
-			&copy; ACM-VIT | Project TraceFlow
-		</footer>
-		<script>
-			import { gsap } from "gsap";
-			import { ScrollTrigger } from "gsap/ScrollTrigger";
-			gsap.registerPlugin(ScrollTrigger);
+  <body class="flex flex-col justify-center items-center bg-[#0C0C1A]">
+    <a href="/">
+      <img
+        src="assets/logo.svg"
+        class="fixed top-4 left-7 w-[min(80px,7vw)]"
+        alt="TraceFlow"
+      />
+    </a>
 
-			window.addEventListener("DOMContentLoaded", () => {
-				const documentHeight = Math.max(
-					document.body.scrollHeight,
-					document.body.offsetHeight,
-					document.documentElement.clientHeight,
-					document.documentElement.scrollHeight,
-					document.documentElement.offsetHeight
-				);
-				
-				const scrollDistance = documentHeight - window.innerHeight;
-				const layer1 = document.getElementById("bg-layer-1")!;
-				const layer2 = document.getElementById("bg-layer-2")!;
-				const layer1Height = layer1.offsetHeight;
-				const layer2Height = layer2.offsetHeight;
-				
-				gsap.set("#bg-layer-1", { top: `-${layer1Height * 0.65}px` });
-				gsap.set("#bg-layer-2", { top: `${window.innerHeight + layer2Height * 0.2}px` });
-			
-				gsap.to("#bg-layer-1", {
-					y: -scrollDistance * 0.4,
-					scrollTrigger: {
-						trigger: "body",
-						start: "top top",
-						end: "bottom bottom",
-						scrub: 1.5
-					}
-				});
+    <div class="fixed inset-0 z-[-5] overflow-hidden">
+      <div
+        id="bg-layer-1"
+        class="absolute w-[150%] rounded-[50%] bg-gradient-to-l from-[rgba(49,49,78,0.10)] to-[rgba(33,33,56,0.10)] aspect-[1995/1345] left-1/2 transform -translate-x-1/2"
+      >
+      </div>
+      <div
+        id="bg-layer-2"
+        class="absolute w-[150%] rounded-[50%] bg-gradient-to-l from-[rgba(49,49,78,0.10)] to-[rgba(33,33,56,0.10)] aspect-[2338/1643] left-1/2 transform -translate-x-1/2"
+      >
+      </div>
+    </div>
 
-				gsap.to("#bg-layer-2", {
-					y: -scrollDistance * 0.4, 
-					scrollTrigger: {
-						trigger: "body",
-						start: "top top",
-						end: "bottom bottom",
-						scrub: 1.5
-					}
-				});
-			})
-		</script>
+    <slot />
+    <footer class="w-full text-center py-4 bg-transparent text-white">
+      &copy; ACM-VIT | Project TraceFlow
+    </footer>
+    <script>
+      import { gsap } from "gsap";
+      import { ScrollTrigger } from "gsap/ScrollTrigger";
+      gsap.registerPlugin(ScrollTrigger);
 
-	</body>
+      window.addEventListener("DOMContentLoaded", () => {
+        const documentHeight = Math.max(
+          document.body.scrollHeight,
+          document.body.offsetHeight,
+          document.documentElement.clientHeight,
+          document.documentElement.scrollHeight,
+          document.documentElement.offsetHeight
+        );
+
+        const scrollDistance = documentHeight - window.innerHeight;
+        const layer1 = document.getElementById("bg-layer-1")!;
+        const layer2 = document.getElementById("bg-layer-2")!;
+        const layer1Height = layer1.offsetHeight;
+        const layer2Height = layer2.offsetHeight;
+
+        gsap.set("#bg-layer-1", { top: `-${layer1Height * 0.65}px` });
+        gsap.set("#bg-layer-2", {
+          top: `${window.innerHeight + layer2Height * 0.2}px`,
+        });
+
+        gsap.to("#bg-layer-1", {
+          y: -scrollDistance * 0.4,
+          scrollTrigger: {
+            trigger: "body",
+            start: "top top",
+            end: "bottom bottom",
+            scrub: 1.5,
+          },
+        });
+
+        gsap.to("#bg-layer-2", {
+          y: -scrollDistance * 0.4,
+          scrollTrigger: {
+            trigger: "body",
+            start: "top top",
+            end: "bottom bottom",
+            scrub: 1.5,
+          },
+        });
+      });
+    </script>
+  </body>
 </html>

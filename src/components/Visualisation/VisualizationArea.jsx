@@ -134,13 +134,13 @@ export default function VisualizationArea({ array, algorithm, searchValue, isPla
   };
 
   return (
-    <div 
+    <div
       ref={cardRef}
-      className="cards border-mask relative group w-full rounded-2xl p-[2px] overflow-hidden transition-all duration-300" 
+      className="cards border-mask relative group w-full rounded-2xl p-[2px] overflow-hidden transition-all duration-300"
       style={{ minHeight: getMinHeight() }}
     >
       <div className="absolute inset-[2px] bg-gradient-to-br from-slate-800/10 to-gray-700/10 backdrop-blur-[2px] rounded-2xl z-0"></div>
-      
+
       <div className="relative z-10 h-full flex flex-col">
         <div className="flex items-center justify-between p-6 border-b border-gray-700/50">
           <h2 className="text-white text-xl font-bold">Visualisation</h2>
@@ -154,17 +154,17 @@ export default function VisualizationArea({ array, algorithm, searchValue, isPla
                 <span className="relative z-10">
                   {isPlaying ? (
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-                      <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/>
+                      <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z" />
                     </svg>
                   ) : (
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-                      <path d="M8 5v14l11-7z"/>
+                      <path d="M8 5v14l11-7z" />
                     </svg>
                   )}
                 </span>
               </button>
             )}
-            
+
             <button
               onClick={toggleFullscreen}
               className="text-gray-400 hover:text-white transition-colors p-2 rounded-lg hover:bg-gray-700/50 bg-gray-500/80 backdrop-blur-sm"
@@ -172,11 +172,11 @@ export default function VisualizationArea({ array, algorithm, searchValue, isPla
             >
               {isFullscreen ? (
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/>
+                  <path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3" />
                 </svg>
               ) : (
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>
+                  <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3" />
                 </svg>
               )}
             </button>
@@ -185,9 +185,8 @@ export default function VisualizationArea({ array, algorithm, searchValue, isPla
               {[0, 1, 2].map((dot) => (
                 <div
                   key={dot}
-                  className={`w-2 h-2 rounded-full ${
-                    dot === 0 ? 'bg-gray-400' : 'bg-gray-600'
-                  }`}
+                  className={`w-2 h-2 rounded-full ${dot === 0 ? 'bg-gray-400' : 'bg-gray-600'
+                    }`}
                 />
               ))}
             </div>
