@@ -56,11 +56,8 @@ export default function AlgorithmVisualizer() {
       <div className="max-w-7xl mx-auto space-y-8">
         <div className="text-center py-8">
           <h1 className="text-4xl md:text-5xl font-bold text-white mb-4">
-            Algorithm Visualizer
+            Array
           </h1>
-          <p className="text-gray-400 text-lg">
-            Interactive visualization of sorting and searching algorithms
-          </p>
         </div>
         <div className="flex justify-center">
           <InputHandler onGenerate={handleArrayGenerate} />
