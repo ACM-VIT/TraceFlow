@@ -4,6 +4,7 @@ import BubbleSort from '../Algorithms/BubbleSort';
 import LinearSearch from '../Algorithms/LinearSearch';
 import BinarySearch from '../Algorithms/BinarySearch';
 import SelectionSort from '../Algorithms/SelectionSort';
+import InsertionSort from '../Algorithms/InsertionSort';
 
 export default function VisualizationArea({ array, algorithm, searchValue, isPlaying, onPlayStateChange, onStepChange, onFullscreenChange }) {
   const [currentStepData, setCurrentStepData] = useState(null);
@@ -111,6 +112,8 @@ export default function VisualizationArea({ array, algorithm, searchValue, isPla
         return <LinearSearch {...commonProps} searchValue={searchValue} />;
       case 'binary':
         return <BinarySearch {...commonProps} searchValue={searchValue} />;
+      case 'insertion':
+        return <InsertionSort {...commonProps} />;
       default:
         return (
           <div className="text-center text-gray-400 py-20">
