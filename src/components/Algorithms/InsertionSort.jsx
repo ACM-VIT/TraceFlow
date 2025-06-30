@@ -127,7 +127,8 @@ export default function InsertionSort({ array, isPlaying, onStepChange, onComple
       description: 'Insertion Sort Complete!',
       variables: { i: n, j: n - 1, key: null, n },
       sortedBoundary: n - 1,
-      completed: true
+      completed: true,
+      isFinal: true
     });
 
     setSteps(steps);
@@ -163,7 +164,6 @@ export default function InsertionSort({ array, isPlaying, onStepChange, onComple
     });
 
     timelineRef.current = tl;
-
     const startStep = currentStep;
 
     steps.slice(startStep).forEach((step, index) => {
@@ -171,7 +171,6 @@ export default function InsertionSort({ array, isPlaying, onStepChange, onComple
 
       tl.call(() => setCurrentStep(actualIndex)).to({}, { duration: 0.8 });
 
-      // Dull key during comparison
       if (step.key !== undefined && step.activeIndex !== undefined) {
         const keyBox = containerRef.current?.querySelector(`[data-index="${step.activeIndex}"] > div:last-child`);
         if (keyBox && !step.inserted) {
@@ -200,7 +199,6 @@ export default function InsertionSort({ array, isPlaying, onStepChange, onComple
         }
       }
 
-      // Insert with down-slide-up animation
       if (step.inserted && step.insertedIndex !== undefined && step.activeIndex !== undefined) {
         const fromBox = containerRef.current?.querySelector(`[data-index="${step.activeIndex}"] > div:last-child`);
         const toBox = containerRef.current?.querySelector(`[data-index="${step.insertedIndex}"] > div:last-child`);
@@ -235,6 +233,37 @@ export default function InsertionSort({ array, isPlaying, onStepChange, onComple
             });
         }
       }
+
+      if (step.isFinal) {
+        const allBoxes = containerRef.current?.querySelectorAll('[data-index] > div:last-child');
+        const sortedIndices = [...Array(allBoxes.length).keys()];
+        sortedIndices.forEach((i, idx) => {
+          const boxInner = containerRef.current?.querySelector(`[id="i-${i}"]`);
+          if (boxInner) {
+            tl.to(boxInner, {
+              backgroundColor: '#16a34a',
+              scale: 1.15,
+              duration: 0.05,
+              ease: 'back.out(2)'
+            }, `+=${idx * 0.0001}`)
+              .to(boxInner, {
+                scale: 1,
+                duration: 0.1,
+                ease: 'power2.out'
+              }, '>-0.1');
+          }
+        });
+
+        tl.to(containerRef.current, {
+          scale: 1.05,
+          duration: 0.3,
+          ease: 'back.out(1.7)'
+        }, '+=0.2').to(containerRef.current, {
+          scale: 1,
+          duration: 0.3,
+          ease: 'power2.out'
+        });
+      }
     });
   };
 
@@ -267,6 +296,7 @@ export default function InsertionSort({ array, isPlaying, onStepChange, onComple
               isPivot={currentStepData.key === value && currentStepData.activeIndex === index}
               isFound={currentStepData.inserted && currentStepData.insertedIndex === index}
               isSwapping={currentStepData.shifted && currentStepData.shiftedIndex === index}
+              isFinal={currentStepData.isFinal}
             />
           </div>
         ))}
