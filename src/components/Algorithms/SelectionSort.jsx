@@ -38,7 +38,6 @@ export default function SelectionSort({ array, isPlaying, onStepChange, onComple
 
   const resetAllBoxScales = () => {
     if (!containerRef.current) return;
-
     const allBoxes = containerRef.current.querySelectorAll('[data-index] > div:last-child');
     gsap.set(allBoxes, { scale: 1, x: 0 });
   };
@@ -66,7 +65,6 @@ export default function SelectionSort({ array, isPlaying, onStepChange, onComple
 
     for (let i = 0; i < n - 1; i++) {
       let minIndex = i;
-
       steps.push({
         array: [...workingArray],
         activeIndex: i,
@@ -130,7 +128,8 @@ export default function SelectionSort({ array, isPlaying, onStepChange, onComple
       array: [...workingArray],
       description: 'Selection Sort Complete!',
       variables: { i: n - 1, j: n, minIndex: n - 1, n },
-      comparison: 'Array is now sorted'
+      comparison: 'Array is now sorted',
+      isFinal: true
     });
 
     setSteps(steps);
@@ -160,11 +159,9 @@ export default function SelectionSort({ array, isPlaying, onStepChange, onComple
     }
 
     resetAllBoxScales();
-
     setIsAnimating(true);
     isPausedRef.current = false;
 
-    // Create GSAP timeline
     const tl = gsap.timeline({
       onComplete: () => {
         setIsAnimating(false);
@@ -174,7 +171,6 @@ export default function SelectionSort({ array, isPlaying, onStepChange, onComple
     });
 
     timelineRef.current = tl;
-
     const startStep = currentStep;
 
     steps.slice(startStep).forEach((step, index) => {
@@ -182,60 +178,36 @@ export default function SelectionSort({ array, isPlaying, onStepChange, onComple
 
       tl.call(() => {
         setCurrentStep(actualIndex);
-      })
-        .to({}, { duration: 0.8 });
+      }).to({}, { duration: 0.8 });
 
       const allBoxes = containerRef.current?.querySelectorAll('[data-index] > div:last-child');
-      if (allBoxes) {
-        tl.set(allBoxes, { scale: 1, x: 0 }, "<");
-      }
 
       if (step.activeIndex !== undefined) {
         const activeBox = containerRef.current?.querySelector(`[data-index="${step.activeIndex}"] > div:last-child`);
         if (activeBox) {
-          tl.to(activeBox, {
-            scale: 1.1,
-            duration: 0.3,
-            ease: "back.out(1.7)"
-          }, "<");
+          tl.to(activeBox, { scale: 1.1, duration: 0.3, ease: 'back.out(1.7)' }, '<');
         }
       }
 
       if (step.comparingIndex !== undefined) {
         const comparingBox = containerRef.current?.querySelector(`[data-index="${step.comparingIndex}"] > div:last-child`);
         if (comparingBox) {
-          tl.to(comparingBox, {
-            scale: 1.15,
-            duration: 0.3,
-            ease: "back.out(1.7)"
-          }, "<");
+          tl.to(comparingBox, { scale: 1.15, duration: 0.3, ease: 'back.out(1.7)' }, '<');
         }
       }
 
       if (step.minIndex !== undefined && step.minIndex !== step.activeIndex) {
         const minBox = containerRef.current?.querySelector(`[data-index="${step.minIndex}"] > div:last-child`);
         if (minBox) {
-          tl.to(minBox, {
-            scale: 1.05,
-            duration: 0.3,
-            ease: "back.out(1.7)"
-          }, "<");
+          tl.to(minBox, { scale: 1.05, duration: 0.3, ease: 'back.out(1.7)' }, '<');
         }
       }
 
       if (step.foundNewMin) {
         const newMinBox = containerRef.current?.querySelector(`[data-index="${step.minIndex}"] > div:last-child`);
         if (newMinBox) {
-          tl.to(newMinBox, {
-            scale: 1.2,
-            duration: 0.4,
-            ease: "back.out(2)"
-          }, "<")
-            .to(newMinBox, {
-              scale: 1.05,
-              duration: 0.3,
-              ease: "power2.out"
-            });
+          tl.to(newMinBox, { scale: 1.2, duration: 0.4, ease: 'back.out(2)' }, '<')
+            .to(newMinBox, { scale: 1.05, duration: 0.3, ease: 'power2.out' });
         }
       }
 
@@ -248,27 +220,42 @@ export default function SelectionSort({ array, isPlaying, onStepChange, onComple
           const minRect = minBox.getBoundingClientRect();
           const distance = minRect.left - activeRect.left;
 
-          tl.to([activeBox, minBox], {
-            scale: 1.2,
-            duration: 0.3,
-            ease: "back.out(1.7)"
-          }, "<")
-            .to(activeBox, {
-              x: distance,
-              duration: 0.6,
-              ease: "power2.inOut"
-            }, ">-0.1")
-            .to(minBox, {
-              x: -distance,
-              duration: 0.6,
-              ease: "power2.inOut"
-            }, "<")
-            .to([activeBox, minBox], {
-              scale: 1,
-              duration: 0.3,
-              ease: "power2.out"
-            }, ">-0.2");
+          tl.to([activeBox, minBox], { scale: 1.2, duration: 0.3, ease: 'back.out(1.7)' }, '<')
+            .to(activeBox, { x: distance, duration: 0.6, ease: 'power2.inOut' }, '>-0.1')
+            .to(minBox, { x: -distance, duration: 0.6, ease: 'power2.inOut' }, '<')
+            .to([activeBox, minBox], { scale: 1, duration: 0.3, ease: 'power2.out' }, '>-0.2');
         }
+      }
+
+      if (step.isFinal && allBoxes) {
+        const sortedIndices = [...Array(allBoxes.length).keys()];
+        sortedIndices.forEach((i, idx) => {
+          const boxInner = containerRef.current?.querySelector(`[id="i-${i}"]`);
+          if (boxInner) {
+            tl.to(boxInner, {
+              backgroundColor: '#16a34a',
+              scale: 1.15,
+              duration: 0.05,
+              ease: 'back.out(2)'
+            }, `+=${idx * 0.0001}`)
+              .to(boxInner, {
+                scale: 1,
+                duration: 0.1,
+                ease: 'power2.out'
+              }, '>-0.1');
+          }
+        });
+
+        // Final pop after all turn green
+        tl.to(containerRef.current, {
+          scale: 1.05,
+          duration: 0.3,
+          ease: 'back.out(1.7)'
+        }, '+=0.2').to(containerRef.current, {
+          scale: 1,
+          duration: 0.3,
+          ease: 'power2.out'
+        });
       }
     });
   };
@@ -277,10 +264,8 @@ export default function SelectionSort({ array, isPlaying, onStepChange, onComple
     if (timelineRef.current) {
       timelineRef.current.kill();
     }
-
     setIsAnimating(false);
     isPausedRef.current = false;
-
     const newStep = Math.max(0, Math.min(step, steps.length - 1));
     setCurrentStep(newStep);
     setTimeout(() => {
@@ -304,6 +289,7 @@ export default function SelectionSort({ array, isPlaying, onStepChange, onComple
               isPivot={currentStepData.minIndex === index && currentStepData.minIndex !== currentStepData.activeIndex}
               isSwapping={currentStepData.swapped && (currentStepData.activeIndex === index || currentStepData.minIndex === index)}
               isFound={currentStepData.foundNewMin && currentStepData.minIndex === index}
+              isFinal={currentStepData.isFinal}
             />
           </div>
         ))}
