@@ -6,16 +6,19 @@ export default function ArrayVisualizer({ defaultSize = 5, defaultValue = 0, onG
   const [size, setSize] = useState(defaultSize);
   const [input, setInput] = useState('');
   const [array, setArray] = useState([10, 20, 30, 40, 50]);
+  const [validationMessage, setValidationMessage] = useState('');
 
   const handleModeChange = (newMode) => {
     setMode(newMode);
     setInput('');
     setSize(defaultSize);
     setArray([10, 20, 30, 40, 50]);
+    setValidationMessage(''); 
   };
 
   const handleInputChange = (e) => {
     setInput(e.target.value);
+    setValidationMessage('');
   };
 
   const handleSizeChange = (e) => {
@@ -24,24 +27,30 @@ export default function ArrayVisualizer({ defaultSize = 5, defaultValue = 0, onG
   };
 
   const handleGenerate = () => {
-  let newArray = [];
-  if (mode === 'custom') {
-    const values = input
-      .split(',')
-      .map(v => v.trim())
-      .filter(v => v !== '')
-      .map(Number)
-      .slice(0, 8);
+    let newArray = [];
+    setValidationMessage(''); 
+    
+    if (mode === 'custom') {
+      const values = input
+        .split(',')
+        .map(v => v.trim())
+        .filter(v => v !== '')
+        .map(Number);
+      if (values.length > 8) {
+        setValidationMessage(`You entered ${values.length} elements. Only the first 8 elements will be used (maximum allowed is 8).`);
+      }
 
-    const valid = values.every(v => !isNaN(v));
-    newArray = (values.length > 0 && valid) ? values : [10, 20, 30, 40, 50];
-  } else {
-    const arrSize = Number(size) || defaultSize;
-    newArray = Array(arrSize).fill(0).map(() => Math.floor(Math.random() * 90 + 10));
-  }
-  setArray(newArray);
-  if (onGenerate) onGenerate(newArray);
-};
+      const slicedValues = values.slice(0, 8);
+      const valid = slicedValues.every(v => !isNaN(v));
+      newArray = (slicedValues.length > 0 && valid) ? slicedValues : [10, 20, 30, 40, 50];
+    } else {
+      const arrSize = Number(size) || defaultSize;
+      newArray = Array(arrSize).fill(0).map(() => Math.floor(Math.random() * 90 + 10));
+    }
+    
+    setArray(newArray);
+    if (onGenerate) onGenerate(newArray);
+  };
 
   return (
     <div className="p-4 md:p-8 mt-8 w-full max-w-4xl">
@@ -86,7 +95,7 @@ export default function ArrayVisualizer({ defaultSize = 5, defaultValue = 0, onG
             type="text"
             value={input}
             onChange={handleInputChange}
-            placeholder="e.g. 5, 8, 12, 7, ..."
+            placeholder="e.g. 5, 8, 12, 7, ... (max 8 elements)"
             className="bg-[#23223a]/80 backdrop-blur-sm text-white border border-gray-600/50 rounded-xl py-3 px-8 text-lg w-full max-w-xs sm:w-56 outline-none focus:ring-2 focus:ring-purple-500 transition-all duration-300 placeholder-gray-400"
           />
         )}
@@ -100,7 +109,14 @@ export default function ArrayVisualizer({ defaultSize = 5, defaultValue = 0, onG
         </button>
       </div>
 
-      {/* Render array using ArrayBox with "i" prefix */}
+      {validationMessage && (
+        <div className="flex justify-center mb-4">
+          <div className="bg-yellow-500/20 border border-yellow-500/50 text-yellow-200 px-4 py-2 rounded-lg text-sm max-w-md text-center">
+            {validationMessage}
+          </div>
+        </div>
+      )}
+
       <div className="flex justify-center gap-2 sm:gap-4 mt-8 flex-wrap">
         {array.map((val, idx) => (
           <ArrayBox key={idx} value={val} index={idx} prefix="i" />
