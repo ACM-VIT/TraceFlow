@@ -56,19 +56,18 @@ export default function InsertionSort({ array, isPlaying, onStepChange, onComple
       });
 
       while (j >= 0 && workingArray[j] > key) {
-        steps.push({
-          array: [...workingArray],
-          activeIndex: j,
-          comparingIndex: j + 1,
-          description: `Moving ${workingArray[j]} to position ${j + 1}`,
-          swapped: true
-        });
         workingArray[j + 1] = workingArray[j];
         j = j - 1;
+        steps.push({
+          array: [...workingArray],
+          activeIndex: j + 1,
+          comparingIndex: j,
+          swapped: true,
+          description: `Moving ${workingArray[j + 1]} to position ${j + 2}`
+        });
       }
 
       workingArray[j + 1] = key;
-
       steps.push({
         array: [...workingArray],
         activeIndex: j + 1,
@@ -76,6 +75,7 @@ export default function InsertionSort({ array, isPlaying, onStepChange, onComple
       });
     }
 
+    // Final animation step
     steps.push({
       array: [...workingArray],
       description: 'Insertion Sort Complete!',
@@ -99,6 +99,12 @@ export default function InsertionSort({ array, isPlaying, onStepChange, onComple
       isPausedRef.current = false;
       setIsAnimating(true);
     }
+  };
+
+  const resetAllBoxColors = () => {
+    if (!containerRef.current) return;
+    const allBoxes = containerRef.current.querySelectorAll('[id^="i-"]');
+    gsap.set(allBoxes, { backgroundColor: 'transparent' });
   };
 
   const startGSAPAnimation = () => {
@@ -127,38 +133,56 @@ export default function InsertionSort({ array, isPlaying, onStepChange, onComple
 
       tl.call(() => {
         setCurrentStep(actualIndex);
-      }).to({}, { duration: 0.8 });
+        resetAllBoxColors();
 
-      if (step.activeIndex !== undefined && step.comparingIndex !== undefined) {
-        const activeBox = containerRef.current?.querySelector(`[data-index="${step.activeIndex}"] > div:last-child`);
-        const comparingBox = containerRef.current?.querySelector(`[data-index="${step.comparingIndex}"] > div:last-child`);
+        const { activeIndex, comparingIndex, swapped, isFinal } = step;
 
-        if (activeBox && comparingBox) {
-          tl.to([activeBox, comparingBox], {
-            scale: 1.1,
-            duration: 0.3,
-            ease: 'back.out(1.7)'
+        if (isFinal) {
+          const boxes = containerRef.current.querySelectorAll('[id^="i-"]');
+          boxes.forEach((box, i) => {
+            gsap.to(box, {
+              backgroundColor: '#16a34a',
+              scale: 1.15,
+              duration: 0.05,
+              ease: 'back.out(2)',
+              delay: i * 0.05
+            });
+            gsap.to(box, {
+              scale: 1,
+              duration: 0.1,
+              ease: 'power2.out',
+              delay: i * 0.05 + 0.05
+            });
           });
 
-          if (step.swapped) {
-            const activeRect = activeBox.getBoundingClientRect();
-            const comparingRect = comparingBox.getBoundingClientRect();
-            const distance = comparingRect.left - activeRect.left;
+          tl.to(containerRef.current, {
+            scale: 1.05,
+            duration: 0.3,
+            ease: 'back.out(1.7)'
+          }, '+=0.2').to(containerRef.current, {
+            scale: 1,
+            duration: 0.3,
+            ease: 'power2.out'
+          });
+        } else {
+          if (activeIndex !== undefined) {
+            const box = containerRef.current?.querySelector(`[id="i-${activeIndex}"]`);
+            if (box) gsap.set(box, { backgroundColor: '#8b5cf6' });
+          }
 
-            tl.to(activeBox, { x: distance, duration: 0.4 }, '>-0.2')
-              .to(comparingBox, { x: -distance, duration: 0.4 }, '<')
-              .to([activeBox, comparingBox], {
-                scale: 1,
-                duration: 0.2
-              });
-          } else {
-            tl.to([activeBox, comparingBox], {
-              scale: 1,
-              duration: 0.3
-            });
+          if (comparingIndex !== undefined) {
+            const box = containerRef.current?.querySelector(`[id="i-${comparingIndex}"]`);
+            if (box) gsap.set(box, { backgroundColor: '#ef4444' });
+          }
+
+          if (swapped && activeIndex !== undefined && comparingIndex !== undefined) {
+            const box1 = containerRef.current?.querySelector(`[id="i-${activeIndex}"]`);
+            const box2 = containerRef.current?.querySelector(`[id="i-${comparingIndex}"]`);
+            if (box1) gsap.set(box1, { backgroundColor: '#f97316' });
+            if (box2) gsap.set(box2, { backgroundColor: '#f97316' });
           }
         }
-      }
+      }).to({}, { duration: 0.8 });
     });
   };
 
@@ -172,6 +196,7 @@ export default function InsertionSort({ array, isPlaying, onStepChange, onComple
 
     const newStep = Math.max(0, Math.min(step, steps.length - 1));
     setCurrentStep(newStep);
+    setTimeout(() => resetAllBoxColors(), 50);
   };
 
   const currentStepData = steps[currentStep] || { array, description: '' };
@@ -185,9 +210,10 @@ export default function InsertionSort({ array, isPlaying, onStepChange, onComple
               value={value}
               index={index}
               prefix="i"
-              isActive={currentStepData.activeIndex === index}
-              isComparing={currentStepData.comparingIndex === index}
-              isSwapping={currentStepData.swapped && (currentStepData.activeIndex === index || currentStepData.comparingIndex === index)}
+              isActive={!currentStepData.isFinal && currentStepData.activeIndex === index}
+              isComparing={!currentStepData.isFinal && currentStepData.comparingIndex === index}
+              isSwapping={!currentStepData.isFinal && currentStepData.swapped && (currentStepData.activeIndex === index || currentStepData.comparingIndex === index)}
+              isFinal={currentStepData.isFinal}
             />
           </div>
         ))}

@@ -129,7 +129,7 @@ export default function SelectionSort({ array, isPlaying, onStepChange, onComple
       description: 'Selection Sort Complete!',
       variables: { i: n - 1, j: n, minIndex: n - 1, n },
       comparison: 'Array is now sorted',
-      isFinal: true
+      isFinalGreenStep: true
     });
 
     setSteps(steps);
@@ -178,85 +178,68 @@ export default function SelectionSort({ array, isPlaying, onStepChange, onComple
 
       tl.call(() => {
         setCurrentStep(actualIndex);
-      }).to({}, { duration: 0.8 });
 
-      const allBoxes = containerRef.current?.querySelectorAll('[data-index] > div:last-child');
+        const allBoxes = containerRef.current?.querySelectorAll('[id^="i-"]');
+        allBoxes?.forEach((box) => {
+          gsap.set(box, { backgroundColor: 'transparent' });
+        });
 
-      if (step.activeIndex !== undefined) {
-        const activeBox = containerRef.current?.querySelector(`[data-index="${step.activeIndex}"] > div:last-child`);
-        if (activeBox) {
-          tl.to(activeBox, { scale: 1.1, duration: 0.3, ease: 'back.out(1.7)' }, '<');
+        const { activeIndex, comparingIndex, minIndex, foundNewMin, swapped, isFinalGreenStep } = step;
+
+        if (activeIndex !== undefined) {
+          const box = containerRef.current?.querySelector(`[id="i-${activeIndex}"]`);
+          if (box) gsap.set(box, { backgroundColor: '#8b5cf6' });
         }
-      }
 
-      if (step.comparingIndex !== undefined) {
-        const comparingBox = containerRef.current?.querySelector(`[data-index="${step.comparingIndex}"] > div:last-child`);
-        if (comparingBox) {
-          tl.to(comparingBox, { scale: 1.15, duration: 0.3, ease: 'back.out(1.7)' }, '<');
+        if (comparingIndex !== undefined) {
+          const box = containerRef.current?.querySelector(`[id="i-${comparingIndex}"]`);
+          if (box) gsap.set(box, { backgroundColor: '#ef4444' });
         }
-      }
 
-      if (step.minIndex !== undefined && step.minIndex !== step.activeIndex) {
-        const minBox = containerRef.current?.querySelector(`[data-index="${step.minIndex}"] > div:last-child`);
-        if (minBox) {
-          tl.to(minBox, { scale: 1.05, duration: 0.3, ease: 'back.out(1.7)' }, '<');
+        if (minIndex !== undefined && minIndex !== activeIndex) {
+          const box = containerRef.current?.querySelector(`[id="i-${minIndex}"]`);
+          if (box) gsap.set(box, { backgroundColor: '#3b82f6' });
         }
-      }
 
-      if (step.foundNewMin) {
-        const newMinBox = containerRef.current?.querySelector(`[data-index="${step.minIndex}"] > div:last-child`);
-        if (newMinBox) {
-          tl.to(newMinBox, { scale: 1.2, duration: 0.4, ease: 'back.out(2)' }, '<')
-            .to(newMinBox, { scale: 1.05, duration: 0.3, ease: 'power2.out' });
+        if (foundNewMin) {
+          const box = containerRef.current?.querySelector(`[id="i-${minIndex}"]`);
+          if (box) gsap.set(box, { backgroundColor: '#eab308' });
         }
-      }
 
-      if (step.swapped) {
-        const activeBox = containerRef.current?.querySelector(`[data-index="${step.activeIndex}"] > div:last-child`);
-        const minBox = containerRef.current?.querySelector(`[data-index="${step.minIndex}"] > div:last-child`);
-
-        if (activeBox && minBox) {
-          const activeRect = activeBox.getBoundingClientRect();
-          const minRect = minBox.getBoundingClientRect();
-          const distance = minRect.left - activeRect.left;
-
-          tl.to([activeBox, minBox], { scale: 1.2, duration: 0.3, ease: 'back.out(1.7)' }, '<')
-            .to(activeBox, { x: distance, duration: 0.6, ease: 'power2.inOut' }, '>-0.1')
-            .to(minBox, { x: -distance, duration: 0.6, ease: 'power2.inOut' }, '<')
-            .to([activeBox, minBox], { scale: 1, duration: 0.3, ease: 'power2.out' }, '>-0.2');
+        if (swapped) {
+          const box1 = containerRef.current?.querySelector(`[id="i-${activeIndex}"]`);
+          const box2 = containerRef.current?.querySelector(`[id="i-${minIndex}"]`);
+          if (box1) gsap.set(box1, { backgroundColor: '#f97316' });
+          if (box2) gsap.set(box2, { backgroundColor: '#f97316' });
         }
-      }
 
-      if (step.isFinal && allBoxes) {
-        const sortedIndices = [...Array(allBoxes.length).keys()];
-        sortedIndices.forEach((i, idx) => {
-          const boxInner = containerRef.current?.querySelector(`[id="i-${i}"]`);
-          if (boxInner) {
-            tl.to(boxInner, {
+        if (isFinalGreenStep) {
+          allBoxes?.forEach((box) => {
+            gsap.to(box, {
               backgroundColor: '#16a34a',
               scale: 1.15,
               duration: 0.05,
               ease: 'back.out(2)'
-            }, `+=${idx * 0.0001}`)
-              .to(boxInner, {
-                scale: 1,
-                duration: 0.1,
-                ease: 'power2.out'
-              }, '>-0.1');
-          }
-        });
+            });
+            gsap.to(box, {
+              scale: 1,
+              duration: 0.1,
+              ease: 'power2.out',
+              delay: 0.05
+            });
+          });
 
-        // Final pop after all turn green
-        tl.to(containerRef.current, {
-          scale: 1.05,
-          duration: 0.3,
-          ease: 'back.out(1.7)'
-        }, '+=0.2').to(containerRef.current, {
-          scale: 1,
-          duration: 0.3,
-          ease: 'power2.out'
-        });
-      }
+          tl.to(containerRef.current, {
+            scale: 1.05,
+            duration: 0.3,
+            ease: 'back.out(1.7)'
+          }, '+=0.2').to(containerRef.current, {
+            scale: 1,
+            duration: 0.3,
+            ease: 'power2.out'
+          });
+        }
+      }).to({}, { duration: 0.8 });
     });
   };
 
@@ -266,10 +249,55 @@ export default function SelectionSort({ array, isPlaying, onStepChange, onComple
     }
     setIsAnimating(false);
     isPausedRef.current = false;
+
     const newStep = Math.max(0, Math.min(step, steps.length - 1));
     setCurrentStep(newStep);
+
     setTimeout(() => {
       resetAllBoxScales();
+
+      const allBoxes = containerRef.current?.querySelectorAll('[id^="i-"]');
+      allBoxes?.forEach((box) => {
+        gsap.set(box, { backgroundColor: 'transparent' });
+      });
+
+      const step = steps[newStep];
+      if (!step) return;
+
+      const { activeIndex, comparingIndex, minIndex, foundNewMin, swapped, isFinalGreenStep } = step;
+
+      if (activeIndex !== undefined) {
+        const box = containerRef.current?.querySelector(`[id="i-${activeIndex}"]`);
+        if (box) gsap.set(box, { backgroundColor: '#8b5cf6' });
+      }
+
+      if (comparingIndex !== undefined) {
+        const box = containerRef.current?.querySelector(`[id="i-${comparingIndex}"]`);
+        if (box) gsap.set(box, { backgroundColor: '#ef4444' });
+      }
+
+      if (minIndex !== undefined && minIndex !== activeIndex) {
+        const box = containerRef.current?.querySelector(`[id="i-${minIndex}"]`);
+        if (box) gsap.set(box, { backgroundColor: '#3b82f6' });
+      }
+
+      if (foundNewMin) {
+        const box = containerRef.current?.querySelector(`[id="i-${minIndex}"]`);
+        if (box) gsap.set(box, { backgroundColor: '#eab308' });
+      }
+
+      if (swapped) {
+        const box1 = containerRef.current?.querySelector(`[id="i-${activeIndex}"]`);
+        const box2 = containerRef.current?.querySelector(`[id="i-${minIndex}"]`);
+        if (box1) gsap.set(box1, { backgroundColor: '#f97316' });
+        if (box2) gsap.set(box2, { backgroundColor: '#f97316' });
+      }
+
+      if (isFinalGreenStep) {
+        allBoxes?.forEach((box) => {
+          gsap.set(box, { backgroundColor: '#16a34a' });
+        });
+      }
     }, 50);
   };
 
@@ -284,12 +312,6 @@ export default function SelectionSort({ array, isPlaying, onStepChange, onComple
               value={value}
               index={index}
               prefix="i"
-              isActive={currentStepData.activeIndex === index}
-              isComparing={currentStepData.comparingIndex === index}
-              isPivot={currentStepData.minIndex === index && currentStepData.minIndex !== currentStepData.activeIndex}
-              isSwapping={currentStepData.swapped && (currentStepData.activeIndex === index || currentStepData.minIndex === index)}
-              isFound={currentStepData.foundNewMin && currentStepData.minIndex === index}
-              isFinal={currentStepData.isFinal}
             />
           </div>
         ))}
