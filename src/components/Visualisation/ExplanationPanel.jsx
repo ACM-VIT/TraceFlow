@@ -126,7 +126,7 @@ export default function ExplanationPanel({ algorithm, currentStepData, searchVal
     return (
       <div 
         ref={cardRef}
-        className="cards border-mask relative group w-full rounded-2xl p-[2px] overflow-hidden transition-all duration-300"
+        className="cards border-mask scrollbar-hide relative group w-full rounded-2xl p-[2px] overflow-hidden transition-all duration-300"
         style={{ minHeight: isMinimized ? '70px' : '340px' }} 
       >
         <div className="absolute inset-[2px] bg-gradient-to-br from-slate-800/10 to-gray-700/10 backdrop-blur-[2px] rounded-2xl z-0"></div>
@@ -180,7 +180,7 @@ export default function ExplanationPanel({ algorithm, currentStepData, searchVal
   return (
     <div 
         ref={cardRef}
-        className="cards border-mask relative group w-full rounded-2xl p-[2px] overflow-hidden transition-all duration-300"
+        className="cards border-mask scrollbar-hide relative group w-full rounded-2xl p-[2px] overflow-hidden transition-all duration-300"
         style={{ height: isMinimized ? '70px' : '340px' }} 
       >
       <div className="absolute inset-[2px] bg-gradient-to-br from-slate-800/10 to-gray-700/10 backdrop-blur-[2px] rounded-2xl z-0"></div>
@@ -217,7 +217,7 @@ export default function ExplanationPanel({ algorithm, currentStepData, searchVal
           </div>
         </div>
         {!isMinimized && (
-          <div className="flex-1 p-4 overflow-y-auto">
+          <div className="scrollbar-hide flex-1 p-4 overflow-y-auto">
             <div className="space-y-3">
               <div>
                 <h3 className="text-white font-semibold mb-1 text-sm">{data.title}</h3>
