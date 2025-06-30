@@ -68,6 +68,18 @@ const algorithmData = {
       'Insert current element in correct position',
       'Repeat for all remaining elements'
     ]
+     },
+  quick: {
+    title: 'Quick Sort',
+    explanation: 'Quick sort is a divide-and-conquer algorithm that partitions the array around a pivot element and then recursively sorts the subarrays.',
+    timeComplexity: 'O(n log n) average, O(n²) worst',
+    spaceComplexity: 'O(log n)',
+    steps: [
+      'Choose a pivot element',
+      'Partition the array so elements < pivot are left, > pivot are right',
+      'Recursively apply quick sort to left and right subarrays',
+      'Base case: subarray of size 0 or 1 is already sorted'
+    ]
   }
 };
 
