@@ -6,6 +6,7 @@ import BinarySearch from '../Algorithms/BinarySearch';
 import SelectionSort from '../Algorithms/SelectionSort';
 import InsertionSort from '../Algorithms/InsertionSort';
 import QuickSort from '../Algorithms/QuickSort';
+import MergeSort from '../Algorithms/MergeSort';
 
 export default function VisualizationArea({ array, algorithm, searchValue, isPlaying, onPlayStateChange, onStepChange, onFullscreenChange }) {
   const [currentStepData, setCurrentStepData] = useState(null);
@@ -109,6 +110,8 @@ export default function VisualizationArea({ array, algorithm, searchValue, isPla
         return <BubbleSort {...commonProps} />;
       case 'selection':
         return <SelectionSort {...commonProps} />;
+      case 'merge':
+        return <MergeSort {...commonProps} />;
       case 'quick':
         return <QuickSort {...commonProps} />;
       case 'linear':

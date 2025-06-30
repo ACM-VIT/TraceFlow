@@ -89,6 +89,24 @@ const pseudoCode = {
     '  swap arr[i+1] and arr[right]',
     '  return i + 1',
     'end procedure'
+  ],
+  merge: [
+    'procedure mergeSort(arr, left, right)',
+    '  if left < right then',
+    '    mid = (left + right) / 2',
+    '    mergeSort(arr, left, mid)',
+    '    mergeSort(arr, mid + 1, right)',
+    '    merge(arr, left, mid, right)',
+    '  end if',
+    'end procedure',
+    'procedure merge(arr, left, mid, right)',
+    '  n1 = mid - left + 1',
+    '  n2 = right - mid',
+    '  create temp arrays L[0..n1-1] and R[0..n2-1]',
+    '  copy data to temp arrays',
+    '  merge the temp arrays back into arr[left..right]',
+    '  copy any remaining elements of L and R',
+    'end procedure'
   ]
 };
 
