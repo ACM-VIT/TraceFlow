@@ -56,7 +56,7 @@ const algorithmData = {
       'Repeat for remaining elements'
     ]
   },
-  insertion: {
+   insertion: {
     title: 'Insertion Sort',
     explanation: 'Insertion sort builds the final sorted array one element at a time by inserting each element into its correct position within the already sorted portion.',
     timeComplexity: 'O(n²)',
@@ -124,15 +124,14 @@ export default function ExplanationPanel({ algorithm, currentStepData, searchVal
 
   if (!data) {
     return (
-      <div
+      <div 
         ref={cardRef}
-        className="cards border-mask relative group w-full rounded-2xl p-[2px] overflow-hidden transition-all duration-300"
-        style={{ minHeight: isMinimized ? '80px' : '290px' }}
+        className="h-[340px] cards border-mask relative group w-full rounded-2xl p-[2px] overflow-hidden transition-all duration-300" 
       >
         <div className="absolute inset-[2px] bg-gradient-to-br from-slate-800/10 to-gray-700/10 backdrop-blur-[2px] rounded-2xl z-0"></div>
-
+        
         <div className="relative z-10 h-full flex flex-col">
-          <div className="flex items-center justify-between p-6 border-b border-gray-700/50">
+          <div className="flex items-center justify-between p-4 border-b border-gray-700/50">
             <h2 className="text-white text-xl font-bold">Explanation</h2>
             <div className="flex items-center gap-4">
               <button
@@ -142,11 +141,11 @@ export default function ExplanationPanel({ algorithm, currentStepData, searchVal
               >
                 {isMinimized ? (
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                    <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3" />
+                    <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>
                   </svg>
                 ) : (
                   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                    <path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3" />
+                    <path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/>
                   </svg>
                 )}
               </button>
@@ -154,8 +153,9 @@ export default function ExplanationPanel({ algorithm, currentStepData, searchVal
                 {[0, 1, 2].map((dot) => (
                   <div
                     key={dot}
-                    className={`w-2 h-2 rounded-full ${dot === 1 ? 'bg-gray-400' : 'bg-gray-600'
-                      }`}
+                    className={`w-2 h-2 rounded-full ${
+                      dot === 1 ? 'bg-gray-400' : 'bg-gray-600'
+                    }`}
                   />
                 ))}
               </div>
@@ -177,13 +177,12 @@ export default function ExplanationPanel({ algorithm, currentStepData, searchVal
   }
 
   return (
-    <div
-      ref={cardRef}
-      className="cards border-mask relative group w-full rounded-2xl p-[2px] overflow-hidden transition-all duration-300"
-      style={{ minHeight: isMinimized ? '80px' : '290px' }}
-    >
+    <div 
+        ref={cardRef}
+        className="h-[340px] cards border-mask relative group w-full rounded-2xl p-[2px] overflow-hidden transition-all duration-300"
+      >
       <div className="absolute inset-[2px] bg-gradient-to-br from-slate-800/10 to-gray-700/10 backdrop-blur-[2px] rounded-2xl z-0"></div>
-
+      
       <div className="relative z-10 h-full flex flex-col">
         <div className="flex items-center justify-between p-4 border-b border-gray-700/50">
           <h2 className="text-white text-lg font-bold">Explanation</h2>
@@ -195,11 +194,11 @@ export default function ExplanationPanel({ algorithm, currentStepData, searchVal
             >
               {isMinimized ? (
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3" />
+                  <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>
                 </svg>
               ) : (
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3" />
+                  <path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/>
                 </svg>
               )}
             </button>
@@ -207,8 +206,9 @@ export default function ExplanationPanel({ algorithm, currentStepData, searchVal
               {[0, 1, 2].map((dot) => (
                 <div
                   key={dot}
-                  className={`w-2 h-2 rounded-full ${dot === 1 ? 'bg-gray-400' : 'bg-gray-600'
-                    }`}
+                  className={`w-2 h-2 rounded-full ${
+                    dot === 1 ? 'bg-gray-400' : 'bg-gray-600'
+                  }`}
                 />
               ))}
             </div>
@@ -241,14 +241,14 @@ export default function ExplanationPanel({ algorithm, currentStepData, searchVal
                       <span className="text-gray-400 text-xs">Array:</span>
                       <span className="text-white font-mono text-xs">[{currentStepData.array.join(', ')}]</span>
                     </div>
-
+       
                     {currentStepData.variables && Object.entries(currentStepData.variables).map(([key, value]) => (
                       <div key={key} className="flex justify-between items-center">
                         <span className="text-gray-400 text-xs">{key}:</span>
                         <span className="text-white font-mono text-xs">{value !== null ? value : 'null'}</span>
                       </div>
                     ))}
-
+ 
                     {currentStepData.comparison && (
                       <div className="space-y-1">
                         <span className="text-gray-400 text-xs">Comparison:</span>
@@ -257,7 +257,7 @@ export default function ExplanationPanel({ algorithm, currentStepData, searchVal
                         </div>
                       </div>
                     )}
-
+         
                     {currentStepData.description && (
                       <div className="space-y-1">
                         <span className="text-gray-400 text-xs">Current Step:</span>
