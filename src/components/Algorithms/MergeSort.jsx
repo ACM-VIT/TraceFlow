@@ -40,13 +40,11 @@ export default function MergeSort({ array, isPlaying, onStepChange, onComplete }
     const steps = [];
     const workingArray = [...array];
     setCurrentStep(0);
-    setIsAnimating(false);
     isPausedRef.current = false;
     if (timelineRef.current) {
       timelineRef.current.kill();
       timelineRef.current = null;
     }
-    const aux = [...workingArray];
     const mergeSort = (arr, l, r) => {
       if (l < r) {
         const m = Math.floor((l + r) / 2);
@@ -56,14 +54,19 @@ export default function MergeSort({ array, isPlaying, onStepChange, onComplete }
       }
     };
     const merge = (arr, l, m, r) => {
-      let i = l, j = m + 1, k = l;
       const left = arr.slice(l, m + 1);
       const right = arr.slice(m + 1, r + 1);
-      let leftIdx = 0, rightIdx = 0;
+      let leftIdx = 0, rightIdx = 0, k = l;
+      let leftIndices = [];
+      let rightIndices = [];
+      for (let idx = l; idx <= m; idx++) leftIndices.push(idx);
+      for (let idx = m + 1; idx <= r; idx++) rightIndices.push(idx);
       steps.push({
         array: [...arr],
         l, m, r,
         merging: true,
+        leftIndices: [...leftIndices],
+        rightIndices: [...rightIndices],
         description: `Merging subarrays [${l}, ${m}] and [${m + 1}, ${r}]`,
         variables: { l, m, r }
       });
@@ -74,27 +77,35 @@ export default function MergeSort({ array, isPlaying, onStepChange, onComplete }
           leftIdx: l + leftIdx,
           rightIdx: m + 1 + rightIdx,
           comparing: true,
+          leftIndices: [...leftIndices],
+          rightIndices: [...rightIndices],
           description: `Comparing ${left[leftIdx]} and ${right[rightIdx]}`,
           variables: { l, m, r, leftIdx: l + leftIdx, rightIdx: m + 1 + rightIdx }
         });
         if (left[leftIdx] <= right[rightIdx]) {
           arr[k] = left[leftIdx];
+          leftIndices = leftIndices.filter(idx => idx !== (l + leftIdx));
           steps.push({
             array: [...arr],
             l, m, r,
             mergedIdx: k,
             fromLeft: true,
+            leftIndices: [...leftIndices],
+            rightIndices: [...rightIndices],
             description: `Placed ${left[leftIdx]} at index ${k}`,
             variables: { l, m, r, k }
           });
           leftIdx++;
         } else {
           arr[k] = right[rightIdx];
+          rightIndices = rightIndices.filter(idx => idx !== (m + 1 + rightIdx));
           steps.push({
             array: [...arr],
             l, m, r,
             mergedIdx: k,
             fromRight: true,
+            leftIndices: [...leftIndices],
+            rightIndices: [...rightIndices],
             description: `Placed ${right[rightIdx]} at index ${k}`,
             variables: { l, m, r, k }
           });
@@ -104,11 +115,14 @@ export default function MergeSort({ array, isPlaying, onStepChange, onComplete }
       }
       while (leftIdx < left.length) {
         arr[k] = left[leftIdx];
+        leftIndices = leftIndices.filter(idx => idx !== (l + leftIdx));
         steps.push({
           array: [...arr],
           l, m, r,
           mergedIdx: k,
           fromLeft: true,
+          leftIndices: [...leftIndices],
+          rightIndices: [...rightIndices],
           description: `Placed ${left[leftIdx]} at index ${k}`,
           variables: { l, m, r, k }
         });
@@ -117,11 +131,14 @@ export default function MergeSort({ array, isPlaying, onStepChange, onComplete }
       }
       while (rightIdx < right.length) {
         arr[k] = right[rightIdx];
+        rightIndices = rightIndices.filter(idx => idx !== (m + 1 + rightIdx));
         steps.push({
           array: [...arr],
           l, m, r,
           mergedIdx: k,
           fromRight: true,
+          leftIndices: [...leftIndices],
+          rightIndices: [...rightIndices],
           description: `Placed ${right[rightIdx]} at index ${k}`,
           variables: { l, m, r, k }
         });
@@ -201,18 +218,26 @@ export default function MergeSort({ array, isPlaying, onStepChange, onComplete }
   return (
     <div className="space-y-6">
       <div ref={containerRef} className="flex justify-center gap-2 flex-wrap">
-        {currentStepData.array.map((value, index) => (
-          <div key={index} data-index={index}>
-            <ArrayBox
-              value={value}
-              index={index}
-              prefix="i"
-              isActive={currentStepData.mergedIdx === index}
-              isComparing={currentStepData.leftIdx === index || currentStepData.rightIdx === index}
-              isSwapping={currentStepData.mergedIdx === index}
-            />
-          </div>
-        ))}
+        {currentStepData.array.map((value, index) => {
+          let isLeft = false;
+          let isRight = false;
+          if (Array.isArray(currentStepData.leftIndices) && currentStepData.leftIndices.includes(index)) isLeft = true;
+          if (Array.isArray(currentStepData.rightIndices) && currentStepData.rightIndices.includes(index)) isRight = true;
+          return (
+            <div key={index} data-index={index}>
+              <ArrayBox
+                value={value}
+                index={index}
+                prefix="i"
+                isActive={currentStepData.mergedIdx === index}
+                isComparing={currentStepData.leftIdx === index || currentStepData.rightIdx === index}
+                isSwapping={currentStepData.mergedIdx === index}
+                isLeft={isLeft}
+                isRight={isRight}
+              />
+            </div>
+          );
+        })}
       </div>
       <div className="flex justify-center items-center gap-4">
         <button

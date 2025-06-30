@@ -9,7 +9,9 @@ export default function ArrayBox({
   isFound = false,
   isPivot = false,
   isPivotPlaced = false,
-  isSwapping = false
+  isSwapping = false,
+  isLeft = false,
+  isRight = false
 }) {
   const getBoxStyle = () => {
     if (isFound) return 'bg-green-500 text-white border-green-400';
@@ -20,6 +22,8 @@ export default function ArrayBox({
     if (isSwapping) return 'bg-purple-500 text-white border-purple-400';
     if (isActive) return 'bg-red-500 text-white border-red-400';
     if (isComparing) return 'bg-yellow-500 text-black border-yellow-400';
+    if (isLeft) return 'bg-blue-400 text-white border-blue-300';
+    if (isRight) return 'bg-pink-400 text-white border-pink-300';
     return 'bg-[#212237] text-white border-[#746EE533]';
   };
 
