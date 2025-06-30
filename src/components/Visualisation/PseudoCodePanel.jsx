@@ -68,6 +68,27 @@ const pseudoCode = {
     '        arr[j + 1] = key',
     '    end for',
     'end procedure'
+  ],
+  quick: [
+    'procedure quickSort(arr, left, right)',
+    '  if left < right then',
+    '    pivotIndex = partition(arr, left, right)',
+    '    quickSort(arr, left, pivotIndex - 1)',
+    '    quickSort(arr, pivotIndex + 1, right)',
+    '  end if',
+    'end procedure',
+    'procedure partition(arr, left, right)',
+    '  pivot = arr[right]',
+    '  i = left - 1',
+    '  for j = left to right - 1 do',
+    '    if arr[j] < pivot then',
+    '      i = i + 1',
+    '      swap arr[i] and arr[j]',
+    '    end if',
+    '  end for',
+    '  swap arr[i+1] and arr[right]',
+    '  return i + 1',
+    'end procedure'
   ]
 };
 
