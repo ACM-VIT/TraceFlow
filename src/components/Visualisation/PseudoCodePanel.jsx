@@ -219,7 +219,7 @@ export default function PseudoCodePanel({ algorithm, currentStep }) {
 
         {!isMinimized && (
           <div className="flex-1 p-4 overflow-y-auto">
-            <div className="bg-gray-900/50 backdrop-blur-sm rounded-lg p-3 font-mono text-xs h-full">
+            <pre className="bg-gray-900/50 backdrop-blur-sm rounded-lg p-3 font-mono text-xs h-full">
               {code.map((line, index) => (
                 <div
                   key={index}
@@ -234,7 +234,7 @@ export default function PseudoCodePanel({ algorithm, currentStep }) {
                   {line}
                 </div>
               ))}
-            </div>
+            </pre>
           </div>
         )}
       </div>
