@@ -211,6 +211,7 @@ export default function QuickSort({ array, isPlaying, onStepChange, onComplete }
               prefix="i"
               isActive={currentStepData.comparingIndex === index}
               isPivot={currentStepData.pivotIndex === index}
+              isPivotPlaced={currentStepData.pivotPlaced && currentStepData.pivotIndex === index}
               isSwapping={currentStepData.swapped && (currentStepData.i === index || currentStepData.swappedIndex === index)}
               isFound={currentStepData.pivotPlaced && currentStepData.pivotIndex === index}
             />
