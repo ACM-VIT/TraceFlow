@@ -156,24 +156,6 @@ export default function ArrayVisualizer({ defaultSize = 5, defaultValue = 0, onG
                 error ? 'border-red-400' : 'border-gray-600/50'
               } rounded-xl py-3 px-8 text-base sm:text-lg w-full outline-none focus:ring-2 focus:ring-purple-500 transition-all duration-300 placeholder-gray-400`}
             />
-            {error && (
-              <div className="absolute top-full left-0 mt-1 w-full flex flex-wrap text-sm text-red-400 font-medium">
-                {input.split(',').map((val, i) => {
-                  const trimmed = val.trim();
-                  return (
-                    <span
-                      key={i}
-                      className={`mr-2 ${
-                        invalidValues.has(trimmed) ? 'text-red-500 font-semibold' : 'text-white'
-                      }`}
-                    >
-                      {trimmed}
-                      {i !== input.split(',').length - 1 ? ',' : ''}
-                    </span>
-                  );
-                })}
-              </div>
-            )}
           </div>
         )}
 
