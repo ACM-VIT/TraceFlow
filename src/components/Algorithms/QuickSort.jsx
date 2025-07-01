@@ -189,7 +189,6 @@ export default function QuickSort({ array, isPlaying, onStepChange, onComplete }
             .to(pivotBox, { scale: 1, duration: 0.3, ease: "power2.out" });
         }
       }
-
       if (step.finalGreenAnimation) {
         const finalBoxes = containerRef.current?.querySelectorAll('[id^="i-"]');
         if (finalBoxes?.length) {
@@ -234,7 +233,7 @@ export default function QuickSort({ array, isPlaying, onStepChange, onComplete }
         });
       });
     } else {
-      // Apply green again
+
       allBoxes?.forEach((box) => {
         gsap.set(box, { backgroundColor: '#16a34a' });
       });
