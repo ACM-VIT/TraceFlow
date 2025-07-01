@@ -11,9 +11,11 @@ export default function ArrayBox({
   isPivotPlaced = false,
   isSwapping = false,
   isLeft = false,
-  isRight = false
+  isRight = false,
+  isSortedComplete = false
 }) {
   const getBoxStyle = () => {
+    if (isSortedComplete) return 'bg-green-500 text-white border-green-400';
     if (isFound) return 'bg-green-500 text-white border-green-400';
     if (isPivot) {
       if (isPivotPlaced) return 'bg-green-500 text-white border-green-400';
