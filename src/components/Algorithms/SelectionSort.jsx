@@ -1,3 +1,4 @@
+// ... (unchanged imports and initial setup)
 import React, { useState, useEffect, useRef } from 'react';
 import { gsap } from 'gsap';
 import ArrayBox from '../Visualisation/ArrayBox';
@@ -213,31 +214,34 @@ export default function SelectionSort({ array, isPlaying, onStepChange, onComple
           if (box2) gsap.set(box2, { backgroundColor: '#f97316' });
         }
 
+        // ✅ Final green animation update: turn green one-by-one and pop
         if (isFinalGreenStep) {
-          allBoxes?.forEach((box) => {
-            gsap.to(box, {
+          const allBoxes = containerRef.current?.querySelectorAll('[id^="i-"]');
+          if (allBoxes && allBoxes.length) {
+            tl.to(allBoxes, {
               backgroundColor: '#16a34a',
               scale: 1.15,
-              duration: 0.05,
-              ease: 'back.out(2)'
-            });
-            gsap.to(box, {
+              duration: 0.08,
+              ease: 'back.out(2)',
+              stagger: 0.05
+            })
+            .to(allBoxes, {
               scale: 1,
-              duration: 0.1,
+              duration: 0.08,
               ease: 'power2.out',
-              delay: 0.05
+              stagger: 0.05
+            })
+            .to(containerRef.current, {
+              scale: 1.05,
+              duration: 0.3,
+              ease: 'back.out(1.7)'
+            }, '+=0.2')
+            .to(containerRef.current, {
+              scale: 1,
+              duration: 0.3,
+              ease: 'power2.out'
             });
-          });
-
-          tl.to(containerRef.current, {
-            scale: 1.05,
-            duration: 0.3,
-            ease: 'back.out(1.7)'
-          }, '+=0.2').to(containerRef.current, {
-            scale: 1,
-            duration: 0.3,
-            ease: 'power2.out'
-          });
+          }
         }
       }).to({}, { duration: 0.8 });
     });
