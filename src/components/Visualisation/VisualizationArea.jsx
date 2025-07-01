@@ -8,9 +8,8 @@ import InsertionSort from '../Algorithms/InsertionSort';
 import QuickSort from '../Algorithms/QuickSort';
 import MergeSort from '../Algorithms/MergeSort';
 
-export default function VisualizationArea({ array, algorithm, searchValue, isPlaying, onPlayStateChange, onStepChange, onFullscreenChange }) {
+export default function VisualizationArea({ array, algorithm, searchValue, isPlaying, onPlayStateChange, onStepChange, onFullscreenChange, isFullscreen }) {
   const [currentStepData, setCurrentStepData] = useState(null);
-  const [isFullscreen, setIsFullscreen] = useState(false);
   const cardRef = useRef(null);
 
   useEffect(() => {
@@ -61,7 +60,6 @@ export default function VisualizationArea({ array, algorithm, searchValue, isPla
 
   const handleStepChange = (stepData) => {
     setCurrentStepData(stepData);
-    // Pass the step data up to the parent component
     if (onStepChange) {
       onStepChange(stepData);
     }
@@ -77,7 +75,6 @@ export default function VisualizationArea({ array, algorithm, searchValue, isPla
 
   const toggleFullscreen = () => {
     const newFullscreenState = !isFullscreen;
-    setIsFullscreen(newFullscreenState);
     if (onFullscreenChange) {
       onFullscreenChange(newFullscreenState);
     }
@@ -136,14 +133,24 @@ export default function VisualizationArea({ array, algorithm, searchValue, isPla
   };
 
   const getMinHeight = () => {
-    return '600px';
+    if (isFullscreen) {
+      return '85vh'; 
+    }
+    return '700px'; 
+  };
+
+  const getMinWidth = () => {
+    if (isFullscreen) {
+      return '90vw';
+    }
+    return '55vw';
   };
 
   return (
     <div
       ref={cardRef}
       className="cards border-mask relative group w-full rounded-2xl p-[2px] overflow-hidden transition-all duration-300"
-      style={{ minHeight: getMinHeight() }}
+      style={{ minHeight: getMinHeight(), minWidth: getMinWidth()}}
     >
       <div className="absolute inset-[2px] bg-gradient-to-br from-slate-800/10 to-gray-700/10 backdrop-blur-[2px] rounded-2xl z-0"></div>
 

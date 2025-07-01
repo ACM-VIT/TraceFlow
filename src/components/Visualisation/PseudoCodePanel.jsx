@@ -166,7 +166,7 @@ export default function PseudoCodePanel({ algorithm, currentStep }) {
       <div
         ref={cardRef}
         className="cards border-mask relative group w-full rounded-2xl p-[2px] overflow-hidden transition-all duration-300"
-        style={{ minHeight: isMinimized ? '80px' : '290px' }}
+        style={{ minHeight: isMinimized ? '70px' : '340px' }}
       >
         <div className="absolute inset-[2px] bg-gradient-to-br from-slate-800/10 to-gray-700/10 backdrop-blur-[2px] rounded-2xl z-0"></div>
 
@@ -219,8 +219,8 @@ export default function PseudoCodePanel({ algorithm, currentStep }) {
   return (
     <div
       ref={cardRef}
-      className="cards border-mask relative group w-full rounded-2xl p-[2px] overflow-hidden transition-all duration-300"
-      style={{ minHeight: isMinimized ? '80px' : '290px' }}
+      className="h-[340px] cards border-mask relative group w-full rounded-2xl p-[2px] overflow-hidden transition-all duration-300"
+      style={{ height: isMinimized ? '70px' : '340px' }}
     >
       <div className="absolute inset-[2px] bg-gradient-to-br from-slate-800/10 to-gray-700/10 backdrop-blur-[2px] rounded-2xl z-0"></div>
 
@@ -257,14 +257,14 @@ export default function PseudoCodePanel({ algorithm, currentStep }) {
         </div>
 
         {!isMinimized && (
-          <div className="flex-1 p-4 overflow-y-auto">
-            <pre className="bg-gray-900/50 backdrop-blur-sm rounded-lg p-3 font-mono text-xs h-full">
+          <div className="flex-1 p-4 scrollbar-hide overflow-y-auto">
+            <pre className="bg-gray-900/50 backdrop-blur-sm rounded-lg p-3 font-mono text-xs h-full whitespace-pre-wrap break-words scrollbar-hide overflow-x-auto">
               {code.map((line, index) => (
                 <div
                   key={index}
                   className={`py-0.5 px-1 rounded transition-colors ${index === 0 || index === code.length - 1
-                      ? 'text-purple-400'
-                      : 'text-gray-300'
+                    ? 'text-purple-400'
+                    : 'text-gray-300'
                     }`}
                 >
                   <span className="text-gray-500 mr-2 select-none">

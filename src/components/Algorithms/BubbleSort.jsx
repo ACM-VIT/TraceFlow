@@ -81,7 +81,7 @@ export default function BubbleSort({ array, isPlaying, onStepChange, onComplete 
             activeIndex: j,
             comparingIndex: j + 1,
             swapped: true,
-            description: `Swapped ${workingArray[j]} and ${workingArray[j + 1]}`,
+            description: `Swapped elements at positions ${j} and ${j + 1}`,
             variables: { i, j, n },
             comparison: `Swapped positions ${j} and ${j + 1}`
           });
@@ -146,66 +146,68 @@ export default function BubbleSort({ array, isPlaying, onStepChange, onComplete 
     // Animate through each step starting from current step
     steps.slice(startStep).forEach((step, index) => {
       const actualIndex = startStep + index;
+      const isSwapStep = step.swapped;
+      const prevStep = actualIndex > 0 ? steps[actualIndex - 1] : null;
 
       tl.call(() => {
-        setCurrentStep(actualIndex);
+        if (isSwapStep && prevStep) {
+          setCurrentStep(actualIndex - 1);
+        } else {
+          setCurrentStep(actualIndex);
+        }
       })
-        .to({}, { duration: 0.8 }); // Pause between steps
-
-      // Add special animations for comparisons and swaps
+      .to({}, { duration: 0.3 });
       if (step.activeIndex !== undefined) {
         const activeBox = containerRef.current?.querySelector(`[data-index="${step.activeIndex}"] > div:last-child`);
         const comparingBox = containerRef.current?.querySelector(`[data-index="${step.comparingIndex}"] > div:last-child`);
 
         if (activeBox && comparingBox) {
-          // Reset scales and positions first
           tl.set([activeBox, comparingBox], { scale: 1, x: 0 }, "<");
-
-          // Highlight comparison with clean scale animation
           tl.to([activeBox, comparingBox], {
             scale: 1.1,
             duration: 0.3,
             ease: "back.out(1.7)"
-          }, "<");
+          }, "<0.1");
 
-          // If swapped, animate the swap
-          if (step.swapped) {
+          if (isSwapStep) {
             const activeRect = activeBox.getBoundingClientRect();
             const comparingRect = comparingBox.getBoundingClientRect();
             const distance = comparingRect.left - activeRect.left;
 
-            // Animate the swap movement
             tl.to(activeBox, {
               x: distance,
-              duration: 0.5,
+              duration: 0.6,
               ease: "power2.inOut"
-            }, ">-0.1")
-              .to(comparingBox, {
-                x: -distance,
-                duration: 0.5,
-                ease: "power2.inOut"
-              }, "<")
-              // Don't snap back to x: 0 immediately - let it settle naturally
-              .to([activeBox, comparingBox], {
-                scale: 1,
-                duration: 0.2,
-                ease: "power2.out"
-              }, ">-0.2");
+            }, ">0.2")
+            .to(comparingBox, {
+              x: -distance,
+              duration: 0.6,
+              ease: "power2.inOut"
+            }, "<")
+            .call(() => {
+              setCurrentStep(actualIndex);
+            })
+            .to([activeBox, comparingBox], {
+              x: 0,
+              scale: 1,
+              duration: 0.3,
+              ease: "power2.out"
+            }, ">0.1");
           } else {
-            // Just scale back down if no swap
             tl.to([activeBox, comparingBox], {
               scale: 1,
               duration: 0.3,
               ease: "power2.out"
-            });
+            }, ">0.2");
           }
         }
+      } else {
+        tl.to({}, { duration: 0.5 });
       }
     });
   };
 
   const goToStep = (step) => {
-    // Kill any running animation
     if (timelineRef.current) {
       timelineRef.current.kill();
     }
@@ -215,8 +217,6 @@ export default function BubbleSort({ array, isPlaying, onStepChange, onComplete 
 
     const newStep = Math.max(0, Math.min(step, steps.length - 1));
     setCurrentStep(newStep);
-
-    // Reset all scales when manually changing steps
     setTimeout(() => {
       resetAllBoxScales();
     }, 50);
