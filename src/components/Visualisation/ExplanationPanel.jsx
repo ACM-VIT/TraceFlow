@@ -80,6 +80,18 @@ const algorithmData = {
       'Recursively apply quick sort to left and right subarrays',
       'Base case: subarray of size 0 or 1 is already sorted'
     ]
+  },
+  merge: {
+    title: 'Merge Sort',
+    explanation: 'Merge sort is a divide-and-conquer algorithm that divides the array into halves, recursively sorts them, and then merges the sorted halves.',
+    timeComplexity: 'O(n log n)',
+    spaceComplexity: 'O(n)',
+    steps: [
+      'Divide the array into two halves',
+      'Recursively sort each half',
+      'Merge the sorted halves back together',
+      'Base case: subarray of size 0 or 1 is already sorted'
+    ]
   }
 };
 
