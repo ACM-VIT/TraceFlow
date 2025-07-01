@@ -145,13 +145,13 @@ export default function PseudoCodePanel({ algorithm, currentStep }) {
 
   if (!code) {
     return (
-      <div 
+      <div
         ref={cardRef}
-        className="cards border-mask relative group w-full rounded-2xl p-[2px] overflow-hidden transition-all duration-300" 
-        style={{ minHeight: isMinimized ? '70px' : '340px' }} 
+        className="cards border-mask relative group w-full rounded-2xl p-[2px] overflow-hidden transition-all duration-300"
+        style={{ minHeight: isMinimized ? '70px' : '340px' }}
       >
         <div className="absolute inset-[2px] bg-gradient-to-br from-slate-800/10 to-gray-700/10 backdrop-blur-[2px] rounded-2xl z-0"></div>
-        
+
         <div className="relative z-10 h-full flex flex-col">
           <div className="flex items-center justify-between p-4 border-b border-gray-700/50">
             <h2 className="text-white text-lg font-bold">Pseudo Code</h2>
@@ -163,11 +163,11 @@ export default function PseudoCodePanel({ algorithm, currentStep }) {
               >
                 {isMinimized ? (
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                    <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>
+                    <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3" />
                   </svg>
                 ) : (
                   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                    <path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/>
+                    <path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3" />
                   </svg>
                 )}
               </button>
@@ -175,9 +175,8 @@ export default function PseudoCodePanel({ algorithm, currentStep }) {
                 {[0, 1, 2].map((dot) => (
                   <div
                     key={dot}
-                    className={`w-2 h-2 rounded-full ${
-                      dot === 2 ? 'bg-gray-400' : 'bg-gray-600'
-                    }`}
+                    className={`w-2 h-2 rounded-full ${dot === 2 ? 'bg-gray-400' : 'bg-gray-600'
+                      }`}
                   />
                 ))}
               </div>
@@ -200,13 +199,13 @@ export default function PseudoCodePanel({ algorithm, currentStep }) {
   }
 
   return (
-    <div 
+    <div
       ref={cardRef}
-      className="h-[340px] cards border-mask relative group w-full rounded-2xl p-[2px] overflow-hidden transition-all duration-300" 
-      style={{ height: isMinimized ? '70px' : '340px' }} 
+      className="h-[340px] cards border-mask relative group w-full rounded-2xl p-[2px] overflow-hidden transition-all duration-300"
+      style={{ height: isMinimized ? '70px' : '340px' }}
     >
       <div className="absolute inset-[2px] bg-gradient-to-br from-slate-800/10 to-gray-700/10 backdrop-blur-[2px] rounded-2xl z-0"></div>
-      
+
       <div className="relative z-10 h-full flex flex-col">
         <div className="flex items-center justify-between p-4 border-b border-gray-700/50">
           <h2 className="text-white text-lg font-bold">Pseudo Code</h2>
@@ -218,11 +217,11 @@ export default function PseudoCodePanel({ algorithm, currentStep }) {
             >
               {isMinimized ? (
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>
+                  <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3" />
                 </svg>
               ) : (
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/>
+                  <path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3" />
                 </svg>
               )}
             </button>
@@ -231,9 +230,8 @@ export default function PseudoCodePanel({ algorithm, currentStep }) {
               {[0, 1, 2].map((dot) => (
                 <div
                   key={dot}
-                  className={`w-2 h-2 rounded-full ${
-                    dot === 2 ? 'bg-gray-400' : 'bg-gray-600'
-                  }`}
+                  className={`w-2 h-2 rounded-full ${dot === 2 ? 'bg-gray-400' : 'bg-gray-600'
+                    }`}
                 />
               ))}
             </div>
@@ -241,16 +239,15 @@ export default function PseudoCodePanel({ algorithm, currentStep }) {
         </div>
 
         {!isMinimized && (
-          <div className="flex-1 p-4 overflow-y-auto">
-            <pre className="bg-gray-900/50 backdrop-blur-sm rounded-lg p-3 font-mono text-xs h-full">
+          <div className="flex-1 p-4 scrollbar-hide overflow-y-auto">
+            <pre className="bg-gray-900/50 backdrop-blur-sm rounded-lg p-3 font-mono text-xs h-full whitespace-pre-wrap break-words scrollbar-hide overflow-x-auto">
               {code.map((line, index) => (
                 <div
                   key={index}
-                  className={`py-0.5 px-1 rounded transition-colors ${
-                    index === 0 || index === code.length - 1
-                      ? 'text-purple-400'
-                      : 'text-gray-300'
-                  }`}
+                  className={`py-0.5 px-1 rounded transition-colors ${index === 0 || index === code.length - 1
+                    ? 'text-purple-400'
+                    : 'text-gray-300'
+                    }`}
                 >
                   <span className="text-gray-500 mr-2 select-none">
                     {(index + 1).toString().padStart(2, ' ')}.
