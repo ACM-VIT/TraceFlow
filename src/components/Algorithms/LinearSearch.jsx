@@ -6,7 +6,9 @@ export default function LinearSearch({ array, searchValue, isPlaying, onStepChan
   const [steps, setSteps] = useState([]);
   const [currentStep, setCurrentStep] = useState(0);
   const [isAnimating, setIsAnimating] = useState(false);
+  const [isCelebrating, setIsCelebrating] = useState(false);
   const timelineRef = useRef(null);
+  const celebrationTimelineRef = useRef(null);
   const containerRef = useRef(null);
   const isPausedRef = useRef(false);
 
@@ -51,6 +53,7 @@ export default function LinearSearch({ array, searchValue, isPlaying, onStepChan
 
     setCurrentStep(0);
     isPausedRef.current = false;
+    setIsCelebrating(false);
 
     steps.push({
       array: [...array],
@@ -94,6 +97,335 @@ export default function LinearSearch({ array, searchValue, isPlaying, onStepChan
     setSteps(steps);
   };
 
+  // Existing celebration animation function for found elements
+  const startCelebrationAnimation = (foundIndex) => {
+    if (foundIndex === undefined || isCelebrating) return;
+
+    setIsCelebrating(true);
+
+    // Kill any existing celebration animation
+    if (celebrationTimelineRef.current) {
+      celebrationTimelineRef.current.kill();
+    }
+
+    // Find the container and then look for the ArrayBox inside it
+    const containerElement = containerRef.current?.querySelector(`[data-index="${foundIndex}"]`);
+    
+    if (!containerElement) {
+      console.log("Container element not found for index:", foundIndex);
+      setIsCelebrating(false);
+      return;
+    }
+
+    // Use the ID to directly target the visual box element
+    let arrayBoxElement = containerElement.querySelector(`#i-${foundIndex}`);
+
+    if (!arrayBoxElement) {
+      console.log("ArrayBox element not found for ID: i-" + foundIndex);
+      setIsCelebrating(false);
+      return;
+    }
+
+    console.log("Starting celebration animation on element:", arrayBoxElement);
+
+    const tl = gsap.timeline({
+      onComplete: () => {
+        setIsCelebrating(false);
+        // Reset the element to normal state
+        gsap.set(arrayBoxElement, {
+          scale: 1,
+          rotation: 0,
+          x: 0,
+          boxShadow: '',
+          filter: 'brightness(1)'
+        });
+      }
+    });
+
+    celebrationTimelineRef.current = tl;
+
+    // Initial success flash
+    tl.to(arrayBoxElement, {
+      scale: 1.2,
+      rotation: 5,
+      boxShadow: '0 0 25px rgba(34, 197, 94, 0.9)',
+      filter: 'brightness(2)',
+      duration: 0.1,
+      ease: "power2.out"
+    })
+    // Quick sparkle flashes while wiggling
+    .to(arrayBoxElement, {
+      rotation: -8,
+      filter: 'brightness(0.7)',
+      duration: 0.1,
+      ease: "power2.inOut"
+    })
+    .to(arrayBoxElement, {
+      rotation: 10,
+      filter: 'brightness(2.5)',
+      boxShadow: '0 0 35px rgba(34, 197, 94, 1)',
+      duration: 0.1,
+      ease: "power2.inOut"
+    })
+    .to(arrayBoxElement, {
+      rotation: -12,
+      filter: 'brightness(0.8)',
+      duration: 0.1,
+      ease: "power2.inOut"
+    })
+    .to(arrayBoxElement, {
+      rotation: 15,
+      filter: 'brightness(2.2)',
+      boxShadow: '0 0 40px rgba(34, 197, 94, 0.8)',
+      duration: 0.1,
+      ease: "power2.inOut"
+    })
+    // Main wiggle dance sequence - ENHANCED HAPPY DANCE VERSION
+    .to(arrayBoxElement, {
+      rotation: -15,
+      x: -12,  // Much bigger horizontal movement
+      scale: 1.2,
+      filter: 'brightness(1.8)',
+      duration: 0.15,  // Slightly faster for more bounce
+      ease: "bounce.out"  // Bouncy easing
+    })
+    .to(arrayBoxElement, {
+      rotation: 18,
+      x: 15,   // Bigger swing to the right
+      filter: 'brightness(2.5)',
+      boxShadow: '0 0 30px rgba(34, 197, 94, 1)',
+      duration: 0.15,
+      ease: "bounce.out"
+    })
+    .to(arrayBoxElement, {
+      rotation: -22,
+      x: -18,  // Even bigger left movement
+      filter: 'brightness(1.5)',
+      duration: 0.12,
+      ease: "bounce.out"
+    })
+    .to(arrayBoxElement, {
+      rotation: 25,
+      x: 20,   // Big right swing
+      filter: 'brightness(2.8)',
+      boxShadow: '0 0 45px rgba(34, 197, 94, 0.9)',
+      duration: 0.12,
+      ease: "bounce.out"
+    })
+    .to(arrayBoxElement, {
+      rotation: -20,
+      x: -15,  // Strong left bounce
+      filter: 'brightness(1.3)',
+      duration: 0.1,
+      ease: "bounce.out"
+    })
+    .to(arrayBoxElement, {
+      rotation: 15,
+      x: 12,   // Right bounce
+      filter: 'brightness(2.2)',
+      boxShadow: '0 0 35px rgba(34, 197, 94, 1)',
+      duration: 0.1,
+      ease: "bounce.out"
+    })
+    .to(arrayBoxElement, {
+      rotation: -12,
+      x: -10,  // Left bounce
+      filter: 'brightness(1.7)',
+      duration: 0.1,
+      ease: "bounce.out"
+    })
+    .to(arrayBoxElement, {
+      rotation: 8,
+      x: 8,    // Final right bounce
+      filter: 'brightness(2.5)',
+      boxShadow: '0 0 40px rgba(34, 197, 94, 0.8)',
+      duration: 0.1,
+      ease: "bounce.out"
+    })
+    .to(arrayBoxElement, {
+      rotation: -5,
+      x: -6,   // Small left settle
+      filter: 'brightness(1.9)',
+      duration: 0.08,
+      ease: "bounce.out"
+    })
+    .to(arrayBoxElement, {
+      rotation: 3,
+      x: 4,    // Final tiny right wiggle
+      filter: 'brightness(2.3)',
+      boxShadow: '0 0 35px rgba(34, 197, 94, 0.9)',
+      duration: 0.08,
+      ease: "bounce.out"
+    })
+    // Final sparkle burst and settle
+    .to(arrayBoxElement, {
+      rotation: 0,
+      x: 0,
+      scale: 1.3,
+      filter: 'brightness(0.2)',
+      boxShadow: '0 0 50px rgba(34, 197, 94, 1)',
+      duration: 0.3,
+      ease: "back.out(1.7)"
+    })
+    .to(arrayBoxElement, {
+      filter: 'brightness(1.2)',
+      boxShadow: '0 0 20px rgba(34, 197, 94, 0.7)',
+      duration: 0.2,
+      ease: "power2.inOut"
+    })
+    .to(arrayBoxElement, {
+      filter: 'brightness(2)',
+      boxShadow: '0 0 30px rgba(34, 197, 94, 0.9)',
+      duration: 0.1,
+      ease: "power2.inOut"
+    })
+    .to(arrayBoxElement, {
+      scale: 1,
+      filter: 'brightness(1.1)',
+      boxShadow: '0 0 15px rgba(34, 197, 94, 0.6)',
+      duration: 0.4,
+      ease: "power2.out"
+    });
+  };
+
+  // NEW "NOT FOUND" ANIMATION FUNCTION
+  const startNotFoundAnimation = () => {
+    if (isCelebrating) return;
+    
+    setIsCelebrating(true);
+
+    // Kill any existing celebration animation
+    if (celebrationTimelineRef.current) {
+      celebrationTimelineRef.current.kill();
+    }
+
+    // Get all array box elements
+    const allBoxElements = [];
+    for (let i = 0; i < array.length; i++) {
+      const containerElement = containerRef.current?.querySelector(`[data-index="${i}"]`);
+      const arrayBoxElement = containerElement?.querySelector(`#i-${i}`);
+      if (arrayBoxElement) {
+        allBoxElements.push(arrayBoxElement);
+      }
+    }
+
+    if (allBoxElements.length === 0) {
+      setIsCelebrating(false);
+      return;
+    }
+
+    const tl = gsap.timeline({
+      onComplete: () => {
+        setIsCelebrating(false);
+        // Reset all elements to normal state
+        allBoxElements.forEach(element => {
+          gsap.set(element, {
+            scale: 1,
+            rotation: 0,
+            x: 0,
+            boxShadow: '',
+            filter: 'brightness(1)'
+          });
+        });
+      }
+    });
+
+    celebrationTimelineRef.current = tl;
+
+    // PHASE 1: Wave sweep through all elements (left to right)
+    allBoxElements.forEach((element, index) => {
+      // Each element lights up briefly with red glow, then dims
+      tl.to(element, {
+        boxShadow: '0 0 20px rgba(239, 68, 68, 0.8)',
+        filter: 'brightness(1.5)',
+        scale: 1.1,
+        duration: 0.15,
+        ease: "power2.out"
+      }, index * 0.1) // Stagger the wave effect
+      .to(element, {
+        boxShadow: '0 0 8px rgba(239, 68, 68, 0.4)',
+        filter: 'brightness(0.8)',
+        scale: 1,
+        duration: 0.2,
+        ease: "power2.inOut"
+      }, index * 0.1 + 0.15);
+    });
+
+    // PHASE 2: Collective "no luck" shake animation
+    // Wait for wave to complete, then shake all together
+    const waveCompleteTime = (allBoxElements.length - 1) * 0.1 + 0.35;
+    
+    // Shake all elements together
+    tl.to(allBoxElements, {
+      x: -8,
+      rotation: -3,
+      boxShadow: '0 0 15px rgba(239, 68, 68, 0.6)',
+      filter: 'brightness(1.2)',
+      duration: 0.1,
+      ease: "power2.inOut"
+    }, waveCompleteTime)
+    .to(allBoxElements, {
+      x: 10,
+      rotation: 4,
+      filter: 'brightness(0.9)',
+      duration: 0.1,
+      ease: "power2.inOut"
+    })
+    .to(allBoxElements, {
+      x: -12,
+      rotation: -5,
+      filter: 'brightness(1.3)',
+      boxShadow: '0 0 20px rgba(239, 68, 68, 0.7)',
+      duration: 0.1,
+      ease: "power2.inOut"
+    })
+    .to(allBoxElements, {
+      x: 8,
+      rotation: 3,
+      filter: 'brightness(0.8)',
+      duration: 0.1,
+      ease: "power2.inOut"
+    })
+    .to(allBoxElements, {
+      x: -6,
+      rotation: -2,
+      filter: 'brightness(1.1)',
+      duration: 0.08,
+      ease: "power2.inOut"
+    })
+    .to(allBoxElements, {
+      x: 4,
+      rotation: 1,
+      filter: 'brightness(0.9)',
+      duration: 0.08,
+      ease: "power2.inOut"
+    })
+    .to(allBoxElements, {
+      x: -2,
+      rotation: -1,
+      filter: 'brightness(1.05)',
+      duration: 0.06,
+      ease: "power2.inOut"
+    })
+    // PHASE 3: Final fade to disappointment
+    .to(allBoxElements, {
+      x: 0,
+      rotation: 0,
+      scale: 0.95,
+      filter: 'brightness(0.7)',
+      boxShadow: '0 0 5px rgba(239, 68, 68, 0.3)',
+      duration: 0.3,
+      ease: "power2.out"
+    })
+    .to(allBoxElements, {
+      scale: 1,
+      filter: 'brightness(1)',
+      boxShadow: '',
+      duration: 0.4,
+      ease: "power2.out"
+    });
+  };
+
   const pauseAnimation = () => {
     if (timelineRef.current) {
       timelineRef.current.pause();
@@ -126,6 +458,17 @@ export default function LinearSearch({ array, searchValue, isPlaying, onStepChan
       onComplete: () => {
         setIsAnimating(false);
         isPausedRef.current = false;
+        
+        // Check if search was successful and trigger appropriate animation
+        const finalStep = steps[steps.length - 1];
+        if (finalStep && finalStep.found && finalStep.activeIndex !== undefined) {
+          // Element found - trigger celebration
+          startCelebrationAnimation(finalStep.activeIndex);
+        } else {
+          // Element not found - trigger "not found" animation
+          startNotFoundAnimation();
+        }
+        
         if (onComplete) onComplete();
       }
     });
@@ -180,6 +523,12 @@ export default function LinearSearch({ array, searchValue, isPlaying, onStepChan
       timelineRef.current.kill();
     }
 
+    // Stop celebration if running
+    if (celebrationTimelineRef.current) {
+      celebrationTimelineRef.current.kill();
+      setIsCelebrating(false);
+    }
+
     setIsAnimating(false);
     isPausedRef.current = false;
 
@@ -212,7 +561,7 @@ export default function LinearSearch({ array, searchValue, isPlaying, onStepChan
       <div className="flex justify-center items-center gap-4">
         <button
           onClick={() => goToStep(currentStep - 1)}
-          disabled={currentStep === 0 || isAnimating}
+          disabled={currentStep === 0 || isAnimating || isCelebrating}
           className="bg-gray-500/80 backdrop-blur-sm text-white p-3 rounded-full disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-600/80 transition-colors"
         >
           <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
@@ -222,7 +571,7 @@ export default function LinearSearch({ array, searchValue, isPlaying, onStepChan
 
         <button
           onClick={() => goToStep(currentStep + 1)}
-          disabled={currentStep >= steps.length - 1 || isAnimating}
+          disabled={currentStep >= steps.length - 1 || isAnimating || isCelebrating}
           className="bg-gray-500/80 backdrop-blur-sm text-white p-3 rounded-full disabled:opacity-50 disabled:cursor-not-allowed hover:bg-gray-600/80 transition-colors"
         >
           <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
@@ -234,6 +583,15 @@ export default function LinearSearch({ array, searchValue, isPlaying, onStepChan
       <div className="text-center text-gray-300">
         <p>Step {currentStep + 1} of {steps.length}</p>
         <p className="text-sm mt-1">{currentStepData.description}</p>
+        {isCelebrating && (
+          <>
+            {steps[steps.length - 1]?.found ? (
+              <p className="text-sm mt-1 text-green-400 font-semibold"> Element Found! </p>
+            ) : (
+              <p className="text-sm mt-1 text-red-400 font-semibold"> Element Not Found</p>
+            )}
+          </>
+        )}
       </div>
     </div>
   );
