@@ -68,7 +68,7 @@ const algorithmData = {
       'Insert current element in correct position',
       'Repeat for all remaining elements'
     ]
-     },
+  },
   quick: {
     title: 'Quick Sort',
     explanation: 'Quick sort is a divide-and-conquer algorithm that partitions the array around a pivot element and then recursively sorts the subarrays.',
@@ -138,13 +138,13 @@ export default function ExplanationPanel({ algorithm, currentStepData, searchVal
     return (
       <div
         ref={cardRef}
-        className="cards border-mask relative group w-full rounded-2xl p-[2px] overflow-hidden transition-all duration-300"
-        style={{ minHeight: isMinimized ? '80px' : '290px' }}
+        className="cards border-mask scrollbar-hide relative group w-full rounded-2xl p-[2px] overflow-hidden transition-all duration-300"
+        style={{ minHeight: isMinimized ? '70px' : '340px' }}
       >
         <div className="absolute inset-[2px] bg-gradient-to-br from-slate-800/10 to-gray-700/10 backdrop-blur-[2px] rounded-2xl z-0"></div>
 
         <div className="relative z-10 h-full flex flex-col">
-          <div className="flex items-center justify-between p-6 border-b border-gray-700/50">
+          <div className="flex items-center justify-between p-4 border-b border-gray-700/50">
             <h2 className="text-white text-xl font-bold">Explanation</h2>
             <div className="flex items-center gap-4">
               <button
@@ -192,7 +192,7 @@ export default function ExplanationPanel({ algorithm, currentStepData, searchVal
     <div
       ref={cardRef}
       className="cards border-mask relative group w-full rounded-2xl p-[2px] overflow-hidden transition-all duration-300"
-      style={{ minHeight: isMinimized ? '80px' : '290px' }}
+      style={{ height: isMinimized ? '70px' : '340px' }}
     >
       <div className="absolute inset-[2px] bg-gradient-to-br from-slate-800/10 to-gray-700/10 backdrop-blur-[2px] rounded-2xl z-0"></div>
 
@@ -227,7 +227,7 @@ export default function ExplanationPanel({ algorithm, currentStepData, searchVal
           </div>
         </div>
         {!isMinimized && (
-          <div className="flex-1 p-4 overflow-y-auto">
+          <div className="flex-1 p-4 scrollbar-hide overflow-y-auto">
             <div className="space-y-3">
               <div>
                 <h3 className="text-white font-semibold mb-1 text-sm">{data.title}</h3>

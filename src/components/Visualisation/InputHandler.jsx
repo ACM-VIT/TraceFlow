@@ -8,9 +8,9 @@ export default function ArrayVisualizer({ defaultSize = 5, defaultValue = 0, onG
   const [array, setArray] = useState([]);
   const [error, setError] = useState('');
   const [invalidValues, setInvalidValues] = useState(new Set());
-  const [showDeclareMsg, setShowDeclareMsg] = useState(false);
+  const [validationMessage, setValidationMessage] = useState('');
 
-  const fallbackArray = [10, 20, 30, 40, 50];
+  const fallbackArray = [50, 40, 30, 20, 10];
 
   const handleModeChange = (newMode) => {
     setMode(newMode);
@@ -29,12 +29,13 @@ export default function ArrayVisualizer({ defaultSize = 5, defaultValue = 0, onG
 
   const handleSizeChange = (e) => {
     const val = e.target.value.replace(/[^0-9]/g, '');
-    setSize(val ? Math.max(1, Math.min(20, Number(val))) : '');
+    setSize(val ? Math.max(1, Math.min(8, Number(val))) : '');
   };
 
   const handleGenerate = () => {
     setError('');
     setInvalidValues(new Set());
+    setValidationMessage('');
 
     if (mode === 'custom') {
       if (input.trim() === '') {
@@ -42,12 +43,17 @@ export default function ArrayVisualizer({ defaultSize = 5, defaultValue = 0, onG
         if (onGenerate) onGenerate(fallbackArray);
         return;
       }
-
-      const rawValues = input.split(',').map(v => v.trim()).filter(v => v !== '');
-      const values = rawValues.map(Number);
+      const rawValues = input
+        .split(',')
+        .map(v => v.trim())
+        .filter(v => v !== '');
+      if (rawValues.length > 8) {
+        setValidationMessage(`You entered ${rawValues.length} elements. Only the first 8 elements will be used (maximum allowed is 8).`);
+      }
+      const slicedValues = rawValues.slice(0, 8);
+      const values = slicedValues.map(Number);
       const invalidSet = new Set();
       const errors = [];
-
       rawValues.forEach((raw) => {
         const num = Number(raw);
         if (isNaN(num)) {
@@ -57,7 +63,6 @@ export default function ArrayVisualizer({ defaultSize = 5, defaultValue = 0, onG
           if (num < -99 || num > 999) invalidSet.add(raw);
         }
       });
-
       if ([...invalidSet].some(v => !Number.isInteger(Number(v)))) {
         errors.push('Enter only integers!');
       }
@@ -67,28 +72,25 @@ export default function ArrayVisualizer({ defaultSize = 5, defaultValue = 0, onG
       })) {
         errors.push('Enter numbers between -99 and 999!');
       }
-
       if (errors.length > 0) {
         setError(errors.join('\n'));
         setInvalidValues(invalidSet);
         return;
       }
-
       setArray(values);
       if (onGenerate) onGenerate(values);
     } else {
-      const arrSize = Number(size);
+      const arrSize = Number(size) || defaultSize;
       if (!arrSize) {
         setArray(fallbackArray);
         if (onGenerate) onGenerate(fallbackArray);
         return;
       }
-
       const min = -99;
       const max = 999;
-      const newArray = Array(arrSize).fill(0).map(() => Math.floor(Math.random() * (max - min + 1)) + min);
-      setArray(newArray);
-      if (onGenerate) onGenerate(newArray);
+      const values = Array(arrSize).fill(0).map(() => Math.floor(Math.random() * (max - min + 1)) + min);
+      setArray(values);
+      if (onGenerate) onGenerate(values);
     }
   };
 
@@ -99,12 +101,6 @@ export default function ArrayVisualizer({ defaultSize = 5, defaultValue = 0, onG
       return fallbackArray;
     }
     return array;
-  };
-
-  // Example for sort button
-  const handleBubbleSort = () => {
-    const arr = ensureArrayOrFallback();
-    // call your sort function here using arr
   };
 
   return (
@@ -146,15 +142,14 @@ export default function ArrayVisualizer({ defaultSize = 5, defaultValue = 0, onG
         )}
 
         {mode === 'custom' && (
-          <div className="relative w-full max-w-xs sm:w-56">
+          <div className="relative w-sm">
             <input
               type="text"
               value={input}
               onChange={handleInputChange}
-              placeholder="e.g. 5, 8, 12, 7, ..."
-              className={`bg-[#23223a]/80 backdrop-blur-sm text-white border ${
-                error ? 'border-red-400' : 'border-gray-600/50'
-              } rounded-xl py-3 px-8 text-base sm:text-lg w-full outline-none focus:ring-2 focus:ring-purple-500 transition-all duration-300 placeholder-gray-400`}
+              placeholder="e.g. 5, 8, 12, 7, ... (max 8 elements)"
+              className={`bg-[#23223a]/80 backdrop-blur-sm text-white border ${error ? 'border-red-400' : 'border-gray-600/50'
+                } rounded-xl py-3 px-8 text-base sm:text-lg w-full outline-none focus:ring-2 focus:ring-purple-500 transition-all duration-300 placeholder-gray-400`}
             />
           </div>
         )}
@@ -168,26 +163,30 @@ export default function ArrayVisualizer({ defaultSize = 5, defaultValue = 0, onG
         </button>
       </div>
 
-      {error && (
-        <div className="text-red-400 text-center font-semibold mb-4 whitespace-pre-line">
-          {error}
+      {validationMessage && (
+        <div className="flex justify-center mb-4">
+          <div className="bg-yellow-500/20 border border-yellow-500/50 text-yellow-200 px-4 py-2 rounded-lg text-sm max-w-md text-center">
+            {validationMessage}
+          </div>
         </div>
       )}
 
-      {showDeclareMsg && (
-        <div className="fixed top-6 left-1/2 transform -translate-x-1/2 bg-red-500 text-white text-sm px-4 py-2 rounded shadow-lg z-50">
-          Declare array first!
+      {error && (
+        <div className="flex justify-center mb-4">
+          <div className="bg-red-500/20 border border-red-500/50 text-red-200 px-4 py-2 rounded-lg text-sm max-w-md text-center">
+            {error}
+          </div>
         </div>
       )}
 
       <div className="flex justify-center gap-2 sm:gap-4 mt-8 flex-wrap">
         {array.length > 0
           ? array.map((val, idx) => (
-              <ArrayBox key={idx} value={val} index={idx} prefix="i" />
-            ))
+            <ArrayBox key={idx} value={val} index={idx} prefix="i" />
+          ))
           : Array.from({ length: 5 }).map((_, idx) => (
-              <ArrayBox key={idx} value={''} index={idx} prefix="i" />
-            ))}
+            <ArrayBox key={idx} value={''} index={idx} prefix="i" />
+          ))}
       </div>
     </div>
   );
