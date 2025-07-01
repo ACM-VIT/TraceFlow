@@ -1,36 +1,40 @@
-import { useState, useEffect, useRef } from 'react';
+import React,{ useState, useEffect, useRef } from 'react';
 import { gsap } from 'gsap';
 
 // Basic ArrayBox component definition, as it was a missing dependency.
 // This component is responsible for rendering individual array elements
 // and applying visual styles based on their state during the sorting process.
 function ArrayBox({ value, index, isActive, isComparing, isSwapping, isMinIndex, isFoundNewMin, isSorted }) {
-  let bgColor = 'bg-gray-700'; // Default background color
+  let bgColor = 'bg-[#212237] '; // Default background color
   let textColor = 'text-white'; // Default text color
 
   // Determine background color based on the state props
   if (isSorted) {
-    bgColor = 'bg-green-600'; // Green for sorted elements
+    bgColor = 'bg-green-500 text-white border-green-400'; // Green for sorted elements
   } else if (isSwapping) {
-    bgColor = 'bg-orange-500'; // Orange during a swap
+    bgColor = 'bg-purple-500 text-white border-purple-400'; // Orange during a swap
   } else if (isFoundNewMin) {
-    bgColor = 'bg-yellow-500'; // Yellow for newly found minimum
+    bgColor = 'bg-blue-500 text-white border-blue-300'; // Yellow for newly found minimum
   } else if (isMinIndex) {
-    bgColor = 'bg-blue-500'; // Blue for the current minimum element
+    bgColor = 'bg-purple-500 text-white border-pink-300'; // Blue for the current minimum element
   } else if (isComparing) {
-    bgColor = 'bg-red-500'; // Red for elements being compared
+    bgColor = 'bg-yellow-500 text-black border-yellow-400'; // Red for elements being compared
   } else if (isActive) {
-    bgColor = 'bg-purple-500'; // Purple for the active element (outer loop index)
+    bgColor = 'bg-red-500 text-white border-red-400'; // Purple for the active element (outer loop index)
   }
 
   return (
-    <div
-      id={`i-${index}`} // Unique ID for direct DOM manipulation if needed (though data-index is preferred for GSAP)
-      className={`relative w-16 h-16 flex items-center justify-center rounded-lg shadow-md transition-colors duration-300 ${bgColor} ${textColor}`}
-      style={{ minWidth: '4rem', minHeight: '4rem' }} // Ensure consistent size
-    >
-      <span className="text-xl font-bold">{value}</span>
-      <span className="absolute -bottom-6 text-xs text-gray-400">{index}</span>
+    <div className='flex flex-col items-center w-20 font-[Poppins]'>
+      <div className="mb-2 text-white font-semibold text-sm">
+        i={index}
+      </div>
+
+      <div
+        id={`i-${index}`}
+        className={`w-[72px] h-[72px] rounded-[20%] flex items-center justify-center font-bold text-2xl border transition-all duration-300 ${bgColor} ${textColor} border-[#746EE533]`}
+      >
+        {value}
+      </div>
     </div>
   );
 }
