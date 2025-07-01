@@ -53,7 +53,7 @@ export default function AlgorithmVisualizer() {
 
   return (
     <div className="min-h-screen p-4">
-      <div className={`mx-auto space-y-4 transition-all duration-300 ${isVisualizationFullscreen ? 'max-w-[95vw]' : 'max-w-7xl'}`}>
+      <div className={`mx-auto w-full max-w-screen-xl space-y-4 transition-all duration-300`}>
         {/* Header */}
         <div className="text-center">
           <h1 className="text-4xl md:text-5xl font-bold text-white">
