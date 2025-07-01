@@ -4,69 +4,90 @@ import { gsap } from 'gsap';
 const pseudoCode = {
   linear: [
     'procedure linearSearch(arr, target)',
-    '  for i = 0 to length(arr) - 1 do',
-    '    if arr[i] = target then',
-    '      return i // target found at index i',
-    '    end if',
-    '  end for',
-    '  return -1 // target not found',
+    '    for i = 0 to length(arr) - 1 do',
+    '        if (arr[i] = target) then',
+    '            return i // target found at index i',
+    '        end if',
+    '    end for',
+    '    return -1 // target not found',
     'end procedure'
   ],
   binary: [
     'procedure binarySearch(arr, target)',
-    '  left = 0',
-    '  right = length(arr) - 1',
-    '  while left <= right do',
-    '    mid = (left + right) / 2',
-    '    if arr[mid] = target then',
-    '      return mid',
-    '    else if arr[mid] < target then',
-    '      left = mid + 1',
-    '    else',
-    '      right = mid - 1',
-    '    end if',
-    '  end while',
-    '  return -1',
+    '    left = 0',
+    '    right = length(arr) - 1',
+    '    while (left <= right) do',
+    '        mid = (left + right) / 2',
+    '        if (arr[mid] = target) then',
+    '            return mid',
+    '        else if (arr[mid] < target) then',
+    '            left = mid + 1',
+    '        else',
+    '            right = mid - 1',
+    '        end if',
+    '    end while',
+    '    return -1',
     'end procedure'
   ],
   bubble: [
     'procedure bubbleSort(arr)',
-    '  n = length(arr)',
-    '  for i = 0 to n-2 do',
-    '    for j = 0 to n-i-2 do',
-    '      if arr[j] > arr[j+1] then',
-    '        swap arr[j] and arr[j+1]',
-    '      end if',
+    '    n = length(arr)',
+    '    for i = 0 to n - 2 do',
+    '        for j = 0 to n - i - 2 do',
+    '            if (arr[j] > arr[j + 1]) then',
+    '                swap arr[j] and arr[j + 1]',
+    '            end if',
+    '        end for',
     '    end for',
-    '  end for',
     'end procedure'
   ],
   selection: [
     'procedure selectionSort(arr)',
-    '  n = length(arr)',
-    '  for i = 0 to n-2 do',
-    '    minIndex = i',
-    '    for j = i+1 to n-1 do',
-    '      if arr[j] < arr[minIndex] then',
-    '        minIndex = j',
-    '      end if',
+    '    n = length(arr)',
+    '    for i = 0 to n - 2 do',
+    '        minIndex = i',
+    '        for j = i + 1 to n - 1 do',
+    '            if (arr[j] < arr[minIndex]) then',
+    '                minIndex = j',
+    '            end if',
+    '        end for',
+    '        swap arr[i] and arr[minIndex]',
     '    end for',
-    '    swap arr[i] and arr[minIndex]',
-    '  end for',
     'end procedure'
   ],
   insertion: [
     'procedure insertionSort(arr)',
-    '  n = length(arr)',
-    '  for i = 1 to n-1 do',
-    '    key = arr[i]',
-    '    j = i - 1',
-    '    while j >= 0 and arr[j] > key do',
-    '      arr[j+1] = arr[j]',
-    '      j = j - 1',
-    '    end while',
-    '    arr[j+1] = key',
+    '    n = length(arr)',
+    '    for i = 1 to n - 1 do',
+    '        key = arr[i]',
+    '        j = i - 1',
+    '        while (j >= 0 and arr[j] > key) do',
+    '            arr[j + 1] = arr[j]',
+    '            j = j - 1',
+    '        end while',
+    '        arr[j + 1] = key',
+    '    end for',
+    'end procedure'
+  ],
+  quick: [
+    'procedure quickSort(arr, left, right)',
+    '  if left < right then',
+    '    pivotIndex = partition(arr, left, right)',
+    '    quickSort(arr, left, pivotIndex - 1)',
+    '    quickSort(arr, pivotIndex + 1, right)',
+    '  end if',
+    'end procedure',
+    'procedure partition(arr, left, right)',
+    '  pivot = arr[right]',
+    '  i = left - 1',
+    '  for j = left to right - 1 do',
+    '    if arr[j] < pivot then',
+    '      i = i + 1',
+    '      swap arr[i] and arr[j]',
+    '    end if',
     '  end for',
+    '  swap arr[i+1] and arr[right]',
+    '  return i + 1',
     'end procedure'
   ]
 };
@@ -221,7 +242,7 @@ export default function PseudoCodePanel({ algorithm, currentStep }) {
 
         {!isMinimized && (
           <div className="flex-1 p-4 overflow-y-auto">
-            <div className="bg-gray-900/50 backdrop-blur-sm rounded-lg p-3 font-mono text-xs h-full">
+            <pre className="bg-gray-900/50 backdrop-blur-sm rounded-lg p-3 font-mono text-xs h-full">
               {code.map((line, index) => (
                 <div
                   key={index}
@@ -237,7 +258,7 @@ export default function PseudoCodePanel({ algorithm, currentStep }) {
                   {line}
                 </div>
               ))}
-            </div>
+            </pre>
           </div>
         )}
       </div>

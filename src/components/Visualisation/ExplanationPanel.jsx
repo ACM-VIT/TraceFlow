@@ -4,7 +4,7 @@ import { gsap } from 'gsap';
 const algorithmData = {
   linear: {
     title: 'Linear Search',
-    explanation: 'Linear search checks each element in the array sequentially until the target element is found or the end of the array is reached.',
+    explanation: 'Linear search sequentially checks each element in the array until it finds the target element or reaches the end of the array.',
     timeComplexity: 'O(n)',
     spaceComplexity: 'O(1)',
     steps: [
@@ -17,7 +17,7 @@ const algorithmData = {
   },
   binary: {
     title: 'Binary Search',
-    explanation: 'Binary search works on sorted arrays by repeatedly dividing the search interval in half, comparing the target with the middle element.',
+    explanation: 'Binary search operates on sorted arrays by repeatedly dividing the search interval in half and comparing the target value to the middle element.',
     timeComplexity: 'O(log n)',
     spaceComplexity: 'O(1)',
     steps: [
@@ -33,7 +33,7 @@ const algorithmData = {
   },
   bubble: {
     title: 'Bubble Sort',
-    explanation: 'Bubble sort repeatedly steps through the list, compares adjacent elements and swaps them if they are in the wrong order.',
+    explanation: 'Bubble sort compares each pair of neighbors and swaps them if they are in the wrong order, repeating this until the list is sorted.',
     timeComplexity: 'O(n²)',
     spaceComplexity: 'O(1)',
     steps: [
@@ -46,7 +46,7 @@ const algorithmData = {
   },
   selection: {
     title: 'Selection Sort',
-    explanation: 'Selection sort divides the array into sorted and unsorted regions, repeatedly selecting the minimum element from the unsorted region.',
+    explanation: 'Selection sort divides the array into a sorted and an unsorted region. It repeatedly selects the minimum element from the unsorted region and moves it to the end of the sorted region.',
     timeComplexity: 'O(n²)',
     spaceComplexity: 'O(1)',
     steps: [
@@ -58,7 +58,7 @@ const algorithmData = {
   },
    insertion: {
     title: 'Insertion Sort',
-    explanation: 'Insertion sort builds the final sorted array one element at a time by inserting each element into its correct position within the already sorted portion.',
+    explanation: 'Insertion sort iterates through the array, inserting each element into its correct position relative to the elements before it.',
     timeComplexity: 'O(n²)',
     spaceComplexity: 'O(1)',
     steps: [
@@ -67,6 +67,18 @@ const algorithmData = {
       'Shift larger elements to the right',
       'Insert current element in correct position',
       'Repeat for all remaining elements'
+    ]
+     },
+  quick: {
+    title: 'Quick Sort',
+    explanation: 'Quick sort is a divide-and-conquer algorithm that partitions the array around a pivot element and then recursively sorts the subarrays.',
+    timeComplexity: 'O(n log n) average, O(n²) worst',
+    spaceComplexity: 'O(log n)',
+    steps: [
+      'Choose a pivot element',
+      'Partition the array so elements < pivot are left, > pivot are right',
+      'Recursively apply quick sort to left and right subarrays',
+      'Base case: subarray of size 0 or 1 is already sorted'
     ]
   }
 };
