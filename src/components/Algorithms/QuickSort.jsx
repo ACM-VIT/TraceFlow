@@ -208,9 +208,10 @@ export default function QuickSort({ array, isPlaying, onStepChange, onComplete }
             <ArrayBox
               value={value}
               index={index}
-              prefix="i"
+              prefix={currentStepData.comparingIndex === index ? "j" : "i"}
               isActive={currentStepData.comparingIndex === index}
               isPivot={currentStepData.pivotIndex === index}
+              isPivotPlaced={currentStepData.pivotPlaced && currentStepData.pivotIndex === index}
               isSwapping={currentStepData.swapped && (currentStepData.i === index || currentStepData.swappedIndex === index)}
               isFound={currentStepData.pivotPlaced && currentStepData.pivotIndex === index}
             />
