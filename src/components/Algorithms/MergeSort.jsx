@@ -191,7 +191,6 @@ export default function MergeSort({ array, isPlaying, onStepChange, onComplete }
         const allBoxes = containerRef.current?.querySelectorAll('[data-index] > div:last-child');
         allBoxes?.forEach((box) => {
           gsap.to(box, {
-            backgroundColor: '#16a34a',
             scale: 1.15,
             duration: 0.05,
             ease: 'back.out(2)'
