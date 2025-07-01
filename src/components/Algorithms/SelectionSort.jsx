@@ -1,4 +1,3 @@
-// ... (unchanged imports and initial setup)
 import React, { useState, useEffect, useRef } from 'react';
 import { gsap } from 'gsap';
 import ArrayBox from '../Visualisation/ArrayBox';
@@ -214,7 +213,6 @@ export default function SelectionSort({ array, isPlaying, onStepChange, onComple
           if (box2) gsap.set(box2, { backgroundColor: '#f97316' });
         }
 
-        // ✅ Final green animation update: turn green one-by-one and pop
         if (isFinalGreenStep) {
           const allBoxes = containerRef.current?.querySelectorAll('[id^="i-"]');
           if (allBoxes && allBoxes.length) {

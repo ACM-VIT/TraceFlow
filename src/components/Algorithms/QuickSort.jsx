@@ -227,7 +227,7 @@ export default function QuickSort({ array, isPlaying, onStepChange, onComplete }
     if (!stepData?.finalGreenAnimation) {
       // Remove green and reset color
       allBoxes?.forEach((box) => {
-        gsap.killTweensOf(box); // important
+        gsap.killTweensOf(box); 
         gsap.set(box, {
           clearProps: 'backgroundColor',
           backgroundColor: 'transparent',
