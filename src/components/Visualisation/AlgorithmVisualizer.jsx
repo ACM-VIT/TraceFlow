@@ -53,7 +53,7 @@ export default function AlgorithmVisualizer() {
 
   return (
     <div className="min-h-screen p-4">
-      <div className="max-w-7xl mx-auto space-y-4">
+      <div className={`mx-auto space-y-4 transition-all duration-300 ${isVisualizationFullscreen ? 'max-w-[95vw]' : 'max-w-7xl'}`}>
         {/* Header */}
         <div className="text-center">
           <h1 className="text-4xl md:text-5xl font-bold text-white">
@@ -74,36 +74,25 @@ export default function AlgorithmVisualizer() {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 xl:grid-cols-3 gap-6 relative">
-          <div className={`transition-all duration-300 ${isVisualizationFullscreen ? 'xl:col-span-3' : 'xl:col-span-2'}`}>
-            <VisualizationArea 
-              array={array}
-              algorithm={selectedAlgorithm}
-              searchValue={searchValue}
-              isPlaying={isPlaying}
-              onPlayStateChange={handlePlayStateChange}
-              onStepChange={handleStepChange}
-              onFullscreenChange={handleVisualizationFullscreen}
-            />
-          </div>
+        {isVisualizationFullscreen ? (
+          <div className="relative">
+            <div className="w-full">
+              <VisualizationArea 
+                array={array}
+                algorithm={selectedAlgorithm}
+                searchValue={searchValue}
+                isPlaying={isPlaying}
+                onPlayStateChange={handlePlayStateChange}
+                onStepChange={handleStepChange}
+                onFullscreenChange={handleVisualizationFullscreen}
+                isFullscreen={isVisualizationFullscreen}
+              />
+            </div>
 
-          <div className={`space-y-6 transition-all duration-300 ${isVisualizationFullscreen ? 'xl:hidden' : ''}`}>
-            <ExplanationPanel 
-              algorithm={selectedAlgorithm}
-              currentStepData={currentStepData}
-              searchValue={searchValue}
-              array={array}
-            />
-            <PseudoCodePanel 
-              algorithm={selectedAlgorithm}
-            />
-          </div>
-
-          {isVisualizationFullscreen && (
-            <div className="absolute right-0 top-1/2 transform -translate-y-1/2 z-50 space-y-4 hidden xl:flex xl:flex-col">
+            <div className="absolute right-4 top-1/2 transform -translate-y-1/2 z-50 space-y-4 hidden xl:flex xl:flex-col">
               <button
                 onClick={handleRestoreExplanation}
-                className="bg-[#1a1a2e] rounded-lg p-3 border border-gray-700/50 hover:bg-[#23223a] transition-all duration-300 cursor-pointer group hover:scale-105 shadow-lg"
+                className="bg-[#1a1a2e]/90 backdrop-blur-sm rounded-lg p-3 border border-gray-700/50 hover:bg-[#23223a]/90 transition-all duration-300 cursor-pointer group hover:scale-105 shadow-lg"
                 title="Show Explanation Panel"
               >
                 <div className="flex flex-col items-center gap-2">
@@ -116,7 +105,7 @@ export default function AlgorithmVisualizer() {
               
               <button
                 onClick={handleRestorePseudoCode}
-                className="bg-[#1a1a2e] rounded-lg p-3 border border-gray-700/50 hover:bg-[#23223a] transition-all duration-300 cursor-pointer group hover:scale-105 shadow-lg"
+                className="bg-[#1a1a2e]/90 backdrop-blur-sm rounded-lg p-3 border border-gray-700/50 hover:bg-[#23223a]/90 transition-all duration-300 cursor-pointer group hover:scale-105 shadow-lg"
                 title="Show Pseudo Code Panel"
               >
                 <div className="flex flex-col items-center gap-2">
@@ -127,8 +116,35 @@ export default function AlgorithmVisualizer() {
                 </div>
               </button>
             </div>
-          )}
-        </div>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 xl:grid-cols-10 gap-4">
+            <div className="xl:col-span-7">
+              <VisualizationArea 
+                array={array}
+                algorithm={selectedAlgorithm}
+                searchValue={searchValue}
+                isPlaying={isPlaying}
+                onPlayStateChange={handlePlayStateChange}
+                onStepChange={handleStepChange}
+                onFullscreenChange={handleVisualizationFullscreen}
+                isFullscreen={isVisualizationFullscreen}
+              />
+            </div>
+
+            <div className="xl:col-span-3 space-y-5">
+              <ExplanationPanel 
+                algorithm={selectedAlgorithm}
+                currentStepData={currentStepData}
+                searchValue={searchValue}
+                array={array}
+              />
+              <PseudoCodePanel 
+                algorithm={selectedAlgorithm}
+              />
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );
