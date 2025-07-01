@@ -48,6 +48,15 @@ export default function MergeSort({ array, isPlaying, onStepChange, onComplete }
     const mergeSort = (arr, l, r) => {
       if (l < r) {
         const m = Math.floor((l + r) / 2);
+        steps.push({
+          array: [...arr],
+          l, m, r,
+          splitting: true,
+          leftIndices: Array.from({length: m - l + 1}, (_, i) => l + i),
+          rightIndices: Array.from({length: r - m}, (_, i) => m + 1 + i),
+          description: `Splitting subarray [${l}, ${r}] into [${l}, ${m}] and [${m + 1}, ${r}]`,
+          variables: { l, m, r }
+        });
         mergeSort(arr, l, m);
         mergeSort(arr, m + 1, r);
         merge(arr, l, m, r);
