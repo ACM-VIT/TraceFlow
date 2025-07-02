@@ -45,6 +45,7 @@ export default function MergeSort({ array, isPlaying, onStepChange, onComplete }
       timelineRef.current.kill();
       timelineRef.current = null;
     }
+
     const mergeSort = (arr, l, r) => {
       if (l < r) {
         const m = Math.floor((l + r) / 2);
@@ -52,8 +53,8 @@ export default function MergeSort({ array, isPlaying, onStepChange, onComplete }
           array: [...arr],
           l, m, r,
           splitting: true,
-          leftIndices: Array.from({length: m - l + 1}, (_, i) => l + i),
-          rightIndices: Array.from({length: r - m}, (_, i) => m + 1 + i),
+          leftIndices: Array.from({ length: m - l + 1 }, (_, i) => l + i),
+          rightIndices: Array.from({ length: r - m }, (_, i) => m + 1 + i),
           description: `Splitting subarray [${l}, ${r}] into [${l}, ${m}] and [${m + 1}, ${r}]`,
           variables: { l, m, r }
         });
@@ -62,14 +63,14 @@ export default function MergeSort({ array, isPlaying, onStepChange, onComplete }
         merge(arr, l, m, r);
       }
     };
+
     const merge = (arr, l, m, r) => {
       const left = arr.slice(l, m + 1);
       const right = arr.slice(m + 1, r + 1);
       let leftIdx = 0, rightIdx = 0, k = l;
-      let leftIndices = [];
-      let rightIndices = [];
-      for (let idx = l; idx <= m; idx++) leftIndices.push(idx);
-      for (let idx = m + 1; idx <= r; idx++) rightIndices.push(idx);
+      let leftIndices = Array.from({ length: m - l + 1 }, (_, i) => l + i);
+      let rightIndices = Array.from({ length: r - m }, (_, i) => m + 1 + i);
+
       steps.push({
         array: [...arr],
         l, m, r,
@@ -79,6 +80,7 @@ export default function MergeSort({ array, isPlaying, onStepChange, onComplete }
         description: `Merging subarrays [${l}, ${m}] and [${m + 1}, ${r}]`,
         variables: { l, m, r }
       });
+
       while (leftIdx < left.length && rightIdx < right.length) {
         steps.push({
           array: [...arr],
@@ -91,6 +93,7 @@ export default function MergeSort({ array, isPlaying, onStepChange, onComplete }
           description: `Comparing ${left[leftIdx]} and ${right[rightIdx]}`,
           variables: { l, m, r, leftIdx: l + leftIdx, rightIdx: m + 1 + rightIdx }
         });
+
         if (left[leftIdx] <= right[rightIdx]) {
           arr[k] = left[leftIdx];
           leftIndices = leftIndices.filter(idx => idx !== (l + leftIdx));
@@ -122,6 +125,7 @@ export default function MergeSort({ array, isPlaying, onStepChange, onComplete }
         }
         k++;
       }
+
       while (leftIdx < left.length) {
         arr[k] = left[leftIdx];
         leftIndices = leftIndices.filter(idx => idx !== (l + leftIdx));
@@ -138,6 +142,7 @@ export default function MergeSort({ array, isPlaying, onStepChange, onComplete }
         leftIdx++;
         k++;
       }
+
       while (rightIdx < right.length) {
         arr[k] = right[rightIdx];
         rightIndices = rightIndices.filter(idx => idx !== (m + 1 + rightIdx));
@@ -155,13 +160,15 @@ export default function MergeSort({ array, isPlaying, onStepChange, onComplete }
         k++;
       }
     };
+
     mergeSort(workingArray, 0, workingArray.length - 1);
     steps.push({
       array: [...workingArray],
       description: 'Merge Sort Complete!',
-      completed: true,
       variables: { n: workingArray.length },
+      isFinalGreenStep: true
     });
+
     setSteps(steps);
   };
 
@@ -183,6 +190,7 @@ export default function MergeSort({ array, isPlaying, onStepChange, onComplete }
     resetAllBoxScales();
     setIsAnimating(true);
     isPausedRef.current = false;
+
     const tl = gsap.timeline({
       onComplete: () => {
         setIsAnimating(false);
@@ -190,24 +198,45 @@ export default function MergeSort({ array, isPlaying, onStepChange, onComplete }
         onComplete?.();
       }
     });
+
     timelineRef.current = tl;
     const startStep = currentStep;
+
     steps.slice(startStep).forEach((step, index) => {
       const actualIndex = startStep + index;
-      tl.call(() => setCurrentStep(actualIndex)).to({}, { duration: 0.8 });
-      if (step.comparing && step.leftIdx !== undefined && step.rightIdx !== undefined) {
-        const leftBox = containerRef.current?.querySelector(`[data-index="${step.leftIdx}"] > div:last-child`);
-        const rightBox = containerRef.current?.querySelector(`[data-index="${step.rightIdx}"] > div:last-child`);
-        if (leftBox && rightBox) {
-          tl.to([leftBox, rightBox], { scale: 1.1, duration: 0.3 }, "<").to([leftBox, rightBox], { scale: 1, duration: 0.3 });
+      tl.call(() => {
+        setCurrentStep(actualIndex);
+
+        if (step.isFinalGreenStep) {
+          const allBoxes = containerRef.current?.querySelectorAll('[id^="i-"]');
+          if (allBoxes?.length) {
+            tl.to(allBoxes, {
+              backgroundColor: '#16a34a',
+              scale: 1.15,
+              duration: 0.08,
+              ease: 'back.out(2)',
+              stagger: 0.05
+            })
+              .to(allBoxes, {
+                scale: 1,
+                duration: 0.08,
+                ease: 'power2.out',
+                stagger: 0.05
+              })
+              .to(containerRef.current, {
+                scale: 1.05,
+                duration: 0.3,
+                ease: 'back.out(1.7)'
+              }, '+=0.2')
+              .to(containerRef.current, {
+                scale: 1,
+                duration: 0.3,
+                ease: 'power2.out'
+              });
+          }
         }
-      }
-      if ((step.fromLeft || step.fromRight) && step.mergedIdx !== undefined) {
-        const mergedBox = containerRef.current?.querySelector(`[data-index="${step.mergedIdx}"] > div:last-child`);
-        if (mergedBox) {
-          tl.to(mergedBox, { scale: 1.2, duration: 0.4, ease: "back.out(2)" }, "<").to(mergedBox, { scale: 1, duration: 0.3, ease: "power2.out" });
-        }
-      }
+      });
+      tl.to({}, { duration: 0.8 });
     });
   };
 
@@ -217,8 +246,18 @@ export default function MergeSort({ array, isPlaying, onStepChange, onComplete }
     isPausedRef.current = false;
     const newStep = Math.max(0, Math.min(step, steps.length - 1));
     setCurrentStep(newStep);
+
     setTimeout(() => {
       resetAllBoxScales();
+      const allBoxes = containerRef.current?.querySelectorAll('[id^="i-"]');
+      if (!steps[newStep]?.isFinalGreenStep && allBoxes?.length) {
+        allBoxes.forEach((box) => {
+          const computedBg = getComputedStyle(box).backgroundColor;
+          if (computedBg === 'rgb(22, 163, 74)') {
+            box.style.backgroundColor = ''; 
+          }
+        });
+      }
     }, 50);
   };
 
@@ -248,6 +287,7 @@ export default function MergeSort({ array, isPlaying, onStepChange, onComplete }
           );
         })}
       </div>
+
       <div className="flex justify-center items-center gap-4">
         <button
           onClick={() => goToStep(currentStep - 1)}
@@ -268,10 +308,11 @@ export default function MergeSort({ array, isPlaying, onStepChange, onComplete }
           </svg>
         </button>
       </div>
+
       <div className="text-center text-gray-300">
         <p>Step {currentStep + 1} of {steps.length}</p>
         <p className="text-sm mt-1">{currentStepData.description}</p>
       </div>
     </div>
   );
-} 
+}
