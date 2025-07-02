@@ -259,20 +259,34 @@ export default function PseudoCodePanel({ algorithm, currentStep }) {
         {!isMinimized && (
           <div className="flex-1 p-4 scrollbar-hide overflow-y-auto">
             <pre className="bg-gray-900/50 backdrop-blur-sm rounded-lg p-3 font-mono text-xs h-full whitespace-pre-wrap break-words scrollbar-hide overflow-x-auto">
-              {code.map((line, index) => (
-                <div
-                  key={index}
-                  className={`py-0.5 px-1 rounded transition-colors ${index === 0 || index === code.length - 1
-                    ? 'text-purple-400'
-                    : 'text-gray-300'
-                    }`}
-                >
-                  <span className="text-gray-500 mr-2 select-none">
-                    {(index + 1).toString().padStart(2, ' ')}.
-                  </span>
-                  {line}
-                </div>
-              ))}
+              {code.map((line, index) => {
+                let highlight = false;
+                if (algorithm && algorithm.id === 'linear' && currentStep) {
+                  if (currentStep.description?.startsWith('Iterating index')) highlight = index === 1;
+                  else if (currentStep.description?.startsWith('Checking element')) highlight = index === 2;
+                  else if (currentStep.found && currentStep.description?.includes('Found')) highlight = index === 3;
+                  else if (currentStep.comparison === 'Match found!') highlight = index === 3;
+                  else if (currentStep.comparison === 'Element not found') highlight = index === 6;
+                  else if (currentStep.description?.startsWith('Starting Linear Search')) highlight = index === 0;
+                }
+                return (
+                  <div
+                    key={index}
+                    className={`py-0.5 px-1 rounded transition-colors flex items-center ${highlight ? 'bg-purple-300/30' : ''}`}
+                  >
+                    <span className="text-gray-500 mr-2 select-none" style={{minWidth: 24, textAlign: 'right'}}>
+                      {(index + 1).toString().padStart(2, ' ')}.
+                    </span>
+                    <span className={
+                      index === 0 || index === code.length - 1
+                        ? 'text-purple-400'
+                        : 'text-gray-300'
+                    }>
+                      {line}
+                    </span>
+                  </div>
+                );
+              })}
             </pre>
           </div>
         )}
