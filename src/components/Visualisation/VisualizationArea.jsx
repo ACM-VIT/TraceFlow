@@ -6,6 +6,7 @@ import BinarySearch from '../Algorithms/BinarySearch';
 import SelectionSort from '../Algorithms/SelectionSort';
 import InsertionSort from '../Algorithms/InsertionSort';
 import QuickSort from '../Algorithms/QuickSort';
+import MergeSort from '../Algorithms/MergeSort';
 
 export default function VisualizationArea({ array, algorithm, searchValue, isPlaying, onPlayStateChange, onStepChange, onFullscreenChange, isFullscreen }) {
   const [currentStepData, setCurrentStepData] = useState(null);
@@ -106,6 +107,8 @@ export default function VisualizationArea({ array, algorithm, searchValue, isPla
         return <BubbleSort {...commonProps} />;
       case 'selection':
         return <SelectionSort {...commonProps} />;
+      case 'merge':
+        return <MergeSort {...commonProps} />;
       case 'quick':
         return <QuickSort {...commonProps} />;
       case 'linear':
@@ -147,7 +150,7 @@ export default function VisualizationArea({ array, algorithm, searchValue, isPla
     <div
       ref={cardRef}
       className="cards border-mask relative group w-full rounded-2xl p-[2px] overflow-hidden transition-all duration-300"
-      style={{ minHeight: getMinHeight(), minWidth: getMinWidth()}}
+      style={{ minHeight: getMinHeight() }}
     >
       <div className="absolute inset-[2px] bg-gradient-to-br from-slate-800/10 to-gray-700/10 backdrop-blur-[2px] rounded-2xl z-0"></div>
 
