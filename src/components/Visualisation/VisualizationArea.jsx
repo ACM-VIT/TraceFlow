@@ -142,7 +142,7 @@ export default function VisualizationArea({ array, algorithm, searchValue, isPla
   return (
     <div
       ref={cardRef}
-      className="cards border-mask relative group w-full h-full rounded-2xl p-[2px] overflow-hidden transition-all duration-300"
+      className="cards border-mask relative group w-full rounded-2xl p-[2px] overflow-hidden transition-all duration-300"
       style={{ minHeight: getMinHeight() }}
     >
       <div className="absolute inset-[2px] bg-gradient-to-br from-slate-800/10 to-gray-700/10 backdrop-blur-[2px] rounded-2xl z-0"></div>

@@ -33,7 +33,7 @@ export default function QuickSort({ array, isPlaying, onStepChange, onComplete }
   const resetAllBoxScales = () => {
     if (!containerRef.current) return;
     const allBoxes = containerRef.current.querySelectorAll('[data-index] > div:last-child');
-    gsap.set(allBoxes, { scale: 1, x: 0, opacity: 1, y: 0 });
+    gsap.set(allBoxes, { scale: 1, x: 0, opacity: 1, y: 0, backgroundColor: '' });
   };
 
   const generateSteps = () => {
@@ -63,17 +63,19 @@ export default function QuickSort({ array, isPlaying, onStepChange, onComplete }
       }
     };
     quickSort(workingArray, 0, workingArray.length - 1);
-    steps.push({
-      array: [...workingArray],
-      description: 'Quick Sort Complete!',
-      completed: true,
-      variables: { n: workingArray.length },
-      isFinalGreenStep: true
-    });
+
+  steps.push({
+  array: [...workingArray],
+  description: 'Quick Sort Complete!',
+  completed: true,
+  finalGreenAnimation: true,
+  variables: { n: workingArray.length },
+});
+
     setSteps(steps);
   };
 
-  function partition(arr, left, right, steps, depth) {
+  const partition = (arr, left, right, steps, depth) => {
     const pivot = arr[right];
     let i = left - 1;
     steps.push({
@@ -128,7 +130,7 @@ export default function QuickSort({ array, isPlaying, onStepChange, onComplete }
       pivotPlaced: true,
     });
     return i + 1;
-  }
+  };
 
   const pauseAnimation = () => {
     timelineRef.current?.pause();
@@ -185,12 +187,14 @@ export default function QuickSort({ array, isPlaying, onStepChange, onComplete }
     steps.slice(startStep).forEach((step, index) => {
       const actualIndex = startStep + index;
       tl.call(() => setCurrentStep(actualIndex)).to({}, { duration: 0.8 });
+
       if (step.comparingIndex !== undefined) {
         const comparingBox = containerRef.current?.querySelector(`[data-index="${step.comparingIndex}"] > div:last-child`);
         if (comparingBox) {
           tl.to(comparingBox, { scale: 1.1, duration: 0.3 }, "<").to(comparingBox, { scale: 1, duration: 0.3 });
         }
       }
+
       if (step.swapped && step.swappedIndex !== undefined && step.i !== undefined) {
         const iBox = containerRef.current?.querySelector(`[data-index="${step.i}"] > div:last-child`);
         const jBox = containerRef.current?.querySelector(`[data-index="${step.swappedIndex}"] > div:last-child`);
@@ -203,6 +207,7 @@ export default function QuickSort({ array, isPlaying, onStepChange, onComplete }
             .to([iBox, jBox], { scale: 1, duration: 0.2, ease: "power2.out" }, ">-0.2");
         }
       }
+
       if (step.pivotPlaced && step.pivotIndex !== undefined) {
         const pivotBox = containerRef.current?.querySelector(`[data-index="${step.pivotIndex}"] > div:last-child`);
         if (pivotBox) {
@@ -210,19 +215,58 @@ export default function QuickSort({ array, isPlaying, onStepChange, onComplete }
             .to(pivotBox, { scale: 1, duration: 0.3, ease: "power2.out" });
         }
       }
+      if (step.finalGreenAnimation) {
+        const finalBoxes = containerRef.current?.querySelectorAll('[id^="i-"]');
+        if (finalBoxes?.length) {
+          tl.to(finalBoxes, {
+            backgroundColor: '#16a34a',
+            scale: 1.15,
+            duration: 0.08,
+            ease: 'back.out(2)',
+            stagger: 0.05
+          }).to(finalBoxes, {
+            scale: 1,
+            duration: 0.08,
+            ease: 'power2.out',
+            stagger: 0.05
+          });
+        }
+      }
     });
   };
 
   const goToStep = (step) => {
-    timelineRef.current?.kill();
-    setIsAnimating(false);
-    isPausedRef.current = false;
-    const newStep = Math.max(0, Math.min(step, steps.length - 1));
-    setCurrentStep(newStep);
-    setTimeout(() => {
-      resetAllBoxScales();
-    }, 50);
-  };
+  timelineRef.current?.kill();
+  setIsAnimating(false);
+  isPausedRef.current = false;
+
+  const newStep = Math.max(0, Math.min(step, steps.length - 1));
+  setCurrentStep(newStep);
+
+  setTimeout(() => {
+    resetAllBoxScales();
+
+    const allBoxes = containerRef.current?.querySelectorAll('[id^="i-"]');
+    const stepData = steps[newStep];
+
+    if (!stepData?.finalGreenAnimation) {
+      // Remove green and reset color
+      allBoxes?.forEach((box) => {
+        gsap.killTweensOf(box); 
+        gsap.set(box, {
+          clearProps: 'backgroundColor',
+          backgroundColor: 'transparent',
+        });
+      });
+    } else {
+
+      allBoxes?.forEach((box) => {
+        gsap.set(box, { backgroundColor: '#16a34a' });
+      });
+    }
+  }, 50);
+};
+
 
   const currentStepData = steps[currentStep] || { array, variables: {}, comparison: null };
   const isSortedComplete = steps.length > 0 && currentStep === steps.length - 1 && steps[steps.length - 1]?.isFinalGreenStep === true;
@@ -272,4 +316,4 @@ export default function QuickSort({ array, isPlaying, onStepChange, onComplete }
       </div>
     </div>
   );
-} 
+}
