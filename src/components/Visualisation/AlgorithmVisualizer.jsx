@@ -52,8 +52,8 @@ export default function AlgorithmVisualizer() {
   };
 
   return (
-    <div className="min-h-screen p-4">
-      <div className={`mx-auto space-y-4 transition-all duration-300 ${isVisualizationFullscreen ? 'max-w-[95vw]' : 'max-w-7xl'}`}>
+    <div className="min-h-screen p-2 sm:p-4 overflow-x-hidden w-full min-w-0 max-w-full">
+      <div className={`mx-auto space-y-4 transition-all duration-300 w-full min-w-0 max-w-full sm:max-w-7xl sm:w-auto sm:min-w-[0] ${isVisualizationFullscreen ? 'sm:max-w-[95vw]' : ''}`}>
         {/* Header */}
         <div className="text-center">
           <h1 className="text-4xl md:text-5xl font-bold text-white">
@@ -61,12 +61,12 @@ export default function AlgorithmVisualizer() {
           </h1>
         </div>
 
-        <div className="space-y-1 -mt-4">
+        <div className="space-y-1 w-full min-w-0 max-w-full sm:-mt-4">
           <div className="flex justify-center">
             <InputHandler onGenerate={handleArrayGenerate} />
           </div>
 
-          <div className="flex justify-center -mt-2">
+          <div className="flex justify-center w-full min-w-0 max-w-full sm:-mt-2">
             <ArrayOptions
               onAlgorithmSelect={handleAlgorithmSelect}
               onSearchValueChange={handleSearchValueChange}
