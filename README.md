@@ -109,6 +109,13 @@ To run the site locally, follow these steps:
       </a>
     </td>
     <td align="center">
+      <a href="https://github.com/Mkrishbl4z3">
+        <img src="https://github.com/Mkrishbl4z3.png" width="50" height="50" style="border: 2px solid #AB47BC; border-radius: 50%;">
+        <br>
+        <sub><b>Mugesh Krishna</b></sub>
+      </a>
+    </td>
+    <td align="center">
       <a href="https://github.com/NavdhaSharma02">
         <img src="https://github.com/NavdhaSharma02.png" width="50" height="50" style="border: 2px solid #AB47BC; border-radius: 50%;">
         <br>
@@ -143,13 +150,6 @@ To run the site locally, follow these steps:
         <img src="https://github.com/KishenPC.png" width="50" height="50" style="border: 2px solid #AB47BC; border-radius: 50%;">
         <br>
         <sub><b>Kishen Pathiyan</b></sub>
-      </a>
-    </td>
-    <td align="center">
-      <a href="https://github.com/Mkrishbl4z3">
-        <img src="https://github.com/Mkrishbl4z3.png" width="50" height="50" style="border: 2px solid #AB47BC; border-radius: 50%;">
-        <br>
-        <sub><b>Mugesh Krishna</b></sub>
       </a>
     </td>
     <td align="center">
