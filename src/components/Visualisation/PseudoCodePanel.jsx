@@ -269,6 +269,15 @@ export default function PseudoCodePanel({ algorithm, currentStep }) {
                   else if (currentStep.comparison === 'Element not found') highlight = index === 6;
                   else if (currentStep.description?.startsWith('Starting Linear Search')) highlight = index === 0;
                 }
+                if (algorithm && algorithm.id === 'binary' && currentStep) {
+                  if (currentStep.description?.startsWith('Starting Binary Search')) highlight = index === 0;
+                  else if (currentStep.description?.startsWith('Setting search range')) highlight = index === 3;
+                  else if (currentStep.description?.startsWith('Comparing')) highlight = index === 5;
+                  else if (currentStep.description?.includes('Found') || currentStep.comparison === 'Match found!') highlight = index === 6;
+                  else if (currentStep.description?.includes('search right half') || (currentStep.comparison && currentStep.comparison.includes('eliminate left half'))) highlight = index === 7 || index === 8;
+                  else if (currentStep.description?.includes('search left half') || (currentStep.comparison && currentStep.comparison.includes('eliminate right half'))) highlight = index === 9 || index === 10;
+                  else if (currentStep.comparison === 'Element not found - search space exhausted' || currentStep.description?.includes('not found in array')) highlight = index === 13;
+                }
                 return (
                   <div
                     key={index}
