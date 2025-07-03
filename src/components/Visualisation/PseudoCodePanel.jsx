@@ -300,6 +300,18 @@ export default function PseudoCodePanel({ algorithm, currentStep }) {
                   else if (currentStep.description?.startsWith('Starting Selection Sort')) highlight = index === 0;
                   else if (currentStep.description?.startsWith('Selection Sort Complete!')) highlight = index === code.length - 1;
                 }
+                if (algorithm && algorithm.id === 'insertion' && currentStep) {
+                  if (currentStep.description?.startsWith('Extracting element')) {
+                    if (index === 2 || index === 3 || index === 4) highlight = true;
+                  }
+                  else if (currentStep.description?.startsWith('Comparing')) {
+                    if (index === 5 || index === 6) highlight = true;
+                  }
+                  else if (currentStep.shiftingAndInserting) highlight = index === 7;
+                  else if (currentStep.insertionComplete) highlight = index === 8;
+                  else if (currentStep.description?.startsWith('Starting Insertion Sort')) highlight = index === 0;
+                  else if (currentStep.description?.startsWith('Insertion Sort Complete!')) highlight = index === code.length - 1;
+                }
                 return (
                   <div
                     key={index}
