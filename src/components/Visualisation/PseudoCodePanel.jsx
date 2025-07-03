@@ -278,6 +278,17 @@ export default function PseudoCodePanel({ algorithm, currentStep }) {
                   else if (currentStep.description?.includes('search left half') || (currentStep.comparison && currentStep.comparison.includes('eliminate right half'))) highlight = index === 9 || index === 10;
                   else if (currentStep.comparison === 'Element not found - search space exhausted' || currentStep.description?.includes('not found in array')) highlight = index === 13;
                 }
+                if (algorithm && algorithm.id === 'bubble' && currentStep) {
+                  if (currentStep.description?.startsWith('Starting i loop iteration')) highlight = index === 2;
+                  else if (currentStep.description?.startsWith('Comparing elements')) {
+                    if (index === 3 || index === 4) highlight = true;
+                  }
+                  else if (currentStep.swapped) {
+                    highlight = index === 5;
+                  }
+                  else if (currentStep.description?.startsWith('Starting Bubble Sort')) highlight = index === 0;
+                  else if (currentStep.description?.startsWith('Bubble Sort Complete!')) highlight = index === 9;
+                }
                 return (
                   <div
                     key={index}
