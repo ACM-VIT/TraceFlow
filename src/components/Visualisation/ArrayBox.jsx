@@ -12,7 +12,8 @@ export default function ArrayBox({
   isSwapping = false,
   isLeft = false,
   isRight = false,
-  isSortedComplete = false
+  isSortedComplete = false,
+  jIndex
 }) {
   const getBoxStyle = () => {
     if (isSortedComplete) return 'bg-green-500 text-white border-green-400';
@@ -45,6 +46,9 @@ export default function ArrayBox({
       >
         {value}
       </div>
+      {jIndex !== undefined && (
+        <div className="mt-2 text-blue-400 font-semibold text-sm">j={jIndex}</div>
+      )}
     </div>
   );
 }

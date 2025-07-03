@@ -226,13 +226,25 @@ export default function QuickSort({ array, isPlaying, onStepChange, onComplete }
       }
 
       // Pivot placement animation
-      if (step.pivotPlaced && step.pivotIndex !== undefined) {
-        tl.call(() => setCurrentStep(actualIndex));
-        const pivotBox = containerRef.current?.querySelector(`[data-index="${step.pivotIndex}"] > div:last-child`);
-        if (pivotBox) {
-          tl.set(pivotBox, { scale: 1 }, "<");
-          tl.to(pivotBox, { scale: 1.2, duration: 0.3, ease: "back.out(2)" }, "<");
-          tl.to(pivotBox, { scale: 1, duration: 0.3, ease: "power2.out" });
+      if (step.pivotPlaced && step.pivotIndex !== undefined && prevStep && prevStep.pivotIndex !== undefined) {
+        tl.call(() => setCurrentStep(actualIndex - 1));
+        const newPivotBox = containerRef.current?.querySelector(`[data-index="${step.pivotIndex}"] > div:last-child`);
+        const oldPivotBox = containerRef.current?.querySelector(`[data-index="${prevStep.pivotIndex}"] > div:last-child`);
+        if (newPivotBox && oldPivotBox && step.pivotIndex !== prevStep.pivotIndex) {
+          tl.set([newPivotBox, oldPivotBox], { scale: 1, x: 0 }, "<");
+          const newRect = newPivotBox.getBoundingClientRect();
+          const oldRect = oldPivotBox.getBoundingClientRect();
+          const dx = oldRect.left - newRect.left;
+          tl.to(newPivotBox, { x: dx, duration: 0.6, ease: "power2.inOut" }, ">0.2")
+            .to(oldPivotBox, { x: -dx, duration: 0.6, ease: "power2.inOut" }, "<")
+            .call(() => setCurrentStep(actualIndex))
+            .to([newPivotBox, oldPivotBox], { x: 0, scale: 1, duration: 0.3, ease: "power2.out" }, ">0.1")
+            .to(newPivotBox, { scale: 1.2, duration: 0.3, ease: "back.out(2)" }, ">0.1")
+            .to(newPivotBox, { scale: 1, duration: 0.3, ease: "power2.out" });
+        } else if (newPivotBox) {
+          tl.set(newPivotBox, { scale: 1 }, "<");
+          tl.to(newPivotBox, { scale: 1.2, duration: 0.3, ease: "back.out(2)" }, "<");
+          tl.to(newPivotBox, { scale: 1, duration: 0.3, ease: "power2.out" });
         } else {
           tl.to({}, { duration: 0.5 });
         }
@@ -271,13 +283,14 @@ export default function QuickSort({ array, isPlaying, onStepChange, onComplete }
             <ArrayBox
               value={value}
               index={index}
-              prefix={currentStepData.comparingIndex === index ? "j" : "i"}
+              prefix="i"
               isActive={currentStepData.comparingIndex === index}
               isPivot={currentStepData.pivotIndex === index}
               isPivotPlaced={currentStepData.pivotPlaced && currentStepData.pivotIndex === index}
               isSwapping={currentStepData.swapped && (currentStepData.i === index || currentStepData.swappedIndex === index)}
               isFound={currentStepData.pivotPlaced && currentStepData.pivotIndex === index}
               isSortedComplete={isSortedComplete}
+              jIndex={currentStepData.comparingIndex === index ? currentStepData.comparingIndex : undefined}
             />
           </div>
         ))}
