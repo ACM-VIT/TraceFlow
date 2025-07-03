@@ -219,6 +219,36 @@ export default function InsertionSort({ array, isPlaying, onStepChange, onComple
       onComplete: () => {
         setIsAnimating(false);
         isPausedRef.current = false;
+        // Final celebration animation: scale up all boxes and container
+        const allBoxes = containerRef.current?.querySelectorAll('[data-index] > div:last-child');
+        if (allBoxes && allBoxes.length > 0) {
+          allBoxes.forEach((box) => {
+            gsap.to(box, {
+              scale: 1.15,
+              duration: 0.05,
+              ease: 'back.out(2)'
+            });
+            gsap.to(box, {
+              scale: 1,
+              duration: 0.1,
+              ease: 'power2.out',
+              delay: 0.05
+            });
+          });
+        }
+        if (containerRef.current) {
+          gsap.to(containerRef.current, {
+            scale: 1.05,
+            duration: 0.3,
+            ease: 'back.out(1.7)'
+          });
+          gsap.to(containerRef.current, {
+            scale: 1,
+            duration: 0.3,
+            ease: 'power2.out',
+            delay: 0.3
+          });
+        }
         if (onComplete) onComplete();
       }
     });
@@ -411,6 +441,8 @@ export default function InsertionSort({ array, isPlaying, onStepChange, onComple
 
   const currentStepData = steps[currentStep] || { array, variables: {}, comparison: null };
 
+  const isSortedComplete = steps.length > 0 && currentStep === steps.length - 1;
+
   return (
     <div className="space-y-8">
       <div ref={containerRef} className="flex justify-center gap-2 flex-wrap">
@@ -425,6 +457,7 @@ export default function InsertionSort({ array, isPlaying, onStepChange, onComple
               isPivot={currentStepData.keyIndex === index && (currentStepData.keyMovingToPosition !== undefined || currentStepData.shiftingAndInserting)}
               isFound={currentStepData.shiftingAndInserting && currentStepData.insertedIndex === index}
               isSwapping={currentStepData.shiftingAndInserting && currentStepData.shiftStart !== undefined && currentStepData.shiftEnd !== undefined && index >= currentStepData.shiftStart && index <= currentStepData.shiftEnd && index !== currentStepData.keyIndex}
+              isSortedComplete={isSortedComplete}
             />
           </div>
         ))}
