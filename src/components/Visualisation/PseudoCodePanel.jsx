@@ -289,6 +289,17 @@ export default function PseudoCodePanel({ algorithm, currentStep }) {
                   else if (currentStep.description?.startsWith('Starting Bubble Sort')) highlight = index === 0;
                   else if (currentStep.description?.startsWith('Bubble Sort Complete!')) highlight = index === 9;
                 }
+                if (algorithm && algorithm.id === 'selection' && currentStep) {
+                  if (currentStep.description?.startsWith('Finding minimum element')) highlight = index === 2;
+                  else if (currentStep.description?.startsWith('Finding minimum element')) highlight = index === 3;
+                  else if (currentStep.description?.startsWith('Comparing element')) {
+                    if (index === 4 || index === 5) highlight = true;
+                  }
+                  else if (currentStep.description?.startsWith('Found new minimum')) highlight = index === 6;
+                  else if (currentStep.swapped) highlight = index === 9;
+                  else if (currentStep.description?.startsWith('Starting Selection Sort')) highlight = index === 0;
+                  else if (currentStep.description?.startsWith('Selection Sort Complete!')) highlight = index === code.length - 1;
+                }
                 return (
                   <div
                     key={index}
