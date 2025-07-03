@@ -268,6 +268,8 @@ export default function PseudoCodePanel({ algorithm, currentStep }) {
                   else if (currentStep.comparison === 'Match found!') highlight = index === 3;
                   else if (currentStep.comparison === 'Element not found') highlight = index === 6;
                   else if (currentStep.description?.startsWith('Starting Linear Search')) highlight = index === 0;
+                  else if (currentStep.description?.startsWith('Linear Search Complete!') || currentStep.notFound || currentStep.found || currentStep.description?.includes('not found in array')) highlight = index === code.length - 1;
+                  else if (!currentStep || Object.keys(currentStep).length === 0) highlight = index === 0;
                 }
                 if (algorithm && algorithm.id === 'binary' && currentStep) {
                   if (currentStep.description?.startsWith('Starting Binary Search')) highlight = index === 0;
@@ -276,7 +278,8 @@ export default function PseudoCodePanel({ algorithm, currentStep }) {
                   else if (currentStep.description?.includes('Found') || currentStep.comparison === 'Match found!') highlight = index === 6;
                   else if (currentStep.description?.includes('search right half') || (currentStep.comparison && currentStep.comparison.includes('eliminate left half'))) highlight = index === 7 || index === 8;
                   else if (currentStep.description?.includes('search left half') || (currentStep.comparison && currentStep.comparison.includes('eliminate right half'))) highlight = index === 9 || index === 10;
-                  else if (currentStep.comparison === 'Element not found - search space exhausted' || currentStep.description?.includes('not found in array')) highlight = index === 13;
+                  else if (currentStep.comparison === 'Element not found - search space exhausted' || currentStep.description?.includes('not found in array') || currentStep.description?.startsWith('Binary Search Complete!') || currentStep.notFound || currentStep.found) highlight = index === code.length - 1;
+                  else if (!currentStep || Object.keys(currentStep).length === 0) highlight = index === 0;
                 }
                 if (algorithm && algorithm.id === 'bubble' && currentStep) {
                   if (currentStep.description?.startsWith('Starting i loop iteration')) highlight = index === 2;
@@ -287,18 +290,19 @@ export default function PseudoCodePanel({ algorithm, currentStep }) {
                     highlight = index === 5;
                   }
                   else if (currentStep.description?.startsWith('Starting Bubble Sort')) highlight = index === 0;
-                  else if (currentStep.description?.startsWith('Bubble Sort Complete!')) highlight = index === 9;
+                  else if (currentStep.description?.startsWith('Bubble Sort Complete!')) highlight = index === code.length - 1;
+                  else if (!currentStep || Object.keys(currentStep).length === 0) highlight = index === 0;
                 }
                 if (algorithm && algorithm.id === 'selection' && currentStep) {
                   if (currentStep.description?.startsWith('Finding minimum element')) highlight = index === 2;
-                  else if (currentStep.description?.startsWith('Finding minimum element')) highlight = index === 3;
                   else if (currentStep.description?.startsWith('Comparing element')) {
                     if (index === 4 || index === 5) highlight = true;
                   }
                   else if (currentStep.description?.startsWith('Found new minimum')) highlight = index === 6;
                   else if (currentStep.swapped) highlight = index === 9;
                   else if (currentStep.description?.startsWith('Starting Selection Sort')) highlight = index === 0;
-                  else if (currentStep.description?.startsWith('Selection Sort Complete!')) highlight = index === code.length - 1;
+                  else if (currentStep.description?.startsWith('Selection Sort Complete!') || currentStep.isFinalGreenStep) highlight = index === code.length - 1;
+                  else if (!currentStep || Object.keys(currentStep).length === 0) highlight = index === 0;
                 }
                 if (algorithm && algorithm.id === 'insertion' && currentStep) {
                   if (currentStep.description?.startsWith('Extracting element')) {
@@ -310,13 +314,14 @@ export default function PseudoCodePanel({ algorithm, currentStep }) {
                   else if (currentStep.shiftingAndInserting) highlight = index === 7;
                   else if (currentStep.insertionComplete) highlight = index === 8;
                   else if (currentStep.description?.startsWith('Starting Insertion Sort')) highlight = index === 0;
-                  else if (currentStep.description?.startsWith('Insertion Sort Complete!')) highlight = index === code.length - 1;
+                  else if (currentStep.description?.startsWith('Insertion Sort Complete!') || currentStep.completed) highlight = index === code.length - 1;
+                  else if (!currentStep || Object.keys(currentStep).length === 0) highlight = index === 0;
                 }
                 if (algorithm && algorithm.id === 'quick' && currentStep) {
                   if (currentStep.description?.startsWith('Starting Quick Sort')) {
                     highlight = index === 0;
                   } else if (currentStep.description?.startsWith('Partitioning')) {
-                    highlight = index === 2;
+                    if (index === 0 || index === 2) highlight = true;
                   } else if (currentStep.comparing) {
                     if (index === 8 || index === 9) highlight = true;
                   } else if (currentStep.swapped) {
@@ -342,16 +347,16 @@ export default function PseudoCodePanel({ algorithm, currentStep }) {
                     if (index === 13 || index === 14) highlight = true;
                   } else if (currentStep.description?.startsWith('procedure mergeSort')) {
                     highlight = index === 0;
-                  } else if (currentStep.description?.startsWith('Merge Sort Complete!')) {
+                  } else if (currentStep.description?.startsWith('Merge Sort Complete!') || currentStep.completed) {
                     highlight = index === code.length - 1;
-                  } else {
+                  } else if (!currentStep || Object.keys(currentStep).length === 0) {
                     highlight = index === 0;
                   }
                 }
                 return (
                   <div
                     key={index}
-                    className={`py-0.5 px-1 rounded transition-colors flex items-center ${highlight ? 'bg-purple-300/30' : ''}`}
+                    className={`py-0.5 px-1 transition-colors flex items-center ${highlight ? 'bg-purple-300/15' : ''}`}
                   >
                     <span className="text-gray-500 mr-2 select-none" style={{minWidth: 24, textAlign: 'right'}}>
                       {(index + 1).toString().padStart(2, ' ')}.
