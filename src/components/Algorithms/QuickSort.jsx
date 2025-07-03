@@ -46,10 +46,42 @@ export default function QuickSort({ array, isPlaying, onStepChange, onComplete }
       timelineRef.current.kill();
       timelineRef.current = null;
     }
+    steps.push({
+      array: [...workingArray],
+      left: 0,
+      right: workingArray.length - 1,
+      description: 'Starting Quick Sort',
+      variables: { left: 0, right: workingArray.length - 1 },
+      starting: true,
+    });
     const quickSort = (arr, left, right, depth = 0) => {
+      steps.push({
+        array: [...arr],
+        left,
+        right,
+        description: 'Checking base case: is left < right?',
+        variables: { left, right },
+        baseCaseCheck: true,
+      });
       if (left < right) {
         const pivotIndex = partition(arr, left, right, steps, depth);
+        steps.push({
+          array: [...arr],
+          left,
+          right: pivotIndex - 1,
+          description: 'Making recursive call left: quickSort(arr, left, pivotIndex - 1)',
+          variables: { left, right: pivotIndex - 1 },
+          recursiveCallLeft: true,
+        });
         quickSort(arr, left, pivotIndex - 1, depth + 1);
+        steps.push({
+          array: [...arr],
+          left: pivotIndex + 1,
+          right,
+          description: 'Making recursive call right: quickSort(arr, pivotIndex + 1, right)',
+          variables: { left: pivotIndex + 1, right },
+          recursiveCallRight: true,
+        });
         quickSort(arr, pivotIndex + 1, right, depth + 1);
       } else if (left === right) {
         steps.push({
@@ -63,13 +95,13 @@ export default function QuickSort({ array, isPlaying, onStepChange, onComplete }
       }
     };
     quickSort(workingArray, 0, workingArray.length - 1);
-  steps.push({
-  array: [...workingArray],
-  description: 'Quick Sort Complete!',
-  completed: true,
-  finalGreenAnimation: true,
-  variables: { n: workingArray.length },
-});
+    steps.push({
+      array: [...workingArray],
+      description: 'Quick Sort Complete!',
+      completed: true,
+      finalGreenAnimation: true,
+      variables: { n: workingArray.length },
+    });
 
     setSteps(steps);
   };
@@ -210,37 +242,35 @@ export default function QuickSort({ array, isPlaying, onStepChange, onComplete }
   };
 
   const goToStep = (step) => {
-  timelineRef.current?.kill();
-  setIsAnimating(false);
-  isPausedRef.current = false;
+    timelineRef.current?.kill();
+    setIsAnimating(false);
+    isPausedRef.current = false;
 
-  const newStep = Math.max(0, Math.min(step, steps.length - 1));
-  setCurrentStep(newStep);
+    const newStep = Math.max(0, Math.min(step, steps.length - 1));
+    setCurrentStep(newStep);
 
-  setTimeout(() => {
-    resetAllBoxScales();
+    setTimeout(() => {
+      resetAllBoxScales();
 
-    const allBoxes = containerRef.current?.querySelectorAll('[id^="i-"]');
-    const stepData = steps[newStep];
+      const allBoxes = containerRef.current?.querySelectorAll('[id^="i-"]');
+      const stepData = steps[newStep];
 
-    if (!stepData?.finalGreenAnimation) {
-      // Remove green and reset color
-      allBoxes?.forEach((box) => {
-        gsap.killTweensOf(box); 
-        gsap.set(box, {
-          clearProps: 'backgroundColor',
-          backgroundColor: 'transparent',
+      if (!stepData?.finalGreenAnimation) {
+        // Remove green and reset color
+        allBoxes?.forEach((box) => {
+          gsap.killTweensOf(box); 
+          gsap.set(box, {
+            clearProps: 'backgroundColor',
+            backgroundColor: 'transparent',
+          });
         });
-      });
-    } else {
-
-      allBoxes?.forEach((box) => {
-        gsap.set(box, { backgroundColor: '#16a34a' });
-      });
-    }
-  }, 50);
-};
-
+      } else {
+        allBoxes?.forEach((box) => {
+          gsap.set(box, { backgroundColor: '#16a34a' });
+        });
+      }
+    }, 50);
+  };
 
   const currentStepData = steps[currentStep] || { array, variables: {}, comparison: null };
 

@@ -321,32 +321,41 @@ export default function PseudoCodePanel({ algorithm, currentStep }) {
                   if (currentStep.description?.startsWith('Starting Quick Sort')) {
                     highlight = index === 0;
                   } else if (currentStep.description?.startsWith('Partitioning')) {
-                    if (index === 0 || index === 2) highlight = true;
+                    if (index === 7 || index === 8) highlight = true; // partition procedure start
+                  } else if (currentStep.description?.includes('base case')) {
+                    if (index === 1) highlight = true; // if left < right then
+                  } else if (currentStep.description?.includes('recursive call left')) {
+                    if (index === 3) highlight = true; // quickSort(arr, left, pivotIndex - 1)
+                  } else if (currentStep.description?.includes('recursive call right')) {
+                    if (index === 4) highlight = true; // quickSort(arr, pivotIndex + 1, right)
                   } else if (currentStep.comparing) {
-                    if (index === 8 || index === 9) highlight = true;
+                    if (index === 10 || index === 11) highlight = true; // for loop and if arr[j] < pivot
                   } else if (currentStep.swapped) {
-                    if (index === 11) highlight = true;
-                  } else if (currentStep.pivotPlaced) {
-                    if (index === 14) highlight = true;
+                    if (index === 13) highlight = true; // swap arr[i] and arr[j]
+                  } else if (
+                    currentStep.pivotPlaced ||
+                    (currentStep.description && /Element at index \d+ is in correct position/.test(currentStep.description))
+                  ) {
+                    if (index === 16) highlight = true; // swap arr[i+1] and arr[right]
                   } else if (currentStep.description?.startsWith('Quick Sort Complete!')) {
                     highlight = index === code.length - 1;
-                  } else if (currentStep.sorted || (currentStep.description && currentStep.description.startsWith('Element at index'))) {
+                  } else if (currentStep.sorted) {
                     highlight = index === code.length - 1;
                   } else if (!currentStep || Object.keys(currentStep).length === 0) {
                     highlight = index === 0;
                   }
                 }
                 if (algorithm && algorithm.id === 'merge' && currentStep) {
-                  if (currentStep.splitting) {
-                    if ([0, 1, 2, 3, 4].includes(index)) highlight = true;
-                  } else if (currentStep.merging) {
-                    if ([5, 8, 11, 12].includes(index)) highlight = true;
-                  } else if (currentStep.comparing) {
-                    if (index === 13) highlight = true;
-                  } else if (currentStep.fromLeft || currentStep.fromRight) {
-                    if (index === 13 || index === 14) highlight = true;
-                  } else if (currentStep.description?.startsWith('procedure mergeSort')) {
+                  if (currentStep.description?.startsWith('Starting Merge Sort')) {
                     highlight = index === 0;
+                  } else if (currentStep.description?.includes('Splitting subarray')) {
+                    if ([1, 2, 3, 4].includes(index)) highlight = true;
+                  } else if (currentStep.description?.includes('Merging subarrays')) {
+                    if (index === 5 || index === 6) highlight = true;
+                  } else if (currentStep.description?.includes('Comparing')) {
+                    if (index === 13) highlight = true;
+                  } else if (currentStep.description?.includes('Placed')) {
+                    if (index === 14) highlight = true;
                   } else if (currentStep.description?.startsWith('Merge Sort Complete!') || currentStep.completed) {
                     highlight = index === code.length - 1;
                   } else if (!currentStep || Object.keys(currentStep).length === 0) {

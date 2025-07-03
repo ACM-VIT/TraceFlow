@@ -45,6 +45,14 @@ export default function MergeSort({ array, isPlaying, onStepChange, onComplete }
       timelineRef.current.kill();
       timelineRef.current = null;
     }
+    steps.push({
+      array: [...workingArray],
+      l: 0,
+      r: workingArray.length - 1,
+      description: 'Starting Merge Sort',
+      variables: { l: 0, r: workingArray.length - 1 },
+      starting: true,
+    });
     const mergeSort = (arr, l, r) => {
       if (l < r) {
         const m = Math.floor((l + r) / 2);
