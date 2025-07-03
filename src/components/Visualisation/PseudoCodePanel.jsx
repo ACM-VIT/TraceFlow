@@ -313,9 +313,23 @@ export default function PseudoCodePanel({ algorithm, currentStep }) {
                   else if (currentStep.description?.startsWith('Insertion Sort Complete!')) highlight = index === code.length - 1;
                 }
                 if (algorithm && algorithm.id === 'quick' && currentStep) {
-                  if (currentStep.description?.startsWith('Starting Quick Sort')) highlight = index === 0;
-                  else if (currentStep.description?.startsWith('Partitioning')) highlight = index === 2;
-                  else if (currentStep.description?.startsWith('Quick Sort Complete!')) highlight = index === code.length - 1;
+                  if (currentStep.description?.startsWith('Starting Quick Sort')) {
+                    highlight = index === 0;
+                  } else if (currentStep.description?.startsWith('Partitioning')) {
+                    highlight = index === 2;
+                  } else if (currentStep.comparing) {
+                    if (index === 8 || index === 9) highlight = true;
+                  } else if (currentStep.swapped) {
+                    if (index === 11) highlight = true;
+                  } else if (currentStep.pivotPlaced) {
+                    if (index === 14) highlight = true;
+                  } else if (currentStep.description?.startsWith('Quick Sort Complete!')) {
+                    highlight = index === code.length - 1;
+                  } else if (currentStep.sorted || (currentStep.description && currentStep.description.startsWith('Element at index'))) {
+                    highlight = index === code.length - 1;
+                  } else if (!currentStep || Object.keys(currentStep).length === 0) {
+                    highlight = index === 0;
+                  }
                 }
                 if (algorithm && algorithm.id === 'merge' && currentStep) {
                   if (currentStep.splitting) {
@@ -331,7 +345,6 @@ export default function PseudoCodePanel({ algorithm, currentStep }) {
                   } else if (currentStep.description?.startsWith('Merge Sort Complete!')) {
                     highlight = index === code.length - 1;
                   } else {
-                    // Default: highlight main procedure line
                     highlight = index === 0;
                   }
                 }
