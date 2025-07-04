@@ -259,20 +259,127 @@ export default function PseudoCodePanel({ algorithm, currentStep }) {
         {!isMinimized && (
           <div className="flex-1 p-4 scrollbar-hide overflow-y-auto">
             <pre className="bg-gray-900/50 backdrop-blur-sm rounded-lg p-3 font-mono text-xs h-full whitespace-pre-wrap break-words scrollbar-hide overflow-x-auto">
-              {code.map((line, index) => (
-                <div
-                  key={index}
-                  className={`py-0.5 px-1 rounded transition-colors ${index === 0 || index === code.length - 1
-                    ? 'text-purple-400'
-                    : 'text-gray-300'
-                    }`}
-                >
-                  <span className="text-gray-500 mr-2 select-none">
-                    {(index + 1).toString().padStart(2, ' ')}.
-                  </span>
-                  {line}
-                </div>
-              ))}
+              {code.map((line, index) => {
+                let highlight = false;
+                if (algorithm && algorithm.id === 'linear' && currentStep) {
+                  if (currentStep.description?.startsWith('Iterating index')) highlight = index === 1;
+                  else if (currentStep.description?.startsWith('Checking element')) highlight = index === 2;
+                  else if (currentStep.found && currentStep.description?.includes('Found')) highlight = index === 3;
+                  else if (currentStep.comparison === 'Match found!') highlight = index === 3;
+                  else if (currentStep.comparison === 'Element not found') highlight = index === 6;
+                  else if (currentStep.description?.startsWith('Starting Linear Search')) highlight = index === 0;
+                  else if (currentStep.description?.startsWith('Linear Search Complete!') || currentStep.notFound || currentStep.found || currentStep.description?.includes('not found in array')) highlight = index === code.length - 1;
+                  else if (!currentStep || Object.keys(currentStep).length === 0) highlight = index === 0;
+                }
+                if (algorithm && algorithm.id === 'binary' && currentStep) {
+                  if (currentStep.description?.startsWith('Starting Binary Search')) highlight = index === 0;
+                  else if (currentStep.description?.startsWith('Setting search range')) highlight = index === 3;
+                  else if (currentStep.description?.startsWith('Comparing')) highlight = index === 5;
+                  else if (currentStep.description?.includes('Found') || currentStep.comparison === 'Match found!') highlight = index === 6;
+                  else if (currentStep.description?.includes('search right half') || (currentStep.comparison && currentStep.comparison.includes('eliminate left half'))) highlight = index === 7 || index === 8;
+                  else if (currentStep.description?.includes('search left half') || (currentStep.comparison && currentStep.comparison.includes('eliminate right half'))) highlight = index === 9 || index === 10;
+                  else if (currentStep.comparison === 'Element not found - search space exhausted' || currentStep.description?.includes('not found in array') || currentStep.description?.startsWith('Binary Search Complete!') || currentStep.notFound || currentStep.found) highlight = index === code.length - 1;
+                  else if (!currentStep || Object.keys(currentStep).length === 0) highlight = index === 0;
+                }
+                if (algorithm && algorithm.id === 'bubble' && currentStep) {
+                  if (currentStep.description?.startsWith('Starting i loop iteration')) highlight = index === 2;
+                  else if (currentStep.description?.startsWith('Comparing elements')) {
+                    if (index === 3 || index === 4) highlight = true;
+                  }
+                  else if (currentStep.swapped) {
+                    highlight = index === 5;
+                  }
+                  else if (currentStep.description?.startsWith('Starting Bubble Sort')) highlight = index === 0;
+                  else if (currentStep.description?.startsWith('Bubble Sort Complete!')) highlight = index === code.length - 1;
+                  else if (!currentStep || Object.keys(currentStep).length === 0) highlight = index === 0;
+                }
+                if (algorithm && algorithm.id === 'selection' && currentStep) {
+                  if (currentStep.description?.startsWith('Finding minimum element')) highlight = index === 2;
+                  else if (currentStep.description?.startsWith('Comparing element')) {
+                    if (index === 4 || index === 5) highlight = true;
+                  }
+                  else if (currentStep.description?.startsWith('Found new minimum')) highlight = index === 6;
+                  else if (currentStep.swapped) highlight = index === 9;
+                  else if (currentStep.description?.startsWith('Starting Selection Sort')) highlight = index === 0;
+                  else if (currentStep.description?.startsWith('Selection Sort Complete!') || currentStep.isFinalGreenStep) highlight = index === code.length - 1;
+                  else if (!currentStep || Object.keys(currentStep).length === 0) highlight = index === 0;
+                }
+                if (algorithm && algorithm.id === 'insertion' && currentStep) {
+                  if (currentStep.description?.startsWith('Extracting element')) {
+                    if (index === 2 || index === 3 || index === 4) highlight = true;
+                  }
+                  else if (currentStep.description?.startsWith('Comparing')) {
+                    if (index === 5 || index === 6) highlight = true;
+                  }
+                  else if (currentStep.shiftingAndInserting) highlight = index === 7;
+                  else if (currentStep.insertionComplete) highlight = index === 8;
+                  else if (currentStep.description?.startsWith('Starting Insertion Sort')) highlight = index === 0;
+                  else if (currentStep.description?.startsWith('Insertion Sort Complete!') || currentStep.completed) highlight = index === code.length - 1;
+                  else if (!currentStep || Object.keys(currentStep).length === 0) highlight = index === 0;
+                }
+                if (algorithm && algorithm.id === 'quick' && currentStep) {
+                  if (currentStep.description?.startsWith('Starting Quick Sort')) {
+                    highlight = index === 0;
+                  } else if (currentStep.description?.startsWith('Partitioning')) {
+                    if (index === 7 || index === 8) highlight = true; // partition procedure start
+                  } else if (currentStep.description?.includes('base case')) {
+                    if (index === 1) highlight = true; // if left < right then
+                  } else if (currentStep.description?.includes('recursive call left')) {
+                    if (index === 3) highlight = true; // quickSort(arr, left, pivotIndex - 1)
+                  } else if (currentStep.description?.includes('recursive call right')) {
+                    if (index === 4) highlight = true; // quickSort(arr, pivotIndex + 1, right)
+                  } else if (currentStep.comparing) {
+                    if (index === 10 || index === 11) highlight = true; // for loop and if arr[j] < pivot
+                  } else if (currentStep.swapped) {
+                    if (index === 13) highlight = true; // swap arr[i] and arr[j]
+                  } else if (
+                    currentStep.pivotPlaced ||
+                    (currentStep.description && /Element at index \d+ is in correct position/.test(currentStep.description))
+                  ) {
+                    if (index === 16) highlight = true; // swap arr[i+1] and arr[right]
+                  } else if (currentStep.description?.startsWith('Quick Sort Complete!')) {
+                    highlight = index === code.length - 1;
+                  } else if (currentStep.sorted) {
+                    highlight = index === code.length - 1;
+                  } else if (!currentStep || Object.keys(currentStep).length === 0) {
+                    highlight = index === 0;
+                  }
+                }
+                if (algorithm && algorithm.id === 'merge' && currentStep) {
+                  if (currentStep.description?.startsWith('Starting Merge Sort')) {
+                    highlight = index === 0;
+                  } else if (currentStep.description?.includes('Splitting subarray')) {
+                    if ([1, 2, 3, 4].includes(index)) highlight = true;
+                  } else if (currentStep.description?.includes('Merging subarrays')) {
+                    if (index === 5 || index === 6) highlight = true;
+                  } else if (currentStep.description?.includes('Comparing')) {
+                    if (index === 13) highlight = true;
+                  } else if (currentStep.description?.includes('Placed')) {
+                    if (index === 14) highlight = true;
+                  } else if (currentStep.description?.startsWith('Merge Sort Complete!') || currentStep.completed) {
+                    highlight = index === code.length - 1;
+                  } else if (!currentStep || Object.keys(currentStep).length === 0) {
+                    highlight = index === 0;
+                  }
+                }
+                return (
+                  <div
+                    key={index}
+                    className={`py-0.5 px-1 transition-colors flex items-center ${highlight ? 'bg-purple-300/15' : ''}`}
+                  >
+                    <span className="text-gray-500 mr-2 select-none" style={{minWidth: 24, textAlign: 'right'}}>
+                      {(index + 1).toString().padStart(2, ' ')}.
+                    </span>
+                    <span className={
+                      index === 0 || index === code.length - 1
+                        ? 'text-purple-400'
+                        : 'text-gray-300'
+                    }>
+                      {line}
+                    </span>
+                  </div>
+                );
+              })}
             </pre>
           </div>
         )}

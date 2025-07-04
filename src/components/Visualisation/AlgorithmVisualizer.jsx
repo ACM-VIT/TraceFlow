@@ -143,6 +143,7 @@ export default function AlgorithmVisualizer() {
               />
               <PseudoCodePanel 
                 algorithm={selectedAlgorithm}
+                currentStep={currentStepData}
               />
             </div>
           </div>

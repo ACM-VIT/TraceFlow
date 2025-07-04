@@ -63,6 +63,15 @@ export default function LinearSearch({ array, searchValue, isPlaying, onStepChan
     });
 
     for (let i = 0; i < array.length; i++) {
+      // Step for the for loop (iteration)
+      steps.push({
+        array: [...array],
+        activeIndex: i,
+        description: `Iterating index ${i}`,
+        variables: { i, target, length: array.length },
+        comparison: null
+      });
+      // Step for the if statement (comparison)
       steps.push({
         array: [...array],
         activeIndex: i,
@@ -71,7 +80,6 @@ export default function LinearSearch({ array, searchValue, isPlaying, onStepChan
         comparison: `${array[i]} == ${target} ?`,
         found: array[i] === target
       });
-
       if (array[i] === target) {
         steps.push({
           array: [...array],

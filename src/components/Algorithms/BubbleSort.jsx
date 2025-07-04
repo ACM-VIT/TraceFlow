@@ -64,6 +64,13 @@ export default function BubbleSort({ array, isPlaying, onStepChange, onComplete 
     });
 
     for (let i = 0; i < n - 1; i++) {
+      // Add a step for the i loop iteration
+      steps.push({
+        array: [...workingArray],
+        description: `Starting i loop iteration ${i}`,
+        variables: { i, n },
+        comparison: null
+      });
       for (let j = 0; j < n - i - 1; j++) {
         steps.push({
           array: [...workingArray],
