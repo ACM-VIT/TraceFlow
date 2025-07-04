@@ -139,13 +139,6 @@ export default function VisualizationArea({ array, algorithm, searchValue, isPla
     return '700px'; 
   };
 
-  const getMinWidth = () => {
-    if (isFullscreen) {
-      return '90vw';
-    }
-    return '55vw';
-  };
-
   return (
     <div
       ref={cardRef}
