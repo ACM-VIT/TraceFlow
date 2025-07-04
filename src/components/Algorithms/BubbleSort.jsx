@@ -141,6 +141,36 @@ export default function BubbleSort({ array, isPlaying, onStepChange, onComplete 
       onComplete: () => {
         setIsAnimating(false);
         isPausedRef.current = false;
+        // Final celebration animation: scale up all boxes and container
+        const allBoxes = containerRef.current?.querySelectorAll('[data-index] > div:last-child');
+        if (allBoxes && allBoxes.length > 0) {
+          allBoxes.forEach((box) => {
+            gsap.to(box, {
+              scale: 1.15,
+              duration: 0.05,
+              ease: 'back.out(2)'
+            });
+            gsap.to(box, {
+              scale: 1,
+              duration: 0.1,
+              ease: 'power2.out',
+              delay: 0.05
+            });
+          });
+        }
+        if (containerRef.current) {
+          gsap.to(containerRef.current, {
+            scale: 1.05,
+            duration: 0.3,
+            ease: 'back.out(1.7)'
+          });
+          gsap.to(containerRef.current, {
+            scale: 1,
+            duration: 0.3,
+            ease: 'power2.out',
+            delay: 0.3
+          });
+        }
         if (onComplete) onComplete();
       }
     });
@@ -230,6 +260,7 @@ export default function BubbleSort({ array, isPlaying, onStepChange, onComplete 
   };
 
   const currentStepData = steps[currentStep] || { array, variables: {}, comparison: null };
+  const isSortedComplete = steps.length > 0 && currentStep === steps.length - 1;
 
   return (
     <div className="space-y-6">
@@ -244,6 +275,7 @@ export default function BubbleSort({ array, isPlaying, onStepChange, onComplete 
               isActive={currentStepData.activeIndex === index}
               isComparing={currentStepData.comparingIndex === index}
               isSwapping={currentStepData.swapped && (currentStepData.activeIndex === index || currentStepData.comparingIndex === index)}
+              isSortedComplete={isSortedComplete}
             />
           </div>
         ))}
