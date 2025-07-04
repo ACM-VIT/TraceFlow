@@ -266,11 +266,21 @@ export default function ExplanationPanel({ algorithm, currentStepData, searchVal
                       <span className="text-white font-mono text-xs">[{currentStepData.array.join(', ')}]</span>
                     </div>
 
-                    {currentStepData.variables && Object.entries(currentStepData.variables).map(([key, value]) => (
-                      <div key={key} className="flex justify-between items-center">
-                        <span className="text-gray-400 text-xs">{key}:</span>
-                        <span className="text-white font-mono text-xs">{value !== null ? value : 'null'}</span>
+                    {/* Show j value and value at j if present */}
+                    {currentStepData.variables && currentStepData.variables.j !== undefined && (
+                      <div className="flex justify-between items-center">
+                        <span className="text-gray-400 text-xs">j (comparing index):</span>
+                        <span className="text-white font-mono text-xs">{currentStepData.variables.j} {typeof currentStepData.variables.j === 'number' && Array.isArray(currentStepData.array) && currentStepData.variables.j >= 0 && currentStepData.variables.j < currentStepData.array.length ? `(value: ${currentStepData.array[currentStepData.variables.j]})` : ''}</span>
                       </div>
+                    )}
+
+                    {currentStepData.variables && Object.entries(currentStepData.variables).map(([key, value]) => (
+                      key !== 'j' && (
+                        <div key={key} className="flex justify-between items-center">
+                          <span className="text-gray-400 text-xs">{key}:</span>
+                          <span className="text-white font-mono text-xs">{value !== null ? value : 'null'}</span>
+                        </div>
+                      )
                     ))}
 
                     {currentStepData.comparison && (
