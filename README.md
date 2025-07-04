@@ -166,6 +166,13 @@ To run the site locally, follow these steps:
         <sub><b>Pakhi Agrawal</b></sub>
       </a>
     </td>
+    <td align="center">
+      <a href="https://github.com/samaym27">
+        <img src="https://github.com/samaym27.png" width="50" height="50" style="border: 2px solid #AB47BC; border-radius: 50%;">
+        <br>
+        <sub><b>Samay Mundra</b></sub>
+      </a>
+    </td>
   </tr>
   <tr>
     <td align="center">

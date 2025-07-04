@@ -45,6 +45,14 @@ export default function MergeSort({ array, isPlaying, onStepChange, onComplete }
       timelineRef.current.kill();
       timelineRef.current = null;
     }
+    steps.push({
+      array: [...workingArray],
+      l: 0,
+      r: workingArray.length - 1,
+      description: 'Starting Merge Sort',
+      variables: { l: 0, r: workingArray.length - 1 },
+      starting: true,
+    });
     const mergeSort = (arr, l, r) => {
       if (l < r) {
         const m = Math.floor((l + r) / 2);
@@ -161,6 +169,7 @@ export default function MergeSort({ array, isPlaying, onStepChange, onComplete }
       description: 'Merge Sort Complete!',
       completed: true,
       variables: { n: workingArray.length },
+      isFinalGreenStep: true
     });
     setSteps(steps);
   };
@@ -187,6 +196,31 @@ export default function MergeSort({ array, isPlaying, onStepChange, onComplete }
       onComplete: () => {
         setIsAnimating(false);
         isPausedRef.current = false;
+        const allBoxes = containerRef.current?.querySelectorAll('[data-index] > div:last-child');
+        allBoxes?.forEach((box) => {
+          gsap.to(box, {
+            scale: 1.15,
+            duration: 0.05,
+            ease: 'back.out(2)'
+          });
+          gsap.to(box, {
+            scale: 1,
+            duration: 0.1,
+            ease: 'power2.out',
+            delay: 0.05
+          });
+        });
+        gsap.to(containerRef.current, {
+          scale: 1.05,
+          duration: 0.3,
+          ease: 'back.out(1.7)'
+        });
+        gsap.to(containerRef.current, {
+          scale: 1,
+          duration: 0.3,
+          ease: 'power2.out',
+          delay: 0.3
+        });
         onComplete?.();
       }
     });
@@ -223,6 +257,7 @@ export default function MergeSort({ array, isPlaying, onStepChange, onComplete }
   };
 
   const currentStepData = steps[currentStep] || { array, variables: {}, comparison: null };
+  const isSortedComplete = steps.length > 0 && currentStep === steps.length - 1 && steps[steps.length - 1]?.isFinalGreenStep === true;
 
   return (
     <div className="space-y-6">
@@ -243,6 +278,7 @@ export default function MergeSort({ array, isPlaying, onStepChange, onComplete }
                 isSwapping={currentStepData.mergedIdx === index}
                 isLeft={isLeft}
                 isRight={isRight}
+                isSortedComplete={isSortedComplete}
               />
             </div>
           );

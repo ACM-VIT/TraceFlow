@@ -10,6 +10,10 @@ import MergeSort from '../Algorithms/MergeSort';
 
 export default function VisualizationArea({ array, algorithm, searchValue, isPlaying, onPlayStateChange, onStepChange, onFullscreenChange, isFullscreen }) {
   const [currentStepData, setCurrentStepData] = useState(null);
+  const [animationSpeed, setAnimationSpeed] = useState(1);
+  const [canChangeSpeed, setCanChangeSpeed] = useState(true);
+  const [isCompleted, setIsCompleted] = useState(false);
+  const [restartKey, setRestartKey] = useState(0);
   const cardRef = useRef(null);
 
   useEffect(() => {
@@ -58,6 +62,11 @@ export default function VisualizationArea({ array, algorithm, searchValue, isPla
     };
   }, []);
 
+  useEffect(() => {
+    setIsCompleted(false);
+    setRestartKey((k) => k + 1);
+  }, [algorithm, array]);
+
   const handleStepChange = (stepData) => {
     setCurrentStepData(stepData);
     if (onStepChange) {
@@ -67,9 +76,15 @@ export default function VisualizationArea({ array, algorithm, searchValue, isPla
 
   const handleComplete = () => {
     onPlayStateChange(false);
+    setIsCompleted(true);
+  };
+
+  const handleManualStep = () => {
+    if (!isPlaying) setCanChangeSpeed(true);
   };
 
   const handlePlay = () => {
+    if (!isPlaying) setCanChangeSpeed(false);
     onPlayStateChange(!isPlaying);
   };
 
@@ -78,6 +93,26 @@ export default function VisualizationArea({ array, algorithm, searchValue, isPla
     if (onFullscreenChange) {
       onFullscreenChange(newFullscreenState);
     }
+  };
+
+  const handleTimelineStateChange = (timelineActive) => {
+    setCanChangeSpeed(!timelineActive);
+  };
+
+  const handleAlgorithmSelect = (algorithm) => {
+    setCanChangeSpeed(!isPlaying);
+  };
+
+  const handleSearchValueChange = (value) => {
+    setCanChangeSpeed(!isPlaying);
+  };
+
+  const handleRestart = () => {
+    setRestartKey((k) => k + 1);
+    setIsCompleted(false);
+    setCurrentStepData(null);
+    setAnimationSpeed(1);
+    onPlayStateChange(true);
   };
 
   const renderAlgorithm = () => {
@@ -99,24 +134,27 @@ export default function VisualizationArea({ array, algorithm, searchValue, isPla
       array,
       isPlaying,
       onStepChange: handleStepChange,
-      onComplete: handleComplete
+      onComplete: handleComplete,
+      speed: animationSpeed,
+      onTimelineStateChange: handleTimelineStateChange,
+      onManualStep: handleManualStep,
     };
 
     switch (algorithm.id) {
       case 'bubble':
-        return <BubbleSort {...commonProps} />;
+        return <BubbleSort key={restartKey} {...commonProps} />;
       case 'selection':
-        return <SelectionSort {...commonProps} />;
+        return <SelectionSort key={restartKey} {...commonProps} />;
       case 'merge':
-        return <MergeSort {...commonProps} />;
+        return <MergeSort key={restartKey} {...commonProps} />;
       case 'quick':
-        return <QuickSort {...commonProps} />;
+        return <QuickSort key={restartKey} {...commonProps} />;
       case 'linear':
-        return <LinearSearch {...commonProps} searchValue={searchValue} />;
+        return <LinearSearch key={restartKey} {...commonProps} searchValue={searchValue} />;
       case 'binary':
-        return <BinarySearch {...commonProps} searchValue={searchValue} />;
+        return <BinarySearch key={restartKey} {...commonProps} searchValue={searchValue} />;
       case 'insertion':
-        return <InsertionSort {...commonProps} />;
+        return <InsertionSort key={restartKey} {...commonProps} />;
       default:
         return (
           <div className="text-center text-gray-400 py-20">
@@ -139,13 +177,6 @@ export default function VisualizationArea({ array, algorithm, searchValue, isPla
     return '700px'; 
   };
 
-  const getMinWidth = () => {
-    if (isFullscreen) {
-      return '90vw';
-    }
-    return '55vw';
-  };
-
   return (
     <div
       ref={cardRef}
@@ -159,23 +190,58 @@ export default function VisualizationArea({ array, algorithm, searchValue, isPla
           <h2 className="text-white text-xl font-bold">Visualisation</h2>
           <div className="flex items-center gap-4">
             {algorithm && (
-              <button
-                onClick={handlePlay}
-                className="bg-gray-500/80 backdrop-blur-sm text-white p-3 rounded-full hover:bg-gray-600/80 transition-all relative overflow-hidden group"
-              >
-                <div className="absolute inset-0 bg-gradient-to-r from-purple-400 to-blue-400 opacity-0 group-hover:opacity-20 transition-opacity duration-300"></div>
-                <span className="relative z-10">
-                  {isPlaying ? (
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-                      <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z" />
-                    </svg>
-                  ) : (
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-                      <path d="M8 5v14l11-7z" />
-                    </svg>
-                  )}
-                </span>
-              </button>
+              <>
+                {isCompleted ? (
+                  <button
+                    onClick={handleRestart}
+                    className="bg-green-500/80 backdrop-blur-sm text-white p-3 rounded-full hover:bg-green-600/80 transition-all relative overflow-hidden group"
+                    title="Restart"
+                  >
+                    <div className="absolute inset-0 bg-gradient-to-r from-green-400 to-blue-400 opacity-0 group-hover:opacity-20 transition-opacity duration-300"></div>
+                    <span className="relative z-10">
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12 5V2L7 7l5 5V8c3.31 0 6 2.69 6 6 0 1.3-.42 2.5-1.13 3.47l1.46 1.46C20.07 17.09 21 15.15 21 13c0-4.42-3.58-8-8-8z" />
+                      </svg>
+                    </span>
+                  </button>
+                ) : (
+                  <button
+                    onClick={handlePlay}
+                    className="bg-gray-500/80 backdrop-blur-sm text-white p-3 rounded-full hover:bg-gray-600/80 transition-all relative overflow-hidden group"
+                  >
+                    <div className="absolute inset-0 bg-gradient-to-r from-purple-400 to-blue-400 opacity-0 group-hover:opacity-20 transition-opacity duration-300"></div>
+                    <span className="relative z-10">
+                      {isPlaying ? (
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                          <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z" />
+                        </svg>
+                      ) : (
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                          <path d="M8 5v14l11-7z" />
+                        </svg>
+                      )}
+                    </span>
+                  </button>
+                )}
+                <div className="flex items-center ml-2">
+                  <label htmlFor="speed-toggle" className="text-gray-300 text-xs mr-1">Speed</label>
+                  <button
+                    id="speed-toggle"
+                    onClick={() => {
+                      const speeds = [1, 1.5, 2];
+                      const currentIdx = speeds.indexOf(animationSpeed);
+                      const nextIdx = (currentIdx + 1) % speeds.length;
+                      setAnimationSpeed(speeds[nextIdx]);
+                    }}
+                    className="bg-gray-500/80 backdrop-blur-sm text-white w-12 h-12 flex items-center justify-center rounded-full hover:bg-gray-600/80 transition-all relative overflow-hidden group disabled:opacity-50"
+                    disabled={!canChangeSpeed}
+                    title="Change speed"
+                  >
+                    <div className="absolute inset-0 bg-gradient-to-r from-purple-400 to-blue-400 opacity-0 group-hover:opacity-20 transition-opacity duration-300"></div>
+                    <span className="relative z-10 font-semibold select-none">{animationSpeed}x</span>
+                  </button>
+                </div>
+              </>
             )}
 
             <button
