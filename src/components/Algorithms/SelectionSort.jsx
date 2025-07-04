@@ -39,7 +39,7 @@ function ArrayBox({ value, index, isActive, isComparing, isSwapping, isMinIndex,
   );
 }
 
-export default function SelectionSort({ array, isPlaying, onStepChange, onComplete }) {
+export default function SelectionSort({ array, isPlaying, onStepChange, onComplete, speed = 1, onTimelineStateChange = () => {}, onManualStep = () => {} }) {
   const [steps, setSteps] = useState([]);
   const [currentStep, setCurrentStep] = useState(0);
   const [isAnimating, setIsAnimating] = useState(false);
@@ -80,6 +80,13 @@ export default function SelectionSort({ array, isPlaying, onStepChange, onComple
   useEffect(() => {
     resetAllBoxScales();
   }, [steps, currentStep]);
+
+  // Live update GSAP timeline speed when speed prop changes
+  useEffect(() => {
+    if (timelineRef.current) {
+      timelineRef.current.timeScale(speed);
+    }
+  }, [speed]);
 
   /**
    * Resets the scale and position (x-translation) of all array boxes
@@ -198,8 +205,7 @@ export default function SelectionSort({ array, isPlaying, onStepChange, onComple
       array: [...workingArray],
       description: 'Selection Sort Complete!',
       variables: { i: n - 1, j: n, minIndex: n - 1, n },
-      comparison: 'Array is now sorted',
-      isFinalGreenStep: true // Flag for final sorted state highlighting
+      comparison: 'Array is now sorted'
     });
 
     setSteps(steps);
@@ -207,6 +213,8 @@ export default function SelectionSort({ array, isPlaying, onStepChange, onComple
 
   /**
    * Pauses the current GSAP animation timeline.
+   * This function is called when the user clicks the pause button
+   * or when the isPlaying state changes to false.
    */
   const pauseAnimation = () => {
     if (timelineRef.current) {
@@ -217,7 +225,9 @@ export default function SelectionSort({ array, isPlaying, onStepChange, onComple
   };
 
   /**
-   * Resumes the paused GSAP animation timeline.
+   * Resumes a paused GSAP animation timeline.
+   * This function is called when the user clicks the play button
+   * and the animation was previously paused.
    */
   const resumeAnimation = () => {
     if (timelineRef.current && isPausedRef.current) {
@@ -228,196 +238,208 @@ export default function SelectionSort({ array, isPlaying, onStepChange, onComple
   };
 
   /**
-   * Starts or restarts the GSAP animation sequence based on the generated steps.
-   * Handles highlighting, comparisons, and swap animations.
+   * Creates and starts a GSAP timeline animation for the selection sort steps.
+   * This function handles the visual animation of each step, including
+   * highlighting elements, scaling animations, and step transitions.
    */
   const startGSAPAnimation = () => {
     if (!containerRef.current || steps.length === 0) return;
 
-    // Kill any existing timeline to ensure a clean start
+    // Kill any existing timeline to prevent conflicts
     if (timelineRef.current) {
       timelineRef.current.kill();
     }
 
-    // Reset all box scales and positions before starting new animation
+    // Reset all scales and positions before starting
     resetAllBoxScales();
+
     setIsAnimating(true);
     isPausedRef.current = false;
 
-    // Create a new GSAP timeline
+    onTimelineStateChange(true);
+
+    // Create GSAP timeline with completion callback
     const tl = gsap.timeline({
       onComplete: () => {
-        // Callback when the entire timeline completes
         setIsAnimating(false);
         isPausedRef.current = false;
+        onTimelineStateChange(false);
+        
+        // Final celebration animation: scale up all boxes
+        const allBoxes = containerRef.current?.querySelectorAll('[data-index] > div:last-child');
+        if (allBoxes && allBoxes.length > 0) {
+          allBoxes.forEach((box) => {
+            gsap.to(box, {
+              scale: 1.15,
+              duration: 0.05,
+              ease: 'back.out(2)'
+            });
+            gsap.to(box, {
+              scale: 1,
+              duration: 0.1,
+              ease: 'power2.out',
+              delay: 0.05
+            });
+          });
+        }
+        
         if (onComplete) onComplete();
       }
     });
 
-    timelineRef.current = tl; // Store the timeline reference
+    timelineRef.current = tl;
 
-    const startStep = currentStep; // Start animation from the current step
+    // Start from current step
+    const startStep = currentStep;
 
-    // Iterate through steps from the starting point to build the animation timeline
+    // Animate through each step starting from current step
     steps.slice(startStep).forEach((step, index) => {
-      const actualIndex = startStep + index; // The true index in the full steps array
-      const isSwapStep = step.swapped;
-      const prevStep = actualIndex > 0 ? steps[actualIndex - 1] : null;
+      const actualIndex = startStep + index;
 
-      // Call to update the current step state, which triggers ArrayBox re-renders for coloring
       tl.call(() => {
-        // For swap steps, show the state *before* the swap first, then animate, then show *after*
-        if (isSwapStep && prevStep) {
-          setCurrentStep(actualIndex - 1);
-        } else {
-          setCurrentStep(actualIndex);
-        }
+        setCurrentStep(actualIndex);
       })
-      .to({}, { duration: 0.3 }); // Small delay for state update to render
+      .to({}, { duration: 0.3 });
 
-      // Handle animations for active, comparing, and minIndex elements
       if (step.activeIndex !== undefined) {
         const activeBox = containerRef.current?.querySelector(`[data-index="${step.activeIndex}"] > div:last-child`);
-        const comparingBox = containerRef.current?.querySelector(`[data-index="${step.comparingIndex}"] > div:last-child`);
-        const minBox = containerRef.current?.querySelector(`[data-index="${step.minIndex}"] > div:last-child`);
+        const comparingBox = step.comparingIndex !== undefined ? containerRef.current?.querySelector(`[data-index="${step.comparingIndex}"] > div:last-child`) : null;
+        const minBox = step.minIndex !== undefined ? containerRef.current?.querySelector(`[data-index="${step.minIndex}"] > div:last-child`) : null;
 
-        // Highlight active, comparing, and min boxes
-        const boxesToHighlight = [];
-        if (activeBox) boxesToHighlight.push(activeBox);
-        if (comparingBox && comparingBox !== activeBox) boxesToHighlight.push(comparingBox);
-        if (minBox && minBox !== activeBox && minBox !== comparingBox) boxesToHighlight.push(minBox);
+        if (activeBox) {
+          tl.set(activeBox, { scale: 1 }, "<");
 
-        if (boxesToHighlight.length > 0) {
-          tl.set(boxesToHighlight, { scale: 1, x: 0 }, "<"); // Ensure reset before scaling
-          tl.to(boxesToHighlight, {
-            scale: 1.1,
-            duration: 0.3,
-            ease: "back.out(1.7)"
-          }, "<0.1"); // Staggered start for scale animation
+          if (step.swapped) {
+            // Swap animation
+            if (minBox) {
+              tl.to(activeBox, {
+                scale: 1.2,
+                duration: 0.2,
+                ease: "back.out(2)"
+              }, "<")
+              .to(minBox, {
+                scale: 1.2,
+                duration: 0.2,
+                ease: "back.out(2)"
+              }, "<")
+              .to(activeBox, {
+                scale: 1,
+                duration: 0.2,
+                ease: "power2.out"
+              })
+              .to(minBox, {
+                scale: 1,
+                duration: 0.2,
+                ease: "power2.out"
+              });
+            }
+          } else if (step.foundNewMin) {
+            // New minimum found animation
+            if (comparingBox) {
+              tl.to(comparingBox, {
+                scale: 1.3,
+                duration: 0.2,
+                ease: "back.out(2)"
+              }, "<")
+              .to(comparingBox, {
+                scale: 1,
+                duration: 0.2,
+                ease: "power2.out"
+              });
+            }
+          } else if (step.comparingIndex !== undefined) {
+            // Comparison animation
+            if (comparingBox) {
+              tl.to(activeBox, {
+                scale: 1.1,
+                duration: 0.2,
+                ease: "power2.out"
+              }, "<")
+              .to(comparingBox, {
+                scale: 1.1,
+                duration: 0.2,
+                ease: "power2.out"
+              }, "<")
+              .to(activeBox, {
+                scale: 1,
+                duration: 0.2,
+                ease: "power2.out"
+              })
+              .to(comparingBox, {
+                scale: 1,
+                duration: 0.2,
+                ease: "power2.out"
+              });
+            }
+          } else {
+            // General active element animation
+            tl.to(activeBox, {
+              scale: 1.1,
+              duration: 0.2,
+              ease: "power2.out"
+            }, "<")
+            .to(activeBox, {
+              scale: 1,
+              duration: 0.2,
+              ease: "power2.out"
+            });
+          }
         }
-
-        // Handle swap animation
-        if (isSwapStep && activeBox && minBox && step.activeIndex !== step.minIndex) {
-          // Calculate distance for horizontal movement
-          const activeRect = activeBox.getBoundingClientRect();
-          const minRect = minBox.getBoundingClientRect();
-          const distance = minRect.left - activeRect.left;
-
-          // Swap animation sequence
-          tl.to(activeBox, {
-            x: distance, // Move activeBox to minBox's position
-            duration: 0.6,
-            ease: "power2.inOut"
-          }, ">0.2") // Start after initial highlight
-          .to(minBox, {
-            x: -distance, // Move minBox to activeBox's original position
-            duration: 0.6,
-            ease: "power2.inOut"
-          }, "<") // Start simultaneously with activeBox movement
-          .call(() => {
-            setCurrentStep(actualIndex); // Update state to reflect swapped array
-          })
-          .to([activeBox, minBox], {
-            x: 0, // Reset positions after visual swap
-            scale: 1, // Scale back to normal
-            duration: 0.3,
-            ease: "power2.out"
-          }, ">0.1"); // Small delay after swap for visual clarity
-        } else if (!isSwapStep && boxesToHighlight.length > 0) {
-          // If no swap, just scale back after comparison
-          tl.to(boxesToHighlight, {
-            scale: 1,
-            duration: 0.3,
-            ease: "power2.out"
-          }, ">0.2");
-        }
-      } else {
-        // Add some delay for steps without specific box animations (e.g., initial/final steps)
-        tl.to({}, { duration: 0.5 });
-      }
-
-      // Animation for the final sorted state (all green)
-      if (step.isFinalGreenStep) {
-        const allBoxes = containerRef.current?.querySelectorAll('[data-index] > div:last-child');
-        if (allBoxes) {
-          tl.to(allBoxes, {
-            scale: 1.15,
-            duration: 0.3,
-            ease: 'back.out(2)'
-          }, ">0.2") // Staggered slightly after previous animations
-          .to(allBoxes, {
-            scale: 1,
-            duration: 0.3,
-            ease: 'power2.out'
-          }, ">0.1");
-        }
-
-        // Optional: Scale the entire container slightly for emphasis
-        tl.to(containerRef.current, {
-          scale: 1.02, // Slightly smaller scale for container to avoid too much jump
-          duration: 0.4,
-          ease: 'back.out(1.7)'
-        }, ">0.1").to(containerRef.current, {
-          scale: 1,
-          duration: 0.3,
-          ease: 'power2.out'
-        });
       }
     });
   };
 
   /**
-   * Navigates to a specific step in the sorting visualization.
-   * Kills any ongoing animation and updates the component's state.
-   * @param {number} step - The index of the step to navigate to.
+   * Allows manual navigation to a specific step in the animation.
+   * This function is called when the user clicks the previous/next step buttons.
+   * It kills the current timeline and sets the current step to the specified value.
    */
   const goToStep = (step) => {
-    // Kill any active timeline to stop ongoing animations
     if (timelineRef.current) {
       timelineRef.current.kill();
-      timelineRef.current = null;
+      onTimelineStateChange(false);
     }
 
     setIsAnimating(false);
     isPausedRef.current = false;
 
-    // Ensure the new step index is within valid bounds
     const newStep = Math.max(0, Math.min(step, steps.length - 1));
     setCurrentStep(newStep);
 
-    // Small timeout to allow React to re-render with the new currentStep,
-    // then reset scales to ensure correct visual state.
+    onManualStep();
+
     setTimeout(() => {
       resetAllBoxScales();
     }, 50);
   };
 
-  // Get the data for the current step to render the visualization and info
+  useEffect(() => {
+    return () => {
+      onTimelineStateChange(false);
+    };
+  }, [onTimelineStateChange]);
+
   const currentStepData = steps[currentStep] || { array, variables: {}, comparison: null };
 
   return (
     <div className="space-y-6">
-      {/* Array Visualization */}
       <div ref={containerRef} className="flex justify-center gap-2 flex-wrap">
         {currentStepData.array.map((value, index) => (
-          <div key={index} data-index={index}> {/* data-index for GSAP selection */}
+          <div key={index} data-index={index}>
             <ArrayBox
               value={value}
               index={index}
-              prefix="i"
-              // Pass relevant state props to ArrayBox for styling
               isActive={currentStepData.activeIndex === index}
               isComparing={currentStepData.comparingIndex === index}
               isSwapping={currentStepData.swapped && (currentStepData.activeIndex === index || currentStepData.minIndex === index)}
               isMinIndex={currentStepData.minIndex === index}
-              isFoundNewMin={currentStepData.foundNewMin && currentStepData.minIndex === index}
-              isSorted={currentStepData.isFinalGreenStep} // Apply final sorted style
+              isFoundNewMin={currentStepData.foundNewMin && currentStepData.comparingIndex === index}
+              isSorted={currentStepData.activeIndex !== undefined && index < currentStepData.activeIndex}
             />
           </div>
         ))}
       </div>
 
-      {/* Controls for step navigation */}
       <div className="flex justify-center items-center gap-4">
         <button
           onClick={() => goToStep(currentStep - 1)}
@@ -440,7 +462,6 @@ export default function SelectionSort({ array, isPlaying, onStepChange, onComple
         </button>
       </div>
 
-      {/* Step Information */}
       <div className="text-center text-gray-300">
         <p>Step {currentStep + 1} of {steps.length}</p>
         <p className="text-sm mt-1">{currentStepData.description}</p>

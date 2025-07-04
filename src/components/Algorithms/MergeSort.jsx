@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { gsap } from 'gsap';
 import ArrayBox from '../Visualisation/ArrayBox';
 
-export default function MergeSort({ array, isPlaying, onStepChange, onComplete }) {
+export default function MergeSort({ array, isPlaying, onStepChange, onComplete, speed = 1, onTimelineStateChange = () => {}, onManualStep = () => {} }) {
   const [steps, setSteps] = useState([]);
   const [currentStep, setCurrentStep] = useState(0);
   const [isAnimating, setIsAnimating] = useState(false);
@@ -29,6 +29,13 @@ export default function MergeSort({ array, isPlaying, onStepChange, onComplete }
   useEffect(() => {
     resetAllBoxScales();
   }, [steps, currentStep]);
+
+  // Live update GSAP timeline speed when speed prop changes
+  useEffect(() => {
+    if (timelineRef.current) {
+      timelineRef.current.timeScale(speed);
+    }
+  }, [speed]);
 
   const resetAllBoxScales = () => {
     if (!containerRef.current) return;
@@ -192,10 +199,15 @@ export default function MergeSort({ array, isPlaying, onStepChange, onComplete }
     resetAllBoxScales();
     setIsAnimating(true);
     isPausedRef.current = false;
+
+    onTimelineStateChange(true);
+
     const tl = gsap.timeline({
       onComplete: () => {
         setIsAnimating(false);
         isPausedRef.current = false;
+        onTimelineStateChange(false);
+        
         const allBoxes = containerRef.current?.querySelectorAll('[data-index] > div:last-child');
         allBoxes?.forEach((box) => {
           gsap.to(box, {
@@ -210,80 +222,117 @@ export default function MergeSort({ array, isPlaying, onStepChange, onComplete }
             delay: 0.05
           });
         });
-        gsap.to(containerRef.current, {
-          scale: 1.05,
-          duration: 0.3,
-          ease: 'back.out(1.7)'
-        });
-        gsap.to(containerRef.current, {
-          scale: 1,
-          duration: 0.3,
-          ease: 'power2.out',
-          delay: 0.3
-        });
-        onComplete?.();
+        
+        if (onComplete) onComplete();
       }
     });
+
     timelineRef.current = tl;
     const startStep = currentStep;
+
     steps.slice(startStep).forEach((step, index) => {
       const actualIndex = startStep + index;
-      tl.call(() => setCurrentStep(actualIndex)).to({}, { duration: 0.8 });
-      if (step.comparing && step.leftIdx !== undefined && step.rightIdx !== undefined) {
-        const leftBox = containerRef.current?.querySelector(`[data-index="${step.leftIdx}"] > div:last-child`);
-        const rightBox = containerRef.current?.querySelector(`[data-index="${step.rightIdx}"] > div:last-child`);
+
+      tl.call(() => {
+        setCurrentStep(actualIndex);
+      })
+      .to({}, { duration: 0.3 });
+
+      if (step.comparing) {
+        const leftBox = step.leftIdx !== undefined ? containerRef.current?.querySelector(`[data-index="${step.leftIdx}"] > div:last-child`) : null;
+        const rightBox = step.rightIdx !== undefined ? containerRef.current?.querySelector(`[data-index="${step.rightIdx}"] > div:last-child`) : null;
+
         if (leftBox && rightBox) {
-          tl.to([leftBox, rightBox], { scale: 1.1, duration: 0.3 }, "<").to([leftBox, rightBox], { scale: 1, duration: 0.3 });
+          tl.set(leftBox, { scale: 1 }, "<");
+          tl.set(rightBox, { scale: 1 }, "<");
+
+          tl.to(leftBox, {
+            scale: 1.1,
+            duration: 0.2,
+            ease: "power2.out"
+          }, "<")
+          .to(rightBox, {
+            scale: 1.1,
+            duration: 0.2,
+            ease: "power2.out"
+          }, "<")
+          .to(leftBox, {
+            scale: 1,
+            duration: 0.2,
+            ease: "power2.out"
+          })
+          .to(rightBox, {
+            scale: 1,
+            duration: 0.2,
+            ease: "power2.out"
+          });
         }
-      }
-      if ((step.fromLeft || step.fromRight) && step.mergedIdx !== undefined) {
+      } else if (step.mergedIdx !== undefined) {
         const mergedBox = containerRef.current?.querySelector(`[data-index="${step.mergedIdx}"] > div:last-child`);
         if (mergedBox) {
-          tl.to(mergedBox, { scale: 1.2, duration: 0.4, ease: "back.out(2)" }, "<").to(mergedBox, { scale: 1, duration: 0.3, ease: "power2.out" });
+          tl.set(mergedBox, { scale: 1 }, "<")
+          .to(mergedBox, {
+            scale: 1.2,
+            duration: 0.2,
+            ease: "back.out(2)"
+          }, "<")
+          .to(mergedBox, {
+            scale: 1,
+            duration: 0.2,
+            ease: "power2.out"
+          });
         }
       }
     });
   };
 
   const goToStep = (step) => {
-    timelineRef.current?.kill();
+    if (timelineRef.current) {
+      timelineRef.current.kill();
+      onTimelineStateChange(false);
+    }
+
     setIsAnimating(false);
     isPausedRef.current = false;
+
     const newStep = Math.max(0, Math.min(step, steps.length - 1));
     setCurrentStep(newStep);
+
+    onManualStep();
+
     setTimeout(() => {
       resetAllBoxScales();
     }, 50);
   };
 
+  useEffect(() => {
+    return () => {
+      onTimelineStateChange(false);
+    };
+  }, [onTimelineStateChange]);
+
   const currentStepData = steps[currentStep] || { array, variables: {}, comparison: null };
-  const isSortedComplete = steps.length > 0 && currentStep === steps.length - 1 && steps[steps.length - 1]?.isFinalGreenStep === true;
 
   return (
     <div className="space-y-6">
       <div ref={containerRef} className="flex justify-center gap-2 flex-wrap">
-        {currentStepData.array.map((value, index) => {
-          let isLeft = false;
-          let isRight = false;
-          if (Array.isArray(currentStepData.leftIndices) && currentStepData.leftIndices.includes(index)) isLeft = true;
-          if (Array.isArray(currentStepData.rightIndices) && currentStepData.rightIndices.includes(index)) isRight = true;
-          return (
-            <div key={index} data-index={index}>
-              <ArrayBox
-                value={value}
-                index={index}
-                prefix="i"
-                isActive={currentStepData.mergedIdx === index}
-                isComparing={currentStepData.leftIdx === index || currentStepData.rightIdx === index}
-                isSwapping={currentStepData.mergedIdx === index}
-                isLeft={isLeft}
-                isRight={isRight}
-                isSortedComplete={isSortedComplete}
-              />
-            </div>
-          );
-        })}
+        {currentStepData.array.map((value, index) => (
+          <div key={index} data-index={index}>
+            <ArrayBox
+              value={value}
+              index={index}
+              prefix="i"
+              isActive={currentStepData.leftIdx === index || currentStepData.rightIdx === index}
+              isComparing={currentStepData.comparing && (currentStepData.leftIdx === index || currentStepData.rightIdx === index)}
+              isMerged={currentStepData.mergedIdx === index}
+              isLeftSubarray={currentStepData.leftIndices && currentStepData.leftIndices.includes(index)}
+              isRightSubarray={currentStepData.rightIndices && currentStepData.rightIndices.includes(index)}
+              isSorted={currentStepData.completed}
+            />
+          </div>
+        ))}
       </div>
+
       <div className="flex justify-center items-center gap-4">
         <button
           onClick={() => goToStep(currentStep - 1)}
@@ -294,6 +343,7 @@ export default function MergeSort({ array, isPlaying, onStepChange, onComplete }
             <path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z" />
           </svg>
         </button>
+
         <button
           onClick={() => goToStep(currentStep + 1)}
           disabled={currentStep >= steps.length - 1 || isAnimating}
@@ -304,6 +354,7 @@ export default function MergeSort({ array, isPlaying, onStepChange, onComplete }
           </svg>
         </button>
       </div>
+
       <div className="text-center text-gray-300">
         <p>Step {currentStep + 1} of {steps.length}</p>
         <p className="text-sm mt-1">{currentStepData.description}</p>

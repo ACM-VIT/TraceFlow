@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { gsap } from 'gsap';
 import ArrayBox from '../Visualisation/ArrayBox';
 
-export default function BinarySearch({ array, searchValue, isPlaying, onStepChange, onComplete }) {
+export default function BinarySearch({ array, searchValue, isPlaying, onStepChange, onComplete, speed = 1, onTimelineStateChange = () => {}, onManualStep = () => {} }) {
   const [steps, setSteps] = useState([]);
   const [currentStep, setCurrentStep] = useState(0);
   const [isAnimating, setIsAnimating] = useState(false);
@@ -40,6 +40,13 @@ export default function BinarySearch({ array, searchValue, isPlaying, onStepChan
   useEffect(() => {
     resetBoxStylesWithPersistence();
   }, [steps, currentStep]);
+
+  // Live update GSAP timeline speed when speed prop changes
+  useEffect(() => {
+    if (timelineRef.current) {
+      timelineRef.current.timeScale(speed);
+    }
+  }, [speed]);
 
   const resetBoxStylesWithPersistence = () => {
     if (!containerRef.current) return;
@@ -202,87 +209,146 @@ export default function BinarySearch({ array, searchValue, isPlaying, onStepChan
 
     // Initial success flash
     tl.to(arrayBoxElement, {
-  scale: 1.1,
-  rotation: 5,
-  boxShadow: '0 0 12px rgba(34, 197, 94, 0.3)',
-  filter: 'brightness(1.3)',
-  duration: 0.1,
-  ease: "power2.out"
-})
-.to(arrayBoxElement, {
-  rotation: -6,
-  filter: 'brightness(1.1)',
-  duration: 0.1,
-  ease: "power2.inOut"
-})
-.to(arrayBoxElement, {
-  rotation: 8,
-  filter: 'brightness(1.4)',
-  boxShadow: '0 0 15px rgba(34, 197, 94, 0.4)',
-  duration: 0.1,
-  ease: "power2.inOut"
-})
-.to(arrayBoxElement, {
-  rotation: -9,
-  filter: 'brightness(1.1)',
-  duration: 0.1,
-  ease: "power2.inOut"
-})
-.to(arrayBoxElement, {
-  rotation: 10,
-  filter: 'brightness(1.5)',
-  boxShadow: '0 0 18px rgba(34, 197, 94, 0.4)',
-  duration: 0.1,
-  ease: "power2.inOut"
-})
-.to(arrayBoxElement, {
-  rotation: -10,
-  x: -8,
-  scale: 1.12,
-  filter: 'brightness(1.3)',
-  duration: 0.15,
-  ease: "bounce.out"
-})
-.to(arrayBoxElement, {
-  rotation: 10,
-  x: 8,
-  filter: 'brightness(1.5)',
-  boxShadow: '0 0 18px rgba(34, 197, 94, 0.5)',
-  duration: 0.15,
-  ease: "bounce.out"
-})
-.to(arrayBoxElement, {
-  rotation: -8,
-  x: -6,
-  filter: 'brightness(1.2)',
-  duration: 0.12,
-  ease: "bounce.out"
-})
-.to(arrayBoxElement, {
-  rotation: 6,
-  x: 5,
-  filter: 'brightness(1.4)',
-  boxShadow: '0 0 15px rgba(34, 197, 94, 0.4)',
-  duration: 0.12,
-  ease: "bounce.out"
-})
-.to(arrayBoxElement, {
-  rotation: 0,
-  x: 0,
-  scale: 1.1,
-  filter: 'brightness(1.2)',
-  boxShadow: '0 0 10px rgba(34, 197, 94, 0.3)',
-  duration: 0.3,
-  ease: "back.out(1.7)"
-})
-.to(arrayBoxElement, {
-  scale: 1,
-  filter: 'brightness(1)',
-  boxShadow: '',
-  duration: 0.3,
-  ease: "power2.out"
-});
-
+      scale: 1.2,
+      rotation: 5,
+      boxShadow: '0 0 25px rgba(34, 197, 94, 0.9)',
+      filter: 'brightness(2)',
+      duration: 0.1,
+      ease: "power2.out"
+    })
+    // Quick sparkle flashes while wiggling
+    .to(arrayBoxElement, {
+      rotation: -8,
+      filter: 'brightness(0.7)',
+      duration: 0.1,
+      ease: "power2.inOut"
+    })
+    .to(arrayBoxElement, {
+      rotation: 10,
+      filter: 'brightness(2.5)',
+      boxShadow: '0 0 35px rgba(34, 197, 94, 1)',
+      duration: 0.1,
+      ease: "power2.inOut"
+    })
+    .to(arrayBoxElement, {
+      rotation: -12,
+      filter: 'brightness(0.8)',
+      duration: 0.1,
+      ease: "power2.inOut"
+    })
+    .to(arrayBoxElement, {
+      rotation: 15,
+      filter: 'brightness(2.2)',
+      boxShadow: '0 0 40px rgba(34, 197, 94, 0.8)',
+      duration: 0.1,
+      ease: "power2.inOut"
+    })
+    // Main wiggle dance sequence - ENHANCED HAPPY DANCE VERSION
+    .to(arrayBoxElement, {
+      rotation: -15,
+      x: -12,  // Much bigger horizontal movement
+      scale: 1.2,
+      filter: 'brightness(1.8)',
+      duration: 0.15,  // Slightly faster for more bounce
+      ease: "bounce.out"  // Bouncy easing
+    })
+    .to(arrayBoxElement, {
+      rotation: 18,
+      x: 15,   // Bigger swing to the right
+      filter: 'brightness(2.5)',
+      boxShadow: '0 0 30px rgba(34, 197, 94, 1)',
+      duration: 0.15,
+      ease: "bounce.out"
+    })
+    .to(arrayBoxElement, {
+      rotation: -22,
+      x: -18,  // Even bigger left movement
+      filter: 'brightness(1.5)',
+      duration: 0.12,
+      ease: "bounce.out"
+    })
+    .to(arrayBoxElement, {
+      rotation: 25,
+      x: 20,   // Big right swing
+      filter: 'brightness(2.8)',
+      boxShadow: '0 0 45px rgba(34, 197, 94, 0.9)',
+      duration: 0.12,
+      ease: "bounce.out"
+    })
+    .to(arrayBoxElement, {
+      rotation: -20,
+      x: -15,  // Strong left bounce
+      filter: 'brightness(1.3)',
+      duration: 0.1,
+      ease: "bounce.out"
+    })
+    .to(arrayBoxElement, {
+      rotation: 15,
+      x: 12,   // Right bounce
+      filter: 'brightness(2.2)',
+      boxShadow: '0 0 35px rgba(34, 197, 94, 1)',
+      duration: 0.1,
+      ease: "bounce.out"
+    })
+    .to(arrayBoxElement, {
+      rotation: -12,
+      x: -10,  // Left bounce
+      filter: 'brightness(1.7)',
+      duration: 0.1,
+      ease: "bounce.out"
+    })
+    .to(arrayBoxElement, {
+      rotation: 8,
+      x: 8,    // Final right bounce
+      filter: 'brightness(2.5)',
+      boxShadow: '0 0 40px rgba(34, 197, 94, 0.8)',
+      duration: 0.1,
+      ease: "bounce.out"
+    })
+    .to(arrayBoxElement, {
+      rotation: -5,
+      x: -6,   // Small left settle
+      filter: 'brightness(1.9)',
+      duration: 0.08,
+      ease: "bounce.out"
+    })
+    .to(arrayBoxElement, {
+      rotation: 3,
+      x: 4,    // Final tiny right wiggle
+      filter: 'brightness(2.3)',
+      boxShadow: '0 0 35px rgba(34, 197, 94, 0.9)',
+      duration: 0.08,
+      ease: "bounce.out"
+    })
+    // Final sparkle burst and settle
+    .to(arrayBoxElement, {
+      rotation: 0,
+      x: 0,
+      scale: 1.3,
+      filter: 'brightness(0.2)',
+      boxShadow: '0 0 50px rgba(34, 197, 94, 1)',
+      duration: 0.3,
+      ease: "back.out(1.7)"
+    })
+    .to(arrayBoxElement, {
+      filter: 'brightness(1.2)',
+      boxShadow: '0 0 20px rgba(34, 197, 94, 0.7)',
+      duration: 0.2,
+      ease: "power2.inOut"
+    })
+    .to(arrayBoxElement, {
+      filter: 'brightness(2)',
+      boxShadow: '0 0 30px rgba(34, 197, 94, 0.9)',
+      duration: 0.1,
+      ease: "power2.inOut"
+    })
+    .to(arrayBoxElement, {
+      scale: 1,
+      filter: 'brightness(1.1)',
+      boxShadow: '0 0 15px rgba(34, 197, 94, 0.6)',
+      duration: 0.4,
+      ease: "power2.out"
+    });
   };
 
   // NEW "NOT FOUND" ANIMATION FUNCTION
@@ -442,22 +508,22 @@ export default function BinarySearch({ array, searchValue, isPlaying, onStepChan
   const startGSAPAnimation = () => {
     if (!containerRef.current || steps.length === 0) return;
 
-    // Kill any existing timeline
     if (timelineRef.current) {
       timelineRef.current.kill();
     }
 
-    // Reset styles with persistence before starting
     resetBoxStylesWithPersistence();
 
     setIsAnimating(true);
     isPausedRef.current = false;
 
-    // Create GSAP timeline
+    onTimelineStateChange(true);
+
     const tl = gsap.timeline({
       onComplete: () => {
         setIsAnimating(false);
         isPausedRef.current = false;
+        onTimelineStateChange(false);
         
         // Check if search was successful and trigger appropriate animation
         const finalStep = steps[steps.length - 1];
@@ -474,124 +540,91 @@ export default function BinarySearch({ array, searchValue, isPlaying, onStepChan
     });
 
     timelineRef.current = tl;
-
-    // Start from current step
     const startStep = currentStep;
 
-    // Animate through each step starting from current step
     steps.slice(startStep).forEach((step, index) => {
       const actualIndex = startStep + index;
 
       tl.call(() => {
         setCurrentStep(actualIndex);
       })
-        .to({}, { duration: 0.8 }); // Pause between steps
+      .to({}, { duration: 0.8 });
 
-      // Reset scales but preserve faded opacity
-      const allBoxes = containerRef.current?.querySelectorAll('[data-index] > div:last-child');
-      if (allBoxes) {
-        allBoxes.forEach((box, boxIndex) => {
-          const shouldBeFaded = fadedElementsRef.current.has(boxIndex);
-          tl.set(box, {
-            scale: 1,
-            opacity: shouldBeFaded ? 0.3 : 1
-          }, "<");
-        });
-      }
-
-      // Animate based on step type
-      if (step.searchRange) {
-        // Highlight search range
-        const leftBox = containerRef.current?.querySelector(`[data-index="${step.leftIndex}"] > div:last-child`);
-        const rightBox = containerRef.current?.querySelector(`[data-index="${step.rightIndex}"] > div:last-child`);
+      if (step.midIndex !== undefined) {
         const midBox = containerRef.current?.querySelector(`[data-index="${step.midIndex}"] > div:last-child`);
 
-        if (leftBox && rightBox && midBox) {
-          // Highlight the search range
-          tl.to(leftBox, {
-            scale: 1.1,
-            duration: 0.3,
-            ease: "back.out(1.7)"
-          }, "<")
-            .to(rightBox, {
-              scale: 1.1,
-              duration: 0.3,
-              ease: "back.out(1.7)"
+        if (midBox) {
+          tl.set(midBox, { scale: 1 }, "<");
+
+          if (step.found) {
+            tl.to(midBox, {
+              scale: 1.3,
+              duration: 0.4,
+              ease: "back.out(2)"
             }, "<")
             .to(midBox, {
-              scale: 1.2,
-              duration: 0.3,
-              ease: "back.out(1.7)"
-            }, "<");
-        }
-      }
-
-      if (step.comparing && step.midIndex !== undefined) {
-        // Animate comparison
-        const midBox = containerRef.current?.querySelector(`[data-index="${step.midIndex}"] > div:last-child`);
-        if (midBox) {
-          tl.to(midBox, {
-            scale: 1.3,
-            duration: 0.4,
-            ease: "back.out(2)"
-          }, "<")
-            .to(midBox, {
               scale: 1.1,
               duration: 0.3,
               ease: "power2.out"
             });
-        }
-      }
-
-      if (step.found && step.foundIndex !== undefined) {
-        // Success animation
-        const foundBox = containerRef.current?.querySelector(`[data-index="${step.foundIndex}"] > div:last-child`);
-        if (foundBox) {
-          tl.to(foundBox, {
-            scale: 1.4,
-            duration: 0.5,
-            ease: "back.out(2)"
-          }, "<")
-            .to(foundBox, {
-              scale: 1.2,
+          } else if (step.comparing) {
+            tl.to(midBox, {
+              scale: 1.15,
+              duration: 0.3,
+              ease: "power2.out"
+            }, "<")
+            .to(midBox, {
+              scale: 1,
               duration: 0.3,
               ease: "power2.out"
             });
-        }
-      }
-
-      if (step.eliminateLeft && step.leftIndex !== undefined && step.midIndex !== undefined) {
-        // Sequential fade out left half - exactly like your code example
-        for (let i = step.leftIndex; i <= step.midIndex; i++) {
-          const box = containerRef.current?.querySelector(`[data-index="${i}"] > div:last-child`);
-          if (box) {
-            tl.to(box, {
-              opacity: 0.3,
-              duration: 0.2,
-            }, "<0.1"); // Small delay between each element for sequential effect
-
-            // Add to faded elements set for persistence
-            tl.call(() => {
-              fadedElementsRef.current.add(i);
-            }, null, "<");
+          } else {
+            tl.to(midBox, {
+              scale: 1.1,
+              duration: 0.3,
+              ease: "power2.out"
+            }, "<")
+            .to(midBox, {
+              scale: 1,
+              duration: 0.3,
+              ease: "power2.out"
+            });
           }
         }
       }
 
-      if (step.eliminateRight && step.midIndex !== undefined && step.rightIndex !== undefined) {
-        // Sequential fade out right half - exactly like your code example
-        for (let i = step.midIndex; i <= step.rightIndex; i++) {
-          const box = containerRef.current?.querySelector(`[data-index="${i}"] > div:last-child`);
-          if (box) {
-            tl.to(box, {
-              opacity: 0.3,
-              duration: 0.2,
-            }, "<0.1"); // Small delay between each element for sequential effect
-
-            // Add to faded elements set for persistence
-            tl.call(() => {
+      // Handle elimination animations
+      if (step.eliminateLeft || step.eliminateRight) {
+        const searchRange = step.searchRange;
+        if (searchRange) {
+          const { left, right, mid } = searchRange;
+          
+          // Fade out eliminated elements
+          for (let i = 0; i < array.length; i++) {
+            if (step.eliminateLeft && i <= mid) {
               fadedElementsRef.current.add(i);
-            }, null, "<");
+            } else if (step.eliminateRight && i >= mid) {
+              fadedElementsRef.current.add(i);
+            }
+          }
+
+          // Animate the fading
+          const elementsToFade = [];
+          for (let i = 0; i < array.length; i++) {
+            if (fadedElementsRef.current.has(i)) {
+              const element = containerRef.current?.querySelector(`[data-index="${i}"] > div:last-child`);
+              if (element) {
+                elementsToFade.push(element);
+              }
+            }
+          }
+
+          if (elementsToFade.length > 0) {
+            tl.to(elementsToFade, {
+              opacity: 0.3,
+              duration: 0.3,
+              ease: "power2.out"
+            }, "<");
           }
         }
       }
@@ -599,9 +632,9 @@ export default function BinarySearch({ array, searchValue, isPlaying, onStepChan
   };
 
   const goToStep = (step) => {
-    // Kill any running animation
     if (timelineRef.current) {
       timelineRef.current.kill();
+      onTimelineStateChange(false);
     }
 
     // Stop celebration if running
@@ -616,33 +649,23 @@ export default function BinarySearch({ array, searchValue, isPlaying, onStepChan
     const newStep = Math.max(0, Math.min(step, steps.length - 1));
     setCurrentStep(newStep);
 
-    // Update faded elements based on the target step
-    fadedElementsRef.current.clear();
-    for (let i = 0; i <= newStep; i++) {
-      const stepData = steps[i];
-      if (stepData && stepData.eliminateLeft && stepData.leftIndex !== undefined && stepData.midIndex !== undefined) {
-        for (let j = stepData.leftIndex; j <= stepData.midIndex; j++) {
-          fadedElementsRef.current.add(j);
-        }
-      }
-      if (stepData && stepData.eliminateRight && stepData.midIndex !== undefined && stepData.rightIndex !== undefined) {
-        for (let j = stepData.midIndex; j <= stepData.rightIndex; j++) {
-          fadedElementsRef.current.add(j);
-        }
-      }
-    }
+    onManualStep();
 
-    // Reset styles with updated persistence
     setTimeout(() => {
       resetBoxStylesWithPersistence();
     }, 50);
   };
 
+  useEffect(() => {
+    return () => {
+      onTimelineStateChange(false);
+    };
+  }, [onTimelineStateChange]);
+
   const currentStepData = steps[currentStep] || { array, variables: {}, comparison: null };
 
   return (
     <div className="space-y-6">
-      {/* Array Visualization */}
       <div ref={containerRef} className="flex justify-center gap-2 flex-wrap">
         {currentStepData.array.map((value, index) => (
           <div key={index} data-index={index}>
@@ -650,27 +673,16 @@ export default function BinarySearch({ array, searchValue, isPlaying, onStepChan
               value={value}
               index={index}
               prefix="i"
-              isActive={currentStepData.leftIndex === index || currentStepData.rightIndex === index}
-              isComparing={currentStepData.midIndex === index && currentStepData.comparing}
+              isActive={currentStepData.midIndex === index && !currentStepData.found}
               isFound={currentStepData.found && currentStepData.foundIndex === index}
-              isPivot={currentStepData.midIndex === index && !currentStepData.comparing && !currentStepData.found}
+              isLeftBoundary={currentStepData.leftIndex === index}
+              isRightBoundary={currentStepData.rightIndex === index}
+              isEliminated={fadedElementsRef.current.has(index)}
             />
           </div>
         ))}
       </div>
 
-      {/* Search Range Indicator */}
-      {currentStepData.searchRange && (
-        <div className="text-center text-gray-300 text-sm">
-          <div className="flex justify-center gap-6">
-            <span className="text-yellow-400">Left: {currentStepData.searchRange.left}</span>
-            <span className="text-orange-400">Mid: {currentStepData.searchRange.mid}</span>
-            <span className="text-red-400">Right: {currentStepData.searchRange.right}</span>
-          </div>
-        </div>
-      )}
-
-      {/* Controls */}
       <div className="flex justify-center items-center gap-4">
         <button
           onClick={() => goToStep(currentStep - 1)}
@@ -693,7 +705,6 @@ export default function BinarySearch({ array, searchValue, isPlaying, onStepChan
         </button>
       </div>
 
-      {/* Step Info */}
       <div className="text-center text-gray-300">
         <p>Step {currentStep + 1} of {steps.length}</p>
         <p className="text-sm mt-1">{currentStepData.description}</p>

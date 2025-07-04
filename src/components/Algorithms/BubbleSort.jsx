@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { gsap } from 'gsap';
 import ArrayBox from '../Visualisation/ArrayBox';
 
-export default function BubbleSort({ array, isPlaying, onStepChange, onComplete }) {
+export default function BubbleSort({ array, isPlaying, onStepChange, onComplete, speed = 1, onTimelineStateChange = () => {}, onManualStep = () => {} }) {
   const [steps, setSteps] = useState([]);
   const [currentStep, setCurrentStep] = useState(0);
   const [isAnimating, setIsAnimating] = useState(false);
@@ -39,6 +39,13 @@ export default function BubbleSort({ array, isPlaying, onStepChange, onComplete 
   useEffect(() => {
     resetAllBoxScales();
   }, [steps, currentStep]);
+
+  // Live update GSAP timeline speed when speed prop changes
+  useEffect(() => {
+    if (timelineRef.current) {
+      timelineRef.current.timeScale(speed);
+    }
+  }, [speed]);
 
   const resetAllBoxScales = () => {
     if (!containerRef.current) return;
@@ -136,11 +143,14 @@ export default function BubbleSort({ array, isPlaying, onStepChange, onComplete 
     setIsAnimating(true);
     isPausedRef.current = false;
 
+    onTimelineStateChange(true);
+
     // Create GSAP timeline
     const tl = gsap.timeline({
       onComplete: () => {
         setIsAnimating(false);
         isPausedRef.current = false;
+        onTimelineStateChange(false);
         // Final celebration animation: scale up all boxes and container
         const allBoxes = containerRef.current?.querySelectorAll('[data-index] > div:last-child');
         if (allBoxes && allBoxes.length > 0) {
@@ -199,47 +209,55 @@ export default function BubbleSort({ array, isPlaying, onStepChange, onComplete 
         const comparingBox = containerRef.current?.querySelector(`[data-index="${step.comparingIndex}"] > div:last-child`);
 
         if (activeBox && comparingBox) {
-          tl.set([activeBox, comparingBox], { scale: 1, x: 0 }, "<");
-          tl.to([activeBox, comparingBox], {
-            scale: 1.1,
-            duration: 0.3,
-            ease: "back.out(1.7)"
-          }, "<0.1");
+          tl.set(activeBox, { scale: 1 }, "<");
+          tl.set(comparingBox, { scale: 1 }, "<");
 
-          if (isSwapStep) {
-            const activeRect = activeBox.getBoundingClientRect();
-            const comparingRect = comparingBox.getBoundingClientRect();
-            const distance = comparingRect.left - activeRect.left;
-
+          if (step.swapped) {
+            // Swap animation
             tl.to(activeBox, {
-              x: distance,
-              duration: 0.6,
-              ease: "power2.inOut"
-            }, ">0.2")
-            .to(comparingBox, {
-              x: -distance,
-              duration: 0.6,
-              ease: "power2.inOut"
+              scale: 1.2,
+              duration: 0.2,
+              ease: "back.out(2)"
             }, "<")
-            .call(() => {
-              setCurrentStep(actualIndex);
+            .to(comparingBox, {
+              scale: 1.2,
+              duration: 0.2,
+              ease: "back.out(2)"
+            }, "<")
+            .to(activeBox, {
+              scale: 1,
+              duration: 0.2,
+              ease: "power2.out"
             })
-            .to([activeBox, comparingBox], {
-              x: 0,
+            .to(comparingBox, {
               scale: 1,
-              duration: 0.3,
+              duration: 0.2,
               ease: "power2.out"
-            }, ">0.1");
+            });
           } else {
-            tl.to([activeBox, comparingBox], {
-              scale: 1,
-              duration: 0.3,
+            // Comparison animation
+            tl.to(activeBox, {
+              scale: 1.15,
+              duration: 0.2,
               ease: "power2.out"
-            }, ">0.2");
+            }, "<")
+            .to(comparingBox, {
+              scale: 1.15,
+              duration: 0.2,
+              ease: "power2.out"
+            }, "<")
+            .to(activeBox, {
+              scale: 1,
+              duration: 0.2,
+              ease: "power2.out"
+            })
+            .to(comparingBox, {
+              scale: 1,
+              duration: 0.2,
+              ease: "power2.out"
+            });
           }
         }
-      } else {
-        tl.to({}, { duration: 0.5 });
       }
     });
   };
@@ -247,6 +265,7 @@ export default function BubbleSort({ array, isPlaying, onStepChange, onComplete 
   const goToStep = (step) => {
     if (timelineRef.current) {
       timelineRef.current.kill();
+      onTimelineStateChange(false);
     }
 
     setIsAnimating(false);
@@ -254,17 +273,24 @@ export default function BubbleSort({ array, isPlaying, onStepChange, onComplete 
 
     const newStep = Math.max(0, Math.min(step, steps.length - 1));
     setCurrentStep(newStep);
+
+    onManualStep();
+
     setTimeout(() => {
       resetAllBoxScales();
     }, 50);
   };
 
+  useEffect(() => {
+    return () => {
+      onTimelineStateChange(false);
+    };
+  }, [onTimelineStateChange]);
+
   const currentStepData = steps[currentStep] || { array, variables: {}, comparison: null };
-  const isSortedComplete = steps.length > 0 && currentStep === steps.length - 1;
 
   return (
     <div className="space-y-6">
-      {/* Array Visualization */}
       <div ref={containerRef} className="flex justify-center gap-2 flex-wrap">
         {currentStepData.array.map((value, index) => (
           <div key={index} data-index={index}>
@@ -274,14 +300,12 @@ export default function BubbleSort({ array, isPlaying, onStepChange, onComplete 
               prefix="i"
               isActive={currentStepData.activeIndex === index}
               isComparing={currentStepData.comparingIndex === index}
-              isSwapping={currentStepData.swapped && (currentStepData.activeIndex === index || currentStepData.comparingIndex === index)}
-              isSortedComplete={isSortedComplete}
+              isSwapped={currentStepData.swapped && (currentStepData.activeIndex === index || currentStepData.comparingIndex === index)}
             />
           </div>
         ))}
       </div>
 
-      {/* Controls */}
       <div className="flex justify-center items-center gap-4">
         <button
           onClick={() => goToStep(currentStep - 1)}
@@ -304,7 +328,6 @@ export default function BubbleSort({ array, isPlaying, onStepChange, onComplete 
         </button>
       </div>
 
-      {/* Step Info */}
       <div className="text-center text-gray-300">
         <p>Step {currentStep + 1} of {steps.length}</p>
         <p className="text-sm mt-1">{currentStepData.description}</p>

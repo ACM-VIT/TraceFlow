@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { gsap } from 'gsap';
 import ArrayBox from '../Visualisation/ArrayBox';
 
-export default function InsertionSort({ array, isPlaying, onStepChange, onComplete }) {
+export default function InsertionSort({ array, isPlaying, onStepChange, onComplete, speed = 1, onTimelineStateChange = () => {}, onManualStep = () => {} }) {
   const [steps, setSteps] = useState([]);
   const [currentStep, setCurrentStep] = useState(0);
   const [isAnimating, setIsAnimating] = useState(false);
@@ -35,6 +35,13 @@ export default function InsertionSort({ array, isPlaying, onStepChange, onComple
   useEffect(() => {
     resetAllBoxScales();
   }, [steps, currentStep]);
+
+  // Live update GSAP timeline speed when speed prop changes
+  useEffect(() => {
+    if (timelineRef.current) {
+      timelineRef.current.timeScale(speed);
+    }
+  }, [speed]);
 
   const resetAllBoxScales = () => {
     if (!containerRef.current) return;
@@ -205,21 +212,25 @@ export default function InsertionSort({ array, isPlaying, onStepChange, onComple
 
   const startGSAPAnimation = () => {
     if (!containerRef.current || steps.length === 0) return;
-    
+
     if (timelineRef.current) {
       timelineRef.current.kill();
     }
 
     resetAllBoxScales();
-    
+
     setIsAnimating(true);
     isPausedRef.current = false;
-    
+
+    onTimelineStateChange(true);
+
     const tl = gsap.timeline({
       onComplete: () => {
         setIsAnimating(false);
         isPausedRef.current = false;
-        // Final celebration animation: scale up all boxes and container
+        onTimelineStateChange(false);
+        
+        // Final celebration animation
         const allBoxes = containerRef.current?.querySelectorAll('[data-index] > div:last-child');
         if (allBoxes && allBoxes.length > 0) {
           allBoxes.forEach((box) => {
@@ -236,188 +247,104 @@ export default function InsertionSort({ array, isPlaying, onStepChange, onComple
             });
           });
         }
-        if (containerRef.current) {
-          gsap.to(containerRef.current, {
-            scale: 1.05,
-            duration: 0.3,
-            ease: 'back.out(1.7)'
-          });
-          gsap.to(containerRef.current, {
-            scale: 1,
-            duration: 0.3,
-            ease: 'power2.out',
-            delay: 0.3
-          });
-        }
+        
         if (onComplete) onComplete();
       }
     });
-    
-    timelineRef.current = tl;
 
+    timelineRef.current = tl;
     const startStep = currentStep;
-    let keyAtBottom = false;
-    let keyElement = null;
-    let keyOriginalIndex = null;
-    let keyValue = null;
 
     steps.slice(startStep).forEach((step, index) => {
       const actualIndex = startStep + index;
-      
+
       tl.call(() => {
         setCurrentStep(actualIndex);
-      });
-      
-      if (index > 0) {
-        tl.to({}, { duration: 0.8 });
-      }
-      
-      const allBoxes = containerRef.current?.querySelectorAll('[data-index] > div:last-child');
-      if (allBoxes) {
-        allBoxes.forEach((box, boxIndex) => {
-          if (!(keyAtBottom && boxIndex === keyOriginalIndex)) {
-            tl.set(box, { scale: 1, x: 0, y: 0, opacity: 1 }, "<");
-          }
-        });
-      }
+      })
+      .to({}, { duration: 0.3 });
 
-      if (step.extracting && step.keyIndex !== undefined) {
-        keyElement = containerRef.current?.querySelector(`[data-index="${step.keyIndex}"] > div:last-child`);
-        keyOriginalIndex = step.keyIndex;
-        keyAtBottom = true;
-        keyValue = step.key;
-        
-        if (keyElement) {
-          tl.to(keyElement, {
-            scale: 1.2,
-            y: 120,
-            duration: 0.6,
-            ease: "power2.out"
-          }, "<");
-        }
-      }
+      if (step.keyIndex !== undefined) {
+        const keyBox = containerRef.current?.querySelector(`[data-index="${step.keyIndex}"] > div:last-child`);
+        const comparingBox = step.comparingIndex !== undefined ? containerRef.current?.querySelector(`[data-index="${step.comparingIndex}"] > div:last-child`) : null;
 
-      else if (step.keyMovingToPosition !== undefined && step.keyIndex !== undefined && keyAtBottom) {
-        const targetBox = containerRef.current?.querySelector(`[data-index="${step.keyMovingToPosition}"] > div:last-child`);
-        
-        if (keyElement && targetBox) {
-          const targetRect = targetBox.getBoundingClientRect();
-          const containerRect = containerRef.current.getBoundingClientRect();
-          const keyOriginalBox = containerRef.current?.querySelector(`[data-index="${keyOriginalIndex}"] > div:first-child`);
-          const keyOriginalRect = keyOriginalBox?.getBoundingClientRect();
-          
-          if (keyOriginalRect) {
-            const targetX = targetRect.left - keyOriginalRect.left;
-            
-            tl.to(keyElement, {
-              x: targetX,
-              y: 120,
-              scale: 1.1,
-              duration: 0.7,
-              ease: "power2.inOut"
-            }, "<");
-          }
-        }
-      }
+        if (keyBox) {
+          tl.set(keyBox, { scale: 1 }, "<");
 
-      if (step.comparingIndex !== undefined) {
-        const comparingBox = containerRef.current?.querySelector(`[data-index="${step.comparingIndex}"] > div:last-child`);
-        if (comparingBox && step.comparingIndex !== keyOriginalIndex) {
-          tl.to(comparingBox, {
-            scale: 1.1,
-            duration: 0.3,
-            ease: "back.out(1.7)"
-          }, "<");
-        }
-      }
-      
-      if (step.shiftingAndInserting && step.keyIndex !== undefined && step.insertedIndex !== undefined) {
-        const insertBox = containerRef.current?.querySelector(`[data-index="${step.insertedIndex}"] > div:last-child`);
-        
-        if (keyElement && insertBox) {
-          const insertRect = insertBox.getBoundingClientRect();
-          const keyOriginalBox = containerRef.current?.querySelector(`[data-index="${keyOriginalIndex}"] > div:first-child`);
-          const keyOriginalRect = keyOriginalBox?.getBoundingClientRect();
-          
-          if (keyOriginalRect) {
-            const finalX = insertRect.left - keyOriginalRect.left;
-            
-            if (step.shiftStart !== undefined && step.shiftEnd !== undefined) {
-              for (let k = step.shiftStart; k <= step.shiftEnd; k++) {
-                if (k !== keyOriginalIndex) {
-                  const shiftingBox = containerRef.current?.querySelector(`[data-index="${k}"] > div:last-child`);
-                  if (shiftingBox) {
-                    const boxWidth = 92; 
-                    tl.to(shiftingBox, {
-                      x: boxWidth,
-                      duration: 0.5,
-                      ease: "power2.inOut"
-                    }, "<0.1");
-                  }
-                }
-              }
-            }
-            
-            tl.to(keyElement, {
-              x: finalX,
-              y: 0,
+          if (step.extracting) {
+            // Extract animation
+            tl.to(keyBox, {
               scale: 1.3,
-              duration: 0.7,
-              ease: "back.out(1.7)"
-            }, "<0.3")
-            .to(keyElement, {
-              scale: 1,
+              y: -20,
               duration: 0.3,
+              ease: "back.out(2)"
+            }, "<")
+            .to(keyBox, {
+              scale: 1.1,
+              y: 0,
+              duration: 0.2,
               ease: "power2.out"
             });
-            
-            keyAtBottom = false;
-            keyElement = null;
-            keyOriginalIndex = null;
-            keyValue = null;
+          } else if (step.shiftingAndInserting) {
+            // Shifting animation
+            if (comparingBox) {
+              tl.to(keyBox, {
+                scale: 1.2,
+                duration: 0.2,
+                ease: "back.out(2)"
+              }, "<")
+              .to(comparingBox, {
+                scale: 1.1,
+                duration: 0.2,
+                ease: "power2.out"
+              }, "<")
+              .to(keyBox, {
+                scale: 1,
+                duration: 0.2,
+                ease: "power2.out"
+              })
+              .to(comparingBox, {
+                scale: 1,
+                duration: 0.2,
+                ease: "power2.out"
+              });
+            }
+          } else if (step.comparingIndex !== undefined) {
+            // Comparison animation
+            if (comparingBox) {
+              tl.to(keyBox, {
+                scale: 1.1,
+                duration: 0.2,
+                ease: "power2.out"
+              }, "<")
+              .to(comparingBox, {
+                scale: 1.1,
+                duration: 0.2,
+                ease: "power2.out"
+              }, "<")
+              .to(keyBox, {
+                scale: 1,
+                duration: 0.2,
+                ease: "power2.out"
+              })
+              .to(comparingBox, {
+                scale: 1,
+                duration: 0.2,
+                ease: "power2.out"
+              });
+            }
+          } else {
+            // General key element animation
+            tl.to(keyBox, {
+              scale: 1.1,
+              duration: 0.2,
+              ease: "power2.out"
+            }, "<")
+            .to(keyBox, {
+              scale: 1,
+              duration: 0.2,
+              ease: "power2.out"
+            });
           }
-        }
-      }
-      
-      else if (step.insertionComplete) {
-        // This step just shows the final array state - no animation needed
-        // All elements should be in their final positions
-      }
-
-      else if (step.noShiftNeeded && step.keyIndex !== undefined && keyAtBottom) {
-        if (keyElement) {
-          tl.to(keyElement, {
-            y: 0,
-            scale: 1.2,
-            duration: 0.5,
-            ease: "back.out(1.7)"
-          }, "<")
-          .to(keyElement, {
-            scale: 1,
-            duration: 0.3,
-            ease: "power2.out"
-          });
-          
-          keyAtBottom = false;
-          keyElement = null;
-          keyOriginalIndex = null;
-          keyValue = null;
-        }
-      }
- 
-      if (step.foundPosition && step.comparingIndex !== undefined) {
-        const positionBox = containerRef.current?.querySelector(`[data-index="${step.comparingIndex}"] > div:last-child`);
-        if (positionBox && step.comparingIndex !== keyOriginalIndex) {
-          tl.to(positionBox, {
-            scale: 1.15,
-            duration: 0.4,
-            ease: "back.out(2)"
-          }, "<")
-          .to(positionBox, {
-            scale: 1,
-            duration: 0.3,
-            ease: "power2.out"
-          });
         }
       }
     });
@@ -426,18 +353,27 @@ export default function InsertionSort({ array, isPlaying, onStepChange, onComple
   const goToStep = (step) => {
     if (timelineRef.current) {
       timelineRef.current.kill();
+      onTimelineStateChange(false);
     }
-    
+
     setIsAnimating(false);
     isPausedRef.current = false;
-    
+
     const newStep = Math.max(0, Math.min(step, steps.length - 1));
     setCurrentStep(newStep);
-    
+
+    onManualStep();
+
     setTimeout(() => {
       resetAllBoxScales();
     }, 50);
   };
+
+  useEffect(() => {
+    return () => {
+      onTimelineStateChange(false);
+    };
+  }, [onTimelineStateChange]);
 
   const currentStepData = steps[currentStep] || { array, variables: {}, comparison: null };
 
