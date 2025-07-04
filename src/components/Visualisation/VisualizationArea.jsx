@@ -65,6 +65,7 @@ export default function VisualizationArea({ array, algorithm, searchValue, isPla
   useEffect(() => {
     setIsCompleted(false);
     setRestartKey((k) => k + 1);
+    setAnimationSpeed(1);
   }, [algorithm, array]);
 
   const handleStepChange = (stepData) => {
