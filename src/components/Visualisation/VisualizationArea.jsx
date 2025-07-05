@@ -7,6 +7,7 @@ import SelectionSort from '../Algorithms/SelectionSort';
 import InsertionSort from '../Algorithms/InsertionSort';
 import QuickSort from '../Algorithms/QuickSort';
 import MergeSort from '../Algorithms/MergeSort';
+import Queue from '../Algorithms/Queue';
 
 export default function VisualizationArea({ array, algorithm, searchValue, isPlaying, onPlayStateChange, onStepChange, onFullscreenChange, isFullscreen }) {
   const [currentStepData, setCurrentStepData] = useState(null);
@@ -18,38 +19,31 @@ export default function VisualizationArea({ array, algorithm, searchValue, isPla
 
   useEffect(() => {
     if (!cardRef.current) return;
-
     const card = cardRef.current;
     let angle = 135;
     let tween;
 
     const mouseEnter = () => {
-      tween = gsap.to(
-        {},
-        {
-          duration: 0.03,
-          repeat: -1,
-          onRepeat: () => {
-            angle += 2;
-            card.style.setProperty("--angle", `${angle % 360}deg`);
-          },
-        }
-      );
+      tween = gsap.to({}, {
+        duration: 0.03,
+        repeat: -1,
+        onRepeat: () => {
+          angle += 2;
+          card.style.setProperty("--angle", `${angle % 360}deg`);
+        },
+      });
     };
 
     const mouseLeave = () => {
       if (tween) tween.kill();
-      gsap.to(
-        {},
-        {
-          duration: 1.2,
-          ease: "power2.out",
-          onUpdate: () => {
-            angle = gsap.utils.interpolate(angle, 135, 0.1);
-            card.style.setProperty("--angle", `${angle % 360}deg`);
-          },
-        }
-      );
+      gsap.to({}, {
+        duration: 1.2,
+        ease: "power2.out",
+        onUpdate: () => {
+          angle = gsap.utils.interpolate(angle, 135, 0.1);
+          card.style.setProperty("--angle", `${angle % 360}deg`);
+        },
+      });
     };
 
     card.addEventListener("mouseenter", mouseEnter);
@@ -99,14 +93,6 @@ export default function VisualizationArea({ array, algorithm, searchValue, isPla
     setCanChangeSpeed(!timelineActive);
   };
 
-  const handleAlgorithmSelect = (algorithm) => {
-    setCanChangeSpeed(!isPlaying);
-  };
-
-  const handleSearchValueChange = (value) => {
-    setCanChangeSpeed(!isPlaying);
-  };
-
   const handleRestart = () => {
     setRestartKey((k) => k + 1);
     setIsCompleted(false);
@@ -141,6 +127,8 @@ export default function VisualizationArea({ array, algorithm, searchValue, isPla
     };
 
     switch (algorithm.id) {
+      case 'queue':
+        return <Queue key={restartKey} {...commonProps} />;
       case 'bubble':
         return <BubbleSort key={restartKey} {...commonProps} />;
       case 'selection':
@@ -170,12 +158,7 @@ export default function VisualizationArea({ array, algorithm, searchValue, isPla
     }
   };
 
-  const getMinHeight = () => {
-    if (isFullscreen) {
-      return '85vh'; 
-    }
-    return '700px'; 
-  };
+  const getMinHeight = () => (isFullscreen ? '85vh' : '700px');
 
   return (
     <div
@@ -191,7 +174,7 @@ export default function VisualizationArea({ array, algorithm, searchValue, isPla
           <div className="flex items-center gap-4">
             {algorithm && (
               <>
-                {isCompleted ? (
+                {isCompleted && (
                   <button
                     onClick={handleRestart}
                     className="bg-green-500/80 backdrop-blur-sm text-white p-3 rounded-full hover:bg-green-600/80 transition-all relative overflow-hidden group"
@@ -204,43 +187,47 @@ export default function VisualizationArea({ array, algorithm, searchValue, isPla
                       </svg>
                     </span>
                   </button>
-                ) : (
-                  <button
-                    onClick={handlePlay}
-                    className="bg-gray-500/80 backdrop-blur-sm text-white p-3 rounded-full hover:bg-gray-600/80 transition-all relative overflow-hidden group"
-                  >
-                    <div className="absolute inset-0 bg-gradient-to-r from-purple-400 to-blue-400 opacity-0 group-hover:opacity-20 transition-opacity duration-300"></div>
-                    <span className="relative z-10">
-                      {isPlaying ? (
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-                          <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z" />
-                        </svg>
-                      ) : (
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-                          <path d="M8 5v14l11-7z" />
-                        </svg>
-                      )}
-                    </span>
-                  </button>
                 )}
-                <div className="flex items-center ml-2">
-                  <label htmlFor="speed-toggle" className="text-gray-300 text-xs mr-1">Speed</label>
-                  <button
-                    id="speed-toggle"
-                    onClick={() => {
-                      const speeds = [1, 1.5, 2];
-                      const currentIdx = speeds.indexOf(animationSpeed);
-                      const nextIdx = (currentIdx + 1) % speeds.length;
-                      setAnimationSpeed(speeds[nextIdx]);
-                    }}
-                    className="bg-gray-500/80 backdrop-blur-sm text-white w-12 h-12 flex items-center justify-center rounded-full hover:bg-gray-600/80 transition-all relative overflow-hidden group disabled:opacity-50"
-                    disabled={!canChangeSpeed}
-                    title="Change speed"
-                  >
-                    <div className="absolute inset-0 bg-gradient-to-r from-purple-400 to-blue-400 opacity-0 group-hover:opacity-20 transition-opacity duration-300"></div>
-                    <span className="relative z-10 font-semibold select-none">{animationSpeed}x</span>
-                  </button>
-                </div>
+                {algorithm.id !== 'queue' && !isCompleted && (
+                  <>
+                    <button
+                      onClick={handlePlay}
+                      className="bg-gray-500/80 backdrop-blur-sm text-white p-3 rounded-full hover:bg-gray-600/80 transition-all relative overflow-hidden group"
+                    >
+                      <div className="absolute inset-0 bg-gradient-to-r from-purple-400 to-blue-400 opacity-0 group-hover:opacity-20 transition-opacity duration-300"></div>
+                      <span className="relative z-10">
+                        {isPlaying ? (
+                          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z" />
+                          </svg>
+                        ) : (
+                          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M8 5v14l11-7z" />
+                          </svg>
+                        )}
+                      </span>
+                    </button>
+
+                    <div className="flex items-center ml-2">
+                      <label htmlFor="speed-toggle" className="text-gray-300 text-xs mr-1">Speed</label>
+                      <button
+                        id="speed-toggle"
+                        onClick={() => {
+                          const speeds = [1, 1.5, 2];
+                          const currentIdx = speeds.indexOf(animationSpeed);
+                          const nextIdx = (currentIdx + 1) % speeds.length;
+                          setAnimationSpeed(speeds[nextIdx]);
+                        }}
+                        className="bg-gray-500/80 backdrop-blur-sm text-white w-12 h-12 flex items-center justify-center rounded-full hover:bg-gray-600/80 transition-all relative overflow-hidden group disabled:opacity-50"
+                        disabled={!canChangeSpeed}
+                        title="Change speed"
+                      >
+                        <div className="absolute inset-0 bg-gradient-to-r from-purple-400 to-blue-400 opacity-0 group-hover:opacity-20 transition-opacity duration-300"></div>
+                        <span className="relative z-10 font-semibold select-none">{animationSpeed}x</span>
+                      </button>
+                    </div>
+                  </>
+                )}
               </>
             )}
 
@@ -259,16 +246,6 @@ export default function VisualizationArea({ array, algorithm, searchValue, isPla
                 </svg>
               )}
             </button>
-
-            <div className="flex gap-1">
-              {[0, 1, 2].map((dot) => (
-                <div
-                  key={dot}
-                  className={`w-2 h-2 rounded-full ${dot === 0 ? 'bg-gray-400' : 'bg-gray-600'
-                    }`}
-                />
-              ))}
-            </div>
           </div>
         </div>
 
