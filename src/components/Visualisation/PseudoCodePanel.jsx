@@ -17,7 +17,7 @@ const pseudoCode = {
     '    left = 0',
     '    right = length(arr) - 1',
     '    while (left <= right) do',
-    '        mid = (left + right) / 2',
+    '        mid = left + (right - left) / 2',
     '        if (arr[mid] = target) then',
     '            return mid',
     '        else if (arr[mid] < target) then',
@@ -130,14 +130,15 @@ const pythonCode = {
     '        else:',
     '            right = mid - 1',
     '    return -1'
-  ], 
+  ],
   bubble: [
     'def bubble_sort(arr):',
     '    n = len(arr)',
     '    for i in range(n - 1):',
     '        for j in range(n - i - 1):',
     '            if arr[j] > arr[j + 1]:',
-    '                arr[j], arr[j + 1] = arr[j + 1], arr[j]'
+    '                arr[j], arr[j + 1] = arr[j + 1], arr[j]',
+    '    return arr'
   ],
   selection: [
     'def selection_sort(arr):',
@@ -147,7 +148,8 @@ const pythonCode = {
     '        for j in range(i + 1, n):',
     '            if arr[j] < arr[min_index]:',
     '                min_index = j',
-    '        arr[i], arr[min_index] = arr[min_index], arr[i]'
+    '        arr[i], arr[min_index] = arr[min_index], arr[i]',
+    '    return arr'
   ],
   insertion: [
     'def insertion_sort(arr):',
@@ -158,7 +160,8 @@ const pythonCode = {
     '        while j >= 0 and arr[j] > key:',
     '            arr[j + 1] = arr[j]',
     '            j -= 1',
-    '        arr[j + 1] = key'
+    '        arr[j + 1] = key',
+    '    return arr'
   ],
   quick: [
     'def quick_sort(arr, left, right):',
@@ -166,6 +169,7 @@ const pythonCode = {
     '        pivot_index = partition(arr, left, right)',
     '        quick_sort(arr, left, pivot_index - 1)',
     '        quick_sort(arr, pivot_index + 1, right)',
+    '',
     'def partition(arr, left, right):',
     '    pivot = arr[right]',
     '    i = left - 1',
@@ -183,6 +187,7 @@ const pythonCode = {
     '        merge_sort(arr, left, mid)',
     '        merge_sort(arr, mid + 1, right)',
     '        merge(arr, left, mid, right)',
+    '',
     'def merge(arr, left, mid, right):',
     '    n1 = mid - left + 1',
     '    n2 = right - mid',
@@ -206,6 +211,128 @@ const pythonCode = {
     '        arr[k] = R[j]',
     '        j += 1',
     '        k += 1'
+  ]
+};
+
+const cCode = {
+  linear: [
+    'int linearSearch(int arr[], int n, int target) {',
+    '    for (int i = 0; i < n; i++) {',
+    '        if (arr[i] == target)',
+    '            return i;',
+    '    }',
+    '    return -1;',
+    '}'
+  ],
+  binary: [
+    'int binarySearch(int arr[], int n, int target) {',
+    '    int left = 0, right = n - 1;',
+    '    while (left <= right) {',
+    '        int mid = left + (right - left) / 2;',
+    '        if (arr[mid] == target)',
+    '            return mid;',
+    '        else if (arr[mid] < target)',
+    '            left = mid + 1;',
+    '        else',
+    '            right = mid - 1;',
+    '    }',
+    '    return -1;',
+    '}'
+  ],
+  bubble: [
+    'void bubbleSort(int arr[], int n) {',
+    '    for (int i = 0; i < n - 1; i++) {',
+    '        for (int j = 0; j < n - i - 1; j++) {',
+    '            if (arr[j] > arr[j + 1]) {',
+    '                int temp = arr[j];',
+    '                arr[j] = arr[j + 1];',
+    '                arr[j + 1] = temp;',
+    '            }',
+    '        }',
+    '    }',
+    '}'
+  ],
+  selection: [
+    'void selectionSort(int arr[], int n) {',
+    '    for (int i = 0; i < n - 1; i++) {',
+    '        int minIndex = i;',
+    '        for (int j = i + 1; j < n; j++) {',
+    '            if (arr[j] < arr[minIndex])',
+    '                minIndex = j;',
+    '        }',
+    '        int temp = arr[i];',
+    '        arr[i] = arr[minIndex];',
+    '        arr[minIndex] = temp;',
+    '    }',
+    '}'
+  ],
+  insertion: [
+    'void insertionSort(int arr[], int n) {',
+    '    for (int i = 1; i < n; i++) {',
+    '        int key = arr[i];',
+    '        int j = i - 1;',
+    '        while (j >= 0 && arr[j] > key) {',
+    '            arr[j + 1] = arr[j];',
+    '            j--;',
+    '        }',
+    '        arr[j + 1] = key;',
+    '    }',
+    '}'
+  ],
+  quick: [
+    'int partition(int arr[], int left, int right) {',
+    '    int pivot = arr[right];',
+    '    int i = left - 1;',
+    '    for (int j = left; j < right; j++) {',
+    '        if (arr[j] < pivot) {',
+    '            i++;',
+    '            int temp = arr[i];',
+    '            arr[i] = arr[j];',
+    '            arr[j] = temp;',
+    '        }',
+    '    }',
+    '    int temp = arr[i + 1];',
+    '    arr[i + 1] = arr[right];',
+    '    arr[right] = temp;',
+    '    return i + 1;',
+    '}',
+    'void quickSort(int arr[], int left, int right) {',
+    '    if (left < right) {',
+    '        int pivotIndex = partition(arr, left, right);',
+    '        quickSort(arr, left, pivotIndex - 1);',
+    '        quickSort(arr, pivotIndex + 1, right);',
+    '    }',
+    '}'
+  ],
+  merge: [
+    'void merge(int arr[], int left, int mid, int right) {',
+    '    int n1 = mid - left + 1;',
+    '    int n2 = right - mid;',
+    '    int L[n1], R[n2];',
+    '    for (int i = 0; i < n1; i++)',
+    '        L[i] = arr[left + i];',
+    '    for (int j = 0; j < n2; j++)',
+    '        R[j] = arr[mid + 1 + j];',
+    '    int i = 0, j = 0, k = left;',
+    '    while (i < n1 && j < n2) {',
+    '        if (L[i] <= R[j])',
+    '            arr[k++] = L[i++];',
+    '        else',
+    '            arr[k++] = R[j++];',
+    '    }',
+    '    while (i < n1)',
+    '        arr[k++] = L[i++];',
+    '    while (j < n2)',
+    '        arr[k++] = R[j++];',
+    '}',
+    'void mergeSort(int arr[], int left, int right) {',
+    '    if (left < right) {',
+    '        int mid = left + (right - left) / 2;',
+    '        mergeSort(arr, left, mid);',
+    '        mergeSort(arr, mid + 1, right);',
+    '        merge(arr, left, mid, right);',
+    '    }',
+    '}'
   ]
 };
 
