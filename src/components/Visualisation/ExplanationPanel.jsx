@@ -92,13 +92,44 @@ const algorithmData = {
       'Merge the sorted halves back together',
       'Base case: subarray of size 0 or 1 is already sorted'
     ]
+  },
+  push: {
+    title: 'Stack Push',
+    explanation: 'Push adds an element to the top of the stack. This operation runs in constant time because it simply appends the element.',
+    timeComplexity: 'O(1)',
+    spaceComplexity: 'O(1)',
+    steps: [
+      'Receive the value to be pushed',
+      'Place the value at the next free position at the top of the stack',
+      'Update the top pointer to the new element'
+    ]
+  },
+  pop: {
+    title: 'Stack Pop',
+    explanation: 'Pop removes and returns the element from the top of the stack. This operation also runs in constant time.',
+    timeComplexity: 'O(1)',
+    spaceComplexity: 'O(1)',
+    steps: [
+      'Check if the stack is empty (underflow check)',
+      'Access the element at the top of the stack',
+      'Remove the element from the stack',
+      'Update the top pointer to the next element'
+    ]
   }
 };
 
 export default function ExplanationPanel({ algorithm, currentStepData, searchValue, array }) {
+  const [history, setHistory] = useState([]);
   const [isMinimized, setIsMinimized] = useState(false);
   const cardRef = useRef(null);
   const data = algorithm ? algorithmData[algorithm.id] : null;
+
+  // Append to history whenever a new step description arrives
+  useEffect(() => {
+    if (currentStepData && currentStepData.description) {
+      setHistory(prev => [...prev, currentStepData.description]);
+    }
+  }, [currentStepData]);
 
   useEffect(() => {
     if (!cardRef.current) return;
@@ -266,6 +297,14 @@ export default function ExplanationPanel({ algorithm, currentStepData, searchVal
                       <span className="text-white font-mono text-xs">[{currentStepData.array.join(', ')}]</span>
                     </div>
 
+                    {/* Top element of stack */}
+                    {Array.isArray(currentStepData.array) && currentStepData.array.length > 0 && (
+                      <div className="flex justify-between items-center">
+                        <span className="text-gray-400 text-xs">Top Element:</span>
+                        <span className="text-white font-mono text-xs">{currentStepData.array[currentStepData.array.length - 1]}</span>
+                      </div>
+                    )}
+
                     {/* Show j value and value at j if present */}
                     {currentStepData.variables && currentStepData.variables.j !== undefined && (
                       <div className="flex justify-between items-center">
@@ -298,6 +337,20 @@ export default function ExplanationPanel({ algorithm, currentStepData, searchVal
                         <div className="bg-gray-600/50 backdrop-blur-sm rounded p-1">
                           <span className="text-blue-400 text-xs">{currentStepData.description}</span>
                         </div>
+                      </div>
+                    )}
+
+                    {/* Command History */}
+                    {history.length > 0 && (
+                      <div className="space-y-1 max-h-24 overflow-y-auto mt-2 pr-1">
+                        <span className="text-gray-400 text-xs">History:</span>
+                        <ul className="list-disc list-inside space-y-0.5">
+                          {history.map((h, idx) => (
+                            <li key={idx} className="text-gray-300 text-xs whitespace-nowrap overflow-hidden text-ellipsis">
+                              {h}
+                            </li>
+                          ))}
+                        </ul>
                       </div>
                     )}
                   </div>

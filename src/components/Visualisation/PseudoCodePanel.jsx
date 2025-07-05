@@ -107,6 +107,22 @@ const pseudoCode = {
     '  merge the temp arrays back into arr[left..right]',
     '  copy any remaining elements of L and R',
     'end procedure'
+  ],
+  push: [
+    'procedure push(stack, value)',
+    '    top = top + 1',
+    '    stack[top] = value',
+    'end procedure'
+  ],
+  pop: [
+    'procedure pop(stack)',
+    '    if top = -1 then',
+    '        return error // stack empty',
+    '    end if',
+    '    value = stack[top]',
+    '    top = top - 1',
+    '    return value',
+    'end procedure'
   ]
 };
 
@@ -451,6 +467,17 @@ const javaCode = {
     '}'
   ]
 };
+
+javaCode.push = [
+  'void push(Stack<Integer> stack, int value) {',
+  '    stack.push(value);',
+  '}'
+];
+javaCode.pop = [
+  'int pop(Stack<Integer> stack) {',
+  '    return stack.pop();',
+  '}'
+];
 
 export default function PseudoCodePanel({ algorithm, currentStep }) {
   const [isMinimized, setIsMinimized] = useState(false);

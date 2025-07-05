@@ -32,9 +32,11 @@ export default function ArrayBox({
 
   return (
     <div className="flex flex-col items-center w-20 font-[Poppins]">
-      <div className="mb-2 text-white font-semibold text-sm">
-        {prefix}={index}
-      </div>
+      {prefix ? (
+        <div className="mb-2 text-white font-semibold text-sm">
+          {prefix}={index}
+        </div>
+      ) : null }
 
       <div
         id={`${prefix}-${index}`}
