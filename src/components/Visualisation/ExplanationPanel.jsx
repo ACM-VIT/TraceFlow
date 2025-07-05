@@ -108,7 +108,26 @@ const algorithmData = {
   }
 };
 
-export default function ExplanationPanel({ algorithm, currentStepData }) {
+function OperationHistoryContent({ operationHistory }) {
+  return (
+    <div className="mt-2 overflow-y-auto max-h-40 text-white text-sm">
+      {operationHistory.length === 0 ? (
+        <p className="text-gray-400">No operations yet</p>
+      ) : (
+        operationHistory.map(({ operation, value }, idx) => (
+          <div key={idx} className="flex items-center gap-2 mb-1 last:mb-0">
+            <span className={`${operation === 'enqueue' ? 'text-green-400' : 'text-red-400'}`}>
+              {operation === 'enqueue' ? '↓' : '↑'}
+            </span>
+            <span className="capitalize">{operation}: {value}</span>
+          </div>
+        ))
+      )}
+    </div>
+  );
+}
+
+export default function ExplanationPanel({ algorithm, currentStepData, operationHistory }) {
   const [isMinimized, setIsMinimized] = useState(false);
   const cardRef = useRef(null);
   const data = algorithm ? algorithmData[algorithm.id] : null;
@@ -184,6 +203,75 @@ export default function ExplanationPanel({ algorithm, currentStepData }) {
     );
   }
 
+  // Queue-specific render
+  if (algorithm.id === 'queue') {
+    return (
+      <div
+        ref={cardRef}
+        className="cards border-mask relative group w-full rounded-2xl p-[2px] overflow-y-auto transition-all duration-300"
+        style={{ height: isMinimized ? '70px' : '340px' }}
+      >
+        <div className="absolute inset-[2px] bg-gradient-to-br from-slate-800/10 to-gray-700/10 backdrop-blur-[2px] rounded-2xl z-0"></div>
+        <div className="relative z-10 h-full flex flex-col">
+          <div className="flex items-center justify-between p-4 border-b border-gray-700/50">
+            <h2 className="text-white text-lg font-bold">Queue Explanation</h2>
+            <button
+              onClick={() => setIsMinimized(!isMinimized)}
+              className="text-gray-400 hover:text-white transition-colors p-2 rounded-lg hover:bg-gray-700/50 bg-gray-500/80 backdrop-blur-sm"
+              title={isMinimized ? "Maximize" : "Minimize"}
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <path d={isMinimized ? "M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"
+                  : "M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"} />
+              </svg>
+            </button>
+          </div>
+          {!isMinimized && (
+            <div className="flex-1 p-4 scrollbar-hide overflow-y-auto space-y-4">
+              <div>
+                <p className="text-gray-300 text-xs leading-relaxed">{data.explanation}</p>
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                <div className="bg-gray-500/30 backdrop-blur-sm rounded-lg p-2">
+                  <p className="text-gray-400 text-xs">Time Complexity</p>
+                  <p className="text-white font-mono text-xs">{data.timeComplexity}</p>
+                </div>
+                <div className="bg-gray-500/30 backdrop-blur-sm rounded-lg p-2">
+                  <p className="text-gray-400 text-xs">Space Complexity</p>
+                  <p className="text-white font-mono text-xs">{data.spaceComplexity}</p>
+                </div>
+              </div>
+
+              {/* Current Queue State */}
+              <div className="bg-gray-500/30 backdrop-blur-sm rounded-lg p-3 space-y-2">
+                <h4 className="text-white font-semibold text-xs">Current Queue State</h4>
+                <div className="flex justify-between items-center">
+                  <span className="text-gray-400 text-xs">Queue:</span>
+                  <span className="text-white font-mono text-xs">
+                    [{(currentStepData?.array || []).map(item =>
+                      typeof item === 'object' && item !== null && 'value' in item
+                        ? item.value
+                        : item
+                    ).join(', ')}]
+                  </span>
+                </div>
+              </div>
+
+              {/* Operation History */}
+              {operationHistory && (
+                <div className="bg-gray-500/30 backdrop-blur-sm rounded-lg p-3 space-y-2">
+                  <h4 className="text-white font-semibold text-xs">Operation History</h4>
+                  <OperationHistoryContent operationHistory={operationHistory} />
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  // Default render for other algorithms
   return (
     <div
       ref={cardRef}
@@ -226,28 +314,12 @@ export default function ExplanationPanel({ algorithm, currentStepData }) {
               {currentStepData && (
                 <div className="bg-gray-500/30 backdrop-blur-sm rounded-lg p-3 space-y-2">
                   <h4 className="text-white font-semibold text-xs">Current State</h4>
-
-                  {algorithm?.id === 'queue' ? (
-                    <div className="flex justify-between items-center">
-                      <span className="text-gray-400 text-xs">Queue:</span>
-                      <span className="text-white font-mono text-xs">
-                        [{(currentStepData.array || []).map(item =>
-                          typeof item === 'object' && item !== null && 'value' in item
-                            ? item.value
-                            : item
-                        ).join(', ')}]
-                      </span>
-                    </div>
-                  ) : (
-                    <div className="flex justify-between items-center">
-                      <span className="text-gray-400 text-xs">Array:</span>
-                      <span className="text-white font-mono text-xs">
-                        [{(currentStepData.array || []).join(', ')}]
-                      </span>
-                    </div>
-                  )}
-
-                  {/* Additional info like variables, comparison, description can go here */}
+                  <div className="flex justify-between items-center">
+                    <span className="text-gray-400 text-xs">Array:</span>
+                    <span className="text-white font-mono text-xs">
+                      [{(currentStepData.array || []).join(', ')}]
+                    </span>
+                  </div>
                 </div>
               )}
             </div>

@@ -29,13 +29,12 @@ export default function VisualizationArea({ array }) {
   }, [removingId]);
 
   return (
-    <div className="flex justify-center items-center gap-4 min-h-[400px] overflow-visible">
+    <div className="flex flex-wrap justify-center items-center gap-x-3 gap-y-0 min-h-[400px] overflow-visible">
       {displayArray.map((item, index) => {
         const isOnlyElement = displayArray.length === 1;
         const isFront = index === 0;
         const isRear = index === displayArray.length - 1;
 
-        // Add classes for animation if this element is being removed
         const removingClasses =
           item.id === removingId
             ? 'translate-y-20 opacity-0 transition-all duration-700 ease-in-out'
@@ -46,9 +45,17 @@ export default function VisualizationArea({ array }) {
             key={item.id}
             className={`relative flex flex-col items-center ${removingClasses}`}
           >
-            {(isOnlyElement || (!isOnlyElement && isFront)) && (
+            {isOnlyElement && (
+              <div className="absolute -top-12 text-center leading-tight">
+                <div className="text-blue-500 font-bold">Front</div>
+                <div className="text-green-500 font-bold">Rear</div>
+              </div>
+            )}
+
+            {!isOnlyElement && isFront && (
               <div className="absolute -top-6 text-blue-500 font-bold">Front</div>
             )}
+
             {!isOnlyElement && isRear && (
               <div className="absolute -top-6 text-green-500 font-bold">Rear</div>
             )}
