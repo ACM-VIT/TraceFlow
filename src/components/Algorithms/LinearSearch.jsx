@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { gsap } from 'gsap';
 import ArrayBox from '../Visualisation/ArrayBox';
 
-export default function LinearSearch({ array, searchValue, isPlaying, onStepChange, onComplete, speed = 1, onTimelineStateChange = () => {}, onManualStep = () => {}  }) {
+export default function LinearSearch({ array, searchValue, isPlaying, onStepChange, onComplete }) {
   const [steps, setSteps] = useState([]);
   const [currentStep, setCurrentStep] = useState(0);
   const [isAnimating, setIsAnimating] = useState(false);
@@ -39,12 +39,6 @@ export default function LinearSearch({ array, searchValue, isPlaying, onStepChan
   useEffect(() => {
     resetAllBoxScales();
   }, [steps, currentStep]);
-
-  useEffect(() => {
-    if (timelineRef.current) {
-      timelineRef.current.timeScale(speed);
-    }
-  }, [speed]);
 
   const resetAllBoxScales = () => {
     if (!containerRef.current) return;
@@ -468,13 +462,10 @@ export default function LinearSearch({ array, searchValue, isPlaying, onStepChan
     setIsAnimating(true);
     isPausedRef.current = false;
 
-    onTimelineStateChange(true);
-
     const tl = gsap.timeline({
       onComplete: () => {
         setIsAnimating(false);
         isPausedRef.current = false;
-        onTimelineStateChange(false);
         
         // Check if search was successful and trigger appropriate animation
         const finalStep = steps[steps.length - 1];
@@ -538,7 +529,6 @@ export default function LinearSearch({ array, searchValue, isPlaying, onStepChan
   const goToStep = (step) => {
     if (timelineRef.current) {
       timelineRef.current.kill();
-      onTimelineStateChange(false);
     }
 
     // Stop celebration if running
@@ -553,20 +543,12 @@ export default function LinearSearch({ array, searchValue, isPlaying, onStepChan
     const newStep = Math.max(0, Math.min(step, steps.length - 1));
     setCurrentStep(newStep);
 
-    onManualStep();
-
     setTimeout(() => {
       resetAllBoxScales();
     }, 50);
   };
 
   const currentStepData = steps[currentStep] || { array, variables: {}, comparison: null };
-
-  useEffect(() => {
-    return () => {
-      onTimelineStateChange(false);
-    };
-  }, [onTimelineStateChange]);
 
   return (
     <div className="space-y-6">

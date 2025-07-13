@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { gsap } from 'gsap';
 import ArrayBox from '../Visualisation/ArrayBox';
 
-export default function QuickSort({ array, isPlaying, onStepChange, onComplete, speed = 1, onTimelineStateChange = () => {}, onManualStep = () => {} }) {
+export default function QuickSort({ array, isPlaying, onStepChange, onComplete }) {
   const [steps, setSteps] = useState([]);
   const [currentStep, setCurrentStep] = useState(0);
   const [isAnimating, setIsAnimating] = useState(false);
@@ -30,13 +30,6 @@ export default function QuickSort({ array, isPlaying, onStepChange, onComplete, 
   useEffect(() => {
     resetAllBoxScales();
   }, [steps, currentStep]);
-
-  // Live update GSAP timeline speed when speed prop changes
-  useEffect(() => {
-    if (timelineRef.current) {
-      timelineRef.current.timeScale(speed);
-    }
-  }, [speed]);
 
   const resetAllBoxScales = () => {
     if (!containerRef.current) return;
@@ -104,6 +97,13 @@ export default function QuickSort({ array, isPlaying, onStepChange, onComplete, 
     };
     quickSort(workingArray, 0, workingArray.length - 1);
 
+  steps.push({
+  array: [...workingArray],
+  description: 'Quick Sort Complete!',
+  completed: true,
+  finalGreenAnimation: true,
+  variables: { n: workingArray.length },
+});
     steps.push({
       array: [...workingArray],
       description: 'Quick Sort Complete!',
@@ -190,15 +190,10 @@ export default function QuickSort({ array, isPlaying, onStepChange, onComplete, 
     resetAllBoxScales();
     setIsAnimating(true);
     isPausedRef.current = false;
-
-    onTimelineStateChange(true);
-
     const tl = gsap.timeline({
       onComplete: () => {
         setIsAnimating(false);
         isPausedRef.current = false;
-        onTimelineStateChange(false);
-        
         const allBoxes = containerRef.current?.querySelectorAll('[data-index] > div:last-child');
         allBoxes?.forEach((box) => {
           gsap.to(box, {
@@ -213,128 +208,111 @@ export default function QuickSort({ array, isPlaying, onStepChange, onComplete, 
             delay: 0.05
           });
         });
-        
-        if (onComplete) onComplete();
+        gsap.to(containerRef.current, {
+          scale: 1.05,
+          duration: 0.3,
+          ease: 'back.out(1.7)'
+        });
+        gsap.to(containerRef.current, {
+          scale: 1,
+          duration: 0.3,
+          ease: 'power2.out',
+          delay: 0.3
+        });
+        onComplete?.();
       }
     });
-
     timelineRef.current = tl;
     const startStep = currentStep;
-
     steps.slice(startStep).forEach((step, index) => {
       const actualIndex = startStep + index;
+      const isSwapStep = step.swapped;
+      const prevStep = actualIndex > 0 ? steps[actualIndex - 1] : null;
 
-      tl.call(() => {
-        setCurrentStep(actualIndex);
-      })
-      .to({}, { duration: 0.3 });
-
-      if (step.comparingIndex !== undefined) {
-        const comparingBox = containerRef.current?.querySelector(`[data-index="${step.comparingIndex}"] > div:last-child`);
-        const pivotBox = step.pivotIndex !== undefined ? containerRef.current?.querySelector(`[data-index="${step.pivotIndex}"] > div:last-child`) : null;
-
-        if (comparingBox) {
-          tl.set(comparingBox, { scale: 1 }, "<");
-
-          if (step.swapped) {
-            // Swap animation
-            const swappedBox = step.swappedIndex !== undefined ? containerRef.current?.querySelector(`[data-index="${step.swappedIndex}"] > div:last-child`) : null;
-            if (swappedBox) {
-              tl.to(comparingBox, {
-                scale: 1.2,
-                duration: 0.2,
-                ease: "back.out(2)"
-              }, "<")
-              .to(swappedBox, {
-                scale: 1.2,
-                duration: 0.2,
-                ease: "back.out(2)"
-              }, "<")
-              .to(comparingBox, {
-                scale: 1,
-                duration: 0.2,
-                ease: "power2.out"
-              })
-              .to(swappedBox, {
-                scale: 1,
-                duration: 0.2,
-                ease: "power2.out"
-              });
-            }
-          } else {
-            // Comparison animation
-            tl.to(comparingBox, {
-              scale: 1.1,
-              duration: 0.2,
-              ease: "power2.out"
-            }, "<")
-            .to(comparingBox, {
-              scale: 1,
-              duration: 0.2,
-              ease: "power2.out"
-            });
-          }
+      // Swap animation (BubbleSort style)
+      if (isSwapStep && prevStep && step.swappedIndex !== undefined && step.i !== undefined) {
+        tl.call(() => setCurrentStep(actualIndex - 1));
+        const iBox = containerRef.current?.querySelector(`[data-index="${step.i}"] > div:last-child`);
+        const jBox = containerRef.current?.querySelector(`[data-index="${step.swappedIndex}"] > div:last-child`);
+        if (iBox && jBox) {
+          tl.set([iBox, jBox], { scale: 1, x: 0 }, "<");
+          const iRect = iBox.getBoundingClientRect();
+          const jRect = jBox.getBoundingClientRect();
+          const dx = jRect.left - iRect.left;
+          tl.to(iBox, { x: dx, duration: 0.6, ease: "power2.inOut" }, ">0.2")
+            .to(jBox, { x: -dx, duration: 0.6, ease: "power2.inOut" }, "<")
+            .call(() => setCurrentStep(actualIndex))
+            .to([iBox, jBox], { x: 0, scale: 1, duration: 0.3, ease: "power2.out" }, ">0.1");
+        } else {
+          tl.call(() => setCurrentStep(actualIndex));
+          tl.to({}, { duration: 0.5 });
         }
-
-        if (pivotBox) {
-          tl.set(pivotBox, { scale: 1 }, "<")
-          .to(pivotBox, {
-            scale: 1.1,
-            duration: 0.2,
-            ease: "power2.out"
-          }, "<")
-          .to(pivotBox, {
-            scale: 1,
-            duration: 0.2,
-            ease: "power2.out"
-          });
-        }
-      } else if (step.pivotPlaced) {
-        // Pivot placement animation
-        const pivotBox = step.pivotIndex !== undefined ? containerRef.current?.querySelector(`[data-index="${step.pivotIndex}"] > div:last-child`) : null;
-        if (pivotBox) {
-          tl.set(pivotBox, { scale: 1 }, "<")
-          .to(pivotBox, {
-            scale: 1.3,
-            duration: 0.3,
-            ease: "back.out(2)"
-          }, "<")
-          .to(pivotBox, {
-            scale: 1,
-            duration: 0.2,
-            ease: "power2.out"
-          });
-        }
+        return; // Don't process other animations for this step
       }
+
+      // Comparison animation
+      if (step.comparingIndex !== undefined) {
+        tl.call(() => setCurrentStep(actualIndex));
+        const comparingBox = containerRef.current?.querySelector(`[data-index="${step.comparingIndex}"] > div:last-child`);
+        if (comparingBox) {
+          tl.set(comparingBox, { scale: 1, x: 0 }, "<");
+          tl.to(comparingBox, { scale: 1.1, duration: 0.3, ease: "back.out(1.7)" }, "<0.1");
+          tl.to(comparingBox, { scale: 1, duration: 0.3, ease: "power2.out" }, ">0.1");
+        } else {
+          tl.to({}, { duration: 0.5 });
+        }
+        return;
+      }
+
+      // Pivot placement animation
+      if (step.pivotPlaced && step.pivotIndex !== undefined && prevStep && prevStep.pivotIndex !== undefined) {
+        tl.call(() => setCurrentStep(actualIndex - 1));
+        const newPivotBox = containerRef.current?.querySelector(`[data-index="${step.pivotIndex}"] > div:last-child`);
+        const oldPivotBox = containerRef.current?.querySelector(`[data-index="${prevStep.pivotIndex}"] > div:last-child`);
+        if (newPivotBox && oldPivotBox && step.pivotIndex !== prevStep.pivotIndex) {
+          tl.set([newPivotBox, oldPivotBox], { scale: 1, x: 0 }, "<");
+          const newRect = newPivotBox.getBoundingClientRect();
+          const oldRect = oldPivotBox.getBoundingClientRect();
+          const dx = oldRect.left - newRect.left;
+          tl.to(newPivotBox, { x: dx, duration: 0.6, ease: "power2.inOut" }, ">0.2")
+            .to(oldPivotBox, { x: -dx, duration: 0.6, ease: "power2.inOut" }, "<")
+            .call(() => setCurrentStep(actualIndex))
+            .to([newPivotBox, oldPivotBox], { x: 0, scale: 1, duration: 0.3, ease: "power2.out" }, ">0.1")
+            .to(newPivotBox, { scale: 1.2, duration: 0.3, ease: "back.out(2)" }, ">0.1")
+            .to(newPivotBox, { scale: 1, duration: 0.3, ease: "power2.out" });
+        } else if (newPivotBox) {
+          tl.set(newPivotBox, { scale: 1 }, "<");
+          tl.to(newPivotBox, { scale: 1.2, duration: 0.3, ease: "back.out(2)" }, "<");
+          tl.to(newPivotBox, { scale: 1, duration: 0.3, ease: "power2.out" });
+        } else {
+          tl.to({}, { duration: 0.5 });
+        }
+        return;
+      }
+
+      // For all other steps, just update the state with a short delay
+      tl.call(() => setCurrentStep(actualIndex));
+      tl.to({}, { duration: 0.5 });
     });
   };
 
   const goToStep = (step) => {
-    if (timelineRef.current) {
-      timelineRef.current.kill();
-      onTimelineStateChange(false);
-    }
-
+    timelineRef.current?.kill();
     setIsAnimating(false);
     isPausedRef.current = false;
-
     const newStep = Math.max(0, Math.min(step, steps.length - 1));
     setCurrentStep(newStep);
-
-    onManualStep();
-
     setTimeout(() => {
       resetAllBoxScales();
+      // No GSAP color manipulation here
     }, 50);
   };
 
-  useEffect(() => {
-    return () => {
-      onTimelineStateChange(false);
-    };
-  }, [onTimelineStateChange]);
-
   const currentStepData = steps[currentStep] || { array, variables: {}, comparison: null };
+  const isSortedComplete =
+    steps.length > 0 &&
+    currentStep === steps.length - 1 &&
+    (steps[steps.length - 1]?.finalGreenAnimation || steps[steps.length - 1]?.isFinalGreenStep);
 
   return (
     <div className="space-y-6">
@@ -347,13 +325,15 @@ export default function QuickSort({ array, isPlaying, onStepChange, onComplete, 
               prefix="i"
               isActive={currentStepData.comparingIndex === index}
               isPivot={currentStepData.pivotIndex === index}
-              isSwapped={currentStepData.swapped && (currentStepData.comparingIndex === index || currentStepData.swappedIndex === index)}
-              isSorted={currentStepData.sorted}
+              isPivotPlaced={currentStepData.pivotPlaced && currentStepData.pivotIndex === index}
+              isSwapping={currentStepData.swapped && (currentStepData.i === index || currentStepData.swappedIndex === index)}
+              isFound={currentStepData.pivotPlaced && currentStepData.pivotIndex === index}
+              isSortedComplete={isSortedComplete}
+              jIndex={currentStepData.comparingIndex === index ? currentStepData.comparingIndex : undefined}
             />
           </div>
         ))}
       </div>
-
       <div className="flex justify-center items-center gap-4">
         <button
           onClick={() => goToStep(currentStep - 1)}
@@ -364,7 +344,6 @@ export default function QuickSort({ array, isPlaying, onStepChange, onComplete, 
             <path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z" />
           </svg>
         </button>
-
         <button
           onClick={() => goToStep(currentStep + 1)}
           disabled={currentStep >= steps.length - 1 || isAnimating}
@@ -375,7 +354,6 @@ export default function QuickSort({ array, isPlaying, onStepChange, onComplete, 
           </svg>
         </button>
       </div>
-
       <div className="text-center text-gray-300">
         <p>Step {currentStep + 1} of {steps.length}</p>
         <p className="text-sm mt-1">{currentStepData.description}</p>
