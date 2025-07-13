@@ -454,8 +454,15 @@ const javaCode = {
 
 export default function PseudoCodePanel({ algorithm, currentStep }) {
   const [isMinimized, setIsMinimized] = useState(false);
+  const [language, setLanguage] = useState('Pseudo Code'); // New state for language
   const cardRef = useRef(null);
-  const code = algorithm ? pseudoCode[algorithm.id] : null;
+  let code = null;
+  if (algorithm) {
+    if (language === 'Pseudo Code') code = pseudoCode[algorithm.id];
+    else if (language === 'Python') code = pythonCode[algorithm.id];
+    else if (language === 'C++') code = cppCode[algorithm.id];
+    else if (language === 'Java') code = javaCode[algorithm.id];
+  }
 
   useEffect(() => {
     if (!cardRef.current) return;
@@ -568,8 +575,21 @@ export default function PseudoCodePanel({ algorithm, currentStep }) {
 
       <div className="relative z-10 h-full flex flex-col">
         <div className="flex items-center justify-between p-4 border-b border-gray-700/50">
-          <h2 className="text-white text-lg font-bold">Pseudo Code</h2>
+          <h2 className="text-white text-lg font-bold">{language}</h2>
           <div className="flex items-center gap-4">
+            {/* Single language cycle button */}
+            <button
+              onClick={() => {
+                const langs = ['Pseudo Code', 'C++', 'Java', 'Python'];
+                const idx = langs.indexOf(language);
+                setLanguage(langs[(idx + 1) % langs.length]);
+              }}
+              className="text-gray-300 hover:text-white transition-colors p-1.5 rounded-lg hover:bg-purple-600/50 bg-purple-500/80 backdrop-blur-sm"
+              style={{ minWidth: 100 }}
+              title="Switch Language"
+            >
+              {language}
+            </button>
             <button
               onClick={() => setIsMinimized(!isMinimized)}
               className="text-gray-400 hover:text-white transition-colors p-2 rounded-lg hover:bg-gray-700/50 bg-gray-500/80 backdrop-blur-sm"
@@ -585,7 +605,6 @@ export default function PseudoCodePanel({ algorithm, currentStep }) {
                 </svg>
               )}
             </button>
-
             <div className="flex gap-1">
               {[0, 1, 2].map((dot) => (
                 <div
