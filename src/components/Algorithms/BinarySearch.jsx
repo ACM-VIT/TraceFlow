@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { gsap } from 'gsap';
 import ArrayBox from '../Visualisation/ArrayBox';
 
-export default function BinarySearch({ array, searchValue, isPlaying, onStepChange, onComplete }) {
+export default function BinarySearch({ array, searchValue, isPlaying, onStepChange, onComplete, speed = 1 }) {
   const [steps, setSteps] = useState([]);
   const [currentStep, setCurrentStep] = useState(0);
   const [isAnimating, setIsAnimating] = useState(false);
@@ -40,6 +40,17 @@ export default function BinarySearch({ array, searchValue, isPlaying, onStepChan
   useEffect(() => {
     resetBoxStylesWithPersistence();
   }, [steps, currentStep]);
+
+  // Restart animation on speed change if playing and animating
+  useEffect(() => {
+    if (isPlaying && isAnimating) {
+      if (timelineRef.current) {
+        timelineRef.current.kill();
+      }
+      startGSAPAnimation();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [speed]);
 
   const resetBoxStylesWithPersistence = () => {
     if (!containerRef.current) return;
@@ -485,7 +496,7 @@ export default function BinarySearch({ array, searchValue, isPlaying, onStepChan
       tl.call(() => {
         setCurrentStep(actualIndex);
       })
-        .to({}, { duration: 0.8 }); // Pause between steps
+        .to({}, { duration: 0.8 / speed }); // Pause between steps
 
       // Reset scales but preserve faded opacity
       const allBoxes = containerRef.current?.querySelectorAll('[data-index] > div:last-child');
@@ -510,17 +521,17 @@ export default function BinarySearch({ array, searchValue, isPlaying, onStepChan
           // Highlight the search range
           tl.to(leftBox, {
             scale: 1.1,
-            duration: 0.3,
+            duration: 0.3 / speed,
             ease: "back.out(1.7)"
           }, "<")
             .to(rightBox, {
               scale: 1.1,
-              duration: 0.3,
+              duration: 0.3 / speed,
               ease: "back.out(1.7)"
             }, "<")
             .to(midBox, {
               scale: 1.2,
-              duration: 0.3,
+              duration: 0.3 / speed,
               ease: "back.out(1.7)"
             }, "<");
         }
@@ -532,12 +543,12 @@ export default function BinarySearch({ array, searchValue, isPlaying, onStepChan
         if (midBox) {
           tl.to(midBox, {
             scale: 1.3,
-            duration: 0.4,
+            duration: 0.4 / speed,
             ease: "back.out(2)"
           }, "<")
             .to(midBox, {
               scale: 1.1,
-              duration: 0.3,
+              duration: 0.3 / speed,
               ease: "power2.out"
             });
         }
@@ -549,12 +560,12 @@ export default function BinarySearch({ array, searchValue, isPlaying, onStepChan
         if (foundBox) {
           tl.to(foundBox, {
             scale: 1.4,
-            duration: 0.5,
+            duration: 0.5 / speed,
             ease: "back.out(2)"
           }, "<")
             .to(foundBox, {
               scale: 1.2,
-              duration: 0.3,
+              duration: 0.3 / speed,
               ease: "power2.out"
             });
         }
@@ -567,7 +578,7 @@ export default function BinarySearch({ array, searchValue, isPlaying, onStepChan
           if (box) {
             tl.to(box, {
               opacity: 0.3,
-              duration: 0.2,
+              duration: 0.2 / speed,
             }, "<0.1"); // Small delay between each element for sequential effect
 
             // Add to faded elements set for persistence
@@ -585,7 +596,7 @@ export default function BinarySearch({ array, searchValue, isPlaying, onStepChan
           if (box) {
             tl.to(box, {
               opacity: 0.3,
-              duration: 0.2,
+              duration: 0.2 / speed,
             }, "<0.1"); // Small delay between each element for sequential effect
 
             // Add to faded elements set for persistence

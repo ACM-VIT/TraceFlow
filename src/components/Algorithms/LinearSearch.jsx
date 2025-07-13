@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { gsap } from 'gsap';
 import ArrayBox from '../Visualisation/ArrayBox';
 
-export default function LinearSearch({ array, searchValue, isPlaying, onStepChange, onComplete }) {
+export default function LinearSearch({ array, searchValue, isPlaying, onStepChange, onComplete, speed = 1 }) {
   const [steps, setSteps] = useState([]);
   const [currentStep, setCurrentStep] = useState(0);
   const [isAnimating, setIsAnimating] = useState(false);
@@ -39,6 +39,17 @@ export default function LinearSearch({ array, searchValue, isPlaying, onStepChan
   useEffect(() => {
     resetAllBoxScales();
   }, [steps, currentStep]);
+
+  // Restart animation on speed change if playing and animating
+  useEffect(() => {
+    if (isPlaying && isAnimating) {
+      if (timelineRef.current) {
+        timelineRef.current.kill();
+      }
+      startGSAPAnimation();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [speed]);
 
   const resetAllBoxScales = () => {
     if (!containerRef.current) return;
@@ -490,7 +501,7 @@ export default function LinearSearch({ array, searchValue, isPlaying, onStepChan
       tl.call(() => {
         setCurrentStep(actualIndex);
       })
-        .to({}, { duration: 0.8 });
+        .to({}, { duration: 0.8 / speed });
 
       if (step.activeIndex !== undefined) {
         const activeBox = containerRef.current?.querySelector(`[data-index="${step.activeIndex}"] > div:last-child`);
@@ -501,23 +512,23 @@ export default function LinearSearch({ array, searchValue, isPlaying, onStepChan
           if (step.found) {
             tl.to(activeBox, {
               scale: 1.3,
-              duration: 0.4,
+              duration: 0.4 / speed,
               ease: "back.out(2)"
             }, "<")
               .to(activeBox, {
                 scale: 1.1,
-                duration: 0.3,
+                duration: 0.3 / speed,
                 ease: "power2.out"
               });
           } else {
             tl.to(activeBox, {
               scale: 1.15,
-              duration: 0.3,
+              duration: 0.3 / speed,
               ease: "power2.out"
             }, "<")
               .to(activeBox, {
                 scale: 1,
-                duration: 0.3,
+                duration: 0.3 / speed,
                 ease: "power2.out"
               });
           }

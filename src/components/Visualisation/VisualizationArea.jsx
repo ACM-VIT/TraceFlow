@@ -242,8 +242,7 @@ export default function VisualizationArea({ array, algorithm, searchValue, isPla
                       const nextIdx = (currentIdx + 1) % speeds.length;
                       setAnimationSpeed(speeds[nextIdx]);
                     }}
-                    className="bg-gray-500/80 backdrop-blur-sm text-white w-12 h-12 flex items-center justify-center rounded-full hover:bg-gray-600/80 transition-all relative overflow-hidden group disabled:opacity-50"
-                    disabled={!canChangeSpeed}
+                    className="bg-gray-500/80 backdrop-blur-sm text-white w-12 h-12 flex items-center justify-center rounded-full hover:bg-gray-600/80 transition-all relative overflow-hidden group"
                     title="Change speed"
                   >
                     <div className="absolute inset-0 bg-gradient-to-r from-purple-400 to-blue-400 opacity-0 group-hover:opacity-20 transition-opacity duration-300"></div>

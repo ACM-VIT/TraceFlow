@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { gsap } from 'gsap';
 import ArrayBox from '../Visualisation/ArrayBox';
 
-export default function BubbleSort({ array, isPlaying, onStepChange, onComplete }) {
+export default function BubbleSort({ array, isPlaying, onStepChange, onComplete, speed = 1 }) {
   const [steps, setSteps] = useState([]);
   const [currentStep, setCurrentStep] = useState(0);
   const [isAnimating, setIsAnimating] = useState(false);
@@ -34,6 +34,17 @@ export default function BubbleSort({ array, isPlaying, onStepChange, onComplete 
       pauseAnimation();
     }
   }, [isPlaying, steps, isAnimating]);
+
+  // Restart animation on speed change if playing and animating
+  useEffect(() => {
+    if (isPlaying && isAnimating) {
+      if (timelineRef.current) {
+        timelineRef.current.kill();
+      }
+      startGSAPAnimation();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [speed]);
 
   // Reset all box scales when steps change
   useEffect(() => {
@@ -193,7 +204,7 @@ export default function BubbleSort({ array, isPlaying, onStepChange, onComplete 
           setCurrentStep(actualIndex);
         }
       })
-      .to({}, { duration: 0.3 });
+      .to({}, { duration: 0.3 / speed });
       if (step.activeIndex !== undefined) {
         const activeBox = containerRef.current?.querySelector(`[data-index="${step.activeIndex}"] > div:last-child`);
         const comparingBox = containerRef.current?.querySelector(`[data-index="${step.comparingIndex}"] > div:last-child`);
@@ -202,9 +213,9 @@ export default function BubbleSort({ array, isPlaying, onStepChange, onComplete 
           tl.set([activeBox, comparingBox], { scale: 1, x: 0 }, "<");
           tl.to([activeBox, comparingBox], {
             scale: 1.1,
-            duration: 0.3,
+            duration: 0.3 / speed,
             ease: "back.out(1.7)"
-          }, "<0.1");
+          }, `<${0.1 / speed}`);
 
           if (isSwapStep) {
             const activeRect = activeBox.getBoundingClientRect();
@@ -213,12 +224,12 @@ export default function BubbleSort({ array, isPlaying, onStepChange, onComplete 
 
             tl.to(activeBox, {
               x: distance,
-              duration: 0.6,
+              duration: 0.6 / speed,
               ease: "power2.inOut"
-            }, ">0.2")
+            }, `>${0.2 / speed}`)
             .to(comparingBox, {
               x: -distance,
-              duration: 0.6,
+              duration: 0.6 / speed,
               ease: "power2.inOut"
             }, "<")
             .call(() => {
@@ -227,19 +238,19 @@ export default function BubbleSort({ array, isPlaying, onStepChange, onComplete 
             .to([activeBox, comparingBox], {
               x: 0,
               scale: 1,
-              duration: 0.3,
+              duration: 0.3 / speed,
               ease: "power2.out"
-            }, ">0.1");
+            }, `>${0.1 / speed}`);
           } else {
             tl.to([activeBox, comparingBox], {
               scale: 1,
-              duration: 0.3,
+              duration: 0.3 / speed,
               ease: "power2.out"
-            }, ">0.2");
+            }, `>${0.2 / speed}`);
           }
         }
       } else {
-        tl.to({}, { duration: 0.5 });
+        tl.to({}, { duration: 0.5 / speed });
       }
     });
   };
