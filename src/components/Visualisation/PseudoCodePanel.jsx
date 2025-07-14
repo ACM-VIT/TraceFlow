@@ -17,7 +17,7 @@ const pseudoCode = {
     '    left = 0',
     '    right = length(arr) - 1',
     '    while (left <= right) do',
-    '        mid = left + (right - left) / 2',
+    '        mid = (left + right) / 2',
     '        if (arr[mid] = target) then',
     '            return mid',
     '        else if (arr[mid] < target) then',
@@ -169,6 +169,7 @@ const pythonCode = {
     '        pivot_index = partition(arr, left, right)',
     '        quick_sort(arr, left, pivot_index - 1)',
     '        quick_sort(arr, pivot_index + 1, right)',
+    '    return arr',
     '',
     'def partition(arr, left, right):',
     '    pivot = arr[right]',
@@ -187,6 +188,7 @@ const pythonCode = {
     '        merge_sort(arr, left, mid)',
     '        merge_sort(arr, mid + 1, right)',
     '        merge(arr, left, mid, right)',
+    '    return arr',
     '',
     'def merge(arr, left, mid, right):',
     '    n1 = mid - left + 1',
@@ -250,6 +252,7 @@ const cCode = {
     '            }',
     '        }',
     '    }',
+    '    return arr;',
     '}'
   ],
   selection: [
@@ -264,6 +267,7 @@ const cCode = {
     '        arr[i] = arr[minIndex];',
     '        arr[minIndex] = temp;',
     '    }',
+    '    return arr;',
     '}'
   ],
   insertion: [
@@ -277,6 +281,7 @@ const cCode = {
     '        }',
     '        arr[j + 1] = key;',
     '    }',
+    '    return arr;',
     '}'
   ],
   quick: [
@@ -302,6 +307,7 @@ const cCode = {
     '        quickSort(arr, left, pivotIndex - 1);',
     '        quickSort(arr, pivotIndex + 1, right);',
     '    }',
+    '    return arr;',
     '}'
   ],
   merge: [
@@ -332,6 +338,7 @@ const cCode = {
     '        mergeSort(arr, mid + 1, right);',
     '        merge(arr, left, mid, right);',
     '    }',
+    '    return arr;',
     '}'
   ]
 };
@@ -371,6 +378,7 @@ const cppCode = {
     '            }',
     '        }',
     '    }',
+    '    return arr;',
     '}'
   ],
   selection: [
@@ -384,6 +392,7 @@ const cppCode = {
     '        }',
     '        swap(arr[i], arr[minIndex]);',
     '    }',
+    '    return arr;',
     '}'
   ],
   insertion: [
@@ -398,6 +407,7 @@ const cppCode = {
     '        }',
     '        arr[j + 1] = key;',
     '    }',
+    '    return arr;',
     '}'
   ],
   quick: [
@@ -419,6 +429,7 @@ const cppCode = {
     '        quickSort(arr, left, pivotIndex - 1);',
     '        quickSort(arr, pivotIndex + 1, right);',
     '    }',
+    '    return arr;',
     '}'
   ],
   merge: [
@@ -449,6 +460,7 @@ const cppCode = {
     '        mergeSort(arr, mid + 1, right);',
     '        merge(arr, left, mid, right);',
     '    }',
+    '    return arr;',
     '}'
   ]
 };
@@ -490,6 +502,7 @@ const javaCode = {
     '            }',
     '        }',
     '    }',
+    '    return arr;',
     '}'
   ],
   selection: [
@@ -505,6 +518,7 @@ const javaCode = {
     '        arr[i] = arr[minIndex];',
     '        arr[minIndex] = temp;',
     '    }',
+    '    return arr;',
     '}'
   ],
   insertion: [
@@ -519,6 +533,7 @@ const javaCode = {
     '        }',
     '        arr[j + 1] = key;',
     '    }',
+    '    return arr;',
     '}'
   ],
   quick: [
@@ -544,6 +559,7 @@ const javaCode = {
     '        quickSort(arr, left, pivotIndex - 1);',
     '        quickSort(arr, pivotIndex + 1, right);',
     '    }',
+    '    return arr;',
     '}'
   ],
   merge: [
@@ -575,6 +591,7 @@ const javaCode = {
     '        mergeSort(arr, mid + 1, right);',
     '        merge(arr, left, mid, right);',
     '    }',
+    '    return arr;',
     '}'
   ]
 };
