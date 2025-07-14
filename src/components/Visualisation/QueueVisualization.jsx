@@ -32,8 +32,8 @@ export default function Queue({ isPlaying, onStepChange, onComplete }) {
   const handleSetCapacity = () => {
     const cap = Number(capacity);
 
-    if (array.length > 0) {
-      setError("You can't resize queue length when elements are enqueued.");
+    if (array.length > 0 && appliedCapacity !== null && cap < appliedCapacity) {
+      setError("You can't reduce the queue capacity when elements are enqueued.");
       return;
     }
 
@@ -118,6 +118,7 @@ export default function Queue({ isPlaying, onStepChange, onComplete }) {
 
   const handleDequeue = () => {
     setDequeueError('');
+    setError('');
 
     if (array.length === 0) {
       setDequeueError("You can't dequeue an element when the queue is empty");
@@ -227,16 +228,30 @@ export default function Queue({ isPlaying, onStepChange, onComplete }) {
           {/* Error Alerts */}
           {error && (
             <div className="flex justify-center mt-2">
-              <div className="bg-red-500/20 border border-red-500/50 text-red-200 px-4 py-2 rounded-lg text-sm max-w-md text-center">
-                {error}
+              <div className="bg-red-500/20 border border-red-500/50 text-red-200 px-4 py-2 rounded-lg text-sm max-w-md text-center space-y-1">
+                {error.includes("reached the limit") ? (
+                  <>
+                    <div className="font-bold text-red-300">Overflow</div>
+                    <div>{error}</div>
+                  </>
+                ) : (
+                  <div>{error}</div>
+                )}
               </div>
             </div>
           )}
 
           {dequeueError && (
             <div className="flex justify-center mt-2">
-              <div className="bg-red-500/20 border border-red-500/50 text-red-200 px-4 py-2 rounded-lg text-sm max-w-md text-center">
-                {dequeueError}
+              <div className="bg-red-500/20 border border-red-500/50 text-red-200 px-4 py-2 rounded-lg text-sm max-w-md text-center space-y-1">
+                {dequeueError.includes("queue is empty") ? (
+                  <>
+                    <div className="font-bold text-red-300">Underflow</div>
+                    <div>{dequeueError}</div>
+                  </>
+                ) : (
+                  <div>{dequeueError}</div>
+                )}
               </div>
             </div>
           )}
