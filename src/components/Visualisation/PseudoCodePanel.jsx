@@ -1201,11 +1201,11 @@ export default function PseudoCodePanel({ algorithm, currentStep }) {
                 const idx = langs.indexOf(language);
                 setLanguage(langs[(idx + 1) % langs.length]);
               }}
-              className="text-gray-300 hover:text-white transition-colors p-1.5 rounded-lg hover:bg-purple-600/50 bg-purple-500/80 backdrop-blur-sm active:bg-purple-600/30"
+              className="text-gray-300 hover:text-white transition-colors py-1.5 px-3 rounded-lg hover:bg-purple-600/50 bg-purple-500/70 backdrop-blur-sm active:bg-purple-600/30"
               style={{ minWidth: 100 }}
               title="Switch Language"
             >
-                Click Me :3
+                Switch Code
             </button>
             <button
               onClick={() => setIsMinimized(!isMinimized)}
