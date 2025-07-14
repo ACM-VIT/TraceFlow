@@ -10,7 +10,10 @@ export default function Queue({ isPlaying, onStepChange, onComplete }) {
   const [currentStep, setCurrentStep] = useState(0);
   const [operationHistory, setOperationHistory] = useState([]);
   const [capacity, setCapacity] = useState('');
+  const [appliedCapacity, setAppliedCapacity] = useState(null);
   const [error, setError] = useState('');
+  const [capacityError, setCapacityError] = useState(false);
+  const [dequeueError, setDequeueError] = useState('');
   const [invalidValues, setInvalidValues] = useState(new Set());
   const [animationFlags, setAnimationFlags] = useState({});
 
@@ -26,23 +29,42 @@ export default function Queue({ isPlaying, onStepChange, onComplete }) {
     });
   };
 
+  const handleSetCapacity = () => {
+    const cap = Number(capacity);
+
+    if (array.length > 0) {
+      setError("You can't resize queue length when elements are enqueued.");
+      return;
+    }
+
+    if (capacity === '' || isNaN(cap) || cap < 1) {
+      setError('Please enter a valid queue capacity.');
+      setCapacityError(true);
+      return;
+    }
+
+    setAppliedCapacity(cap);
+    setError('');
+    setCapacityError(false);
+  };
+
   const handleEnqueue = () => {
     setError('');
+    setDequeueError('');
     setInvalidValues(new Set());
 
     const raw = inputValue.trim();
-    const cap = Number(capacity);
     const num = Number(raw);
     const invalidSet = new Set();
     const errors = [];
 
-    if (capacity === '' || isNaN(cap) || cap < 1) {
-      setError('Please enter a valid queue capacity.');
+    if (appliedCapacity === null) {
+      setError("You must set the queue capacity before enqueuing elements.");
       return;
     }
 
-    if (array.length >= cap) {
-      setError(`Queue is full. Max capacity is ${cap}.`);
+    if (array.length >= appliedCapacity) {
+      setError("You can't enqueue an element when you have reached the limit.");
       return;
     }
 
@@ -95,7 +117,12 @@ export default function Queue({ isPlaying, onStepChange, onComplete }) {
   };
 
   const handleDequeue = () => {
-    if (array.length === 0) return;
+    setDequeueError('');
+
+    if (array.length === 0) {
+      setDequeueError("You can't dequeue an element when the queue is empty");
+      return;
+    }
 
     const removedId = array[0].id;
     const removedValue = array[0].value;
@@ -148,7 +175,8 @@ export default function Queue({ isPlaying, onStepChange, onComplete }) {
         </div>
 
         <div className="flex flex-col items-center gap-3 mb-10">
-          <div className="flex flex-wrap justify-center gap-3 items-center">
+          {/* Capacity Input + Set Button */}
+          <div className="flex gap-3 items-center flex-wrap justify-center">
             <input
               type="number"
               value={capacity}
@@ -156,21 +184,34 @@ export default function Queue({ isPlaying, onStepChange, onComplete }) {
               max={100}
               onChange={(e) => setCapacity(e.target.value)}
               placeholder="Capacity"
-              className="px-4 py-2 rounded-xl bg-gray-800 text-white placeholder-gray-400 w-28 border border-gray-600 focus:ring-2 focus:ring-purple-500 outline-none"
+              className={`px-4 py-2 rounded-xl bg-gray-800 text-white placeholder-gray-400 w-28 border ${
+                capacityError ? 'border-red-400' : 'border-gray-600'
+              } focus:ring-2 focus:ring-purple-500 outline-none`}
             />
 
+            <button
+              onClick={handleSetCapacity}
+              className="text-base font-bold py-3 px-6 bg-gradient-to-b from-[#6D35E5] to-[#170F35] text-white rounded-xl hover:scale-105 transition"
+            >
+              Set Capacity
+            </button>
+          </div>
+
+          {/* Input and Actions */}
+          <div className="flex flex-wrap justify-center gap-3 items-center">
             <input
               type="text"
               value={inputValue}
               onChange={(e) => setInputValue(e.target.value)}
               placeholder="Enter value"
-              className={`px-4 py-2 rounded-xl bg-gray-800 text-white placeholder-gray-400 w-32 border ${error ? 'border-red-400' : 'border-gray-600'} focus:ring-2 focus:ring-purple-500 outline-none`}
+              className={`px-4 py-2 rounded-xl bg-gray-800 text-white placeholder-gray-400 w-32 border ${
+                error && !capacityError ? 'border-red-400' : 'border-gray-600'
+              } focus:ring-2 focus:ring-purple-500 outline-none`}
             />
 
             <button
               onClick={handleEnqueue}
-              disabled={capacity === '' || isNaN(Number(capacity)) || array.length >= Number(capacity)}
-              className="text-base font-bold py-3 px-6 rounded-l-2xl bg-gradient-to-b from-[#6D35E5] to-[#170F35] text-white hover:scale-105 transition disabled:opacity-50 disabled:cursor-not-allowed"
+              className="text-base font-bold py-3 px-6 rounded-l-2xl bg-gradient-to-b from-[#6D35E5] to-[#170F35] text-white hover:scale-105 transition"
             >
               Enqueue
             </button>
@@ -183,10 +224,19 @@ export default function Queue({ isPlaying, onStepChange, onComplete }) {
             </button>
           </div>
 
+          {/* Error Alerts */}
           {error && (
             <div className="flex justify-center mt-2">
               <div className="bg-red-500/20 border border-red-500/50 text-red-200 px-4 py-2 rounded-lg text-sm max-w-md text-center">
                 {error}
+              </div>
+            </div>
+          )}
+
+          {dequeueError && (
+            <div className="flex justify-center mt-2">
+              <div className="bg-red-500/20 border border-red-500/50 text-red-200 px-4 py-2 rounded-lg text-sm max-w-md text-center">
+                {dequeueError}
               </div>
             </div>
           )}
@@ -204,7 +254,7 @@ export default function Queue({ isPlaying, onStepChange, onComplete }) {
             />
           </div>
 
-          <div className="xl:col-span-3 max-h-[calc(100vh-200px)] overflow-y-auto pr-2 flex flex-col space-y-6">
+          <div className="xl:col-span-3 max-h-[calc(100vh-200px)] overflow-y-auto pr-2 flex flex-col min-h-[vh] space-y-6">
             <ExplanationPanel
               algorithm={{ id: 'queue', name: 'Queue' }}
               currentStepData={currentStepData}
