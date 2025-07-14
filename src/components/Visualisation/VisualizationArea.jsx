@@ -226,7 +226,7 @@ export default function VisualizationArea({ array, algorithm, searchValue, isPla
                   title="Restart"
                 >
                   <div className="absolute inset-0 bg-gradient-to-r from-purple-400 to-blue-400 opacity-0 group-hover:opacity-20 transition-opacity duration-300"></div>
-                  <span className="relative z-10" style={{ position: 'relative', left: -1, bottom: -1, transform: 'translate(-60%, 60%)' }}>
+                  <span className="relative z-10 -left-px -bottom-px -translate-x-[60%] translate-y-[60%]">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
                       <path d="M12 5V2L7 7l5 5V8c3.31 0 6 2.69 6 6 0 1.3-.42 2.5-1.13 3.47l1.46 1.46C20.07 17.09 21 15.15 21 13c0-4.42-3.58-8-8-8z" />
                     </svg>
