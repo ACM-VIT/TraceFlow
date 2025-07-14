@@ -971,6 +971,100 @@ function shouldHighlight({ language, algorithm, currentStep, index, code }) {
       if (!currentStep || Object.keys(currentStep).length === 0) return code[index].includes('void mergeSort');
     }
   }
+  if (language === 'C') {
+    if (id === 'linear') {
+      if (currentStep.description?.startsWith('Iterating index')) return code[index].includes('for (int i = 0;');
+      if (currentStep.description?.startsWith('Checking element')) return code[index].includes('if (arr[i] == target)');
+      if (currentStep.found && currentStep.description?.includes('Found')) return code[index].includes('return i;');
+      if (currentStep.comparison === 'Element not found') return code[index].includes('return -1;');
+      if (currentStep.description?.startsWith('Starting Linear Search')) return code[index].includes('int linearSearch');
+      if (currentStep.description?.startsWith('Linear Search Complete!') || currentStep.notFound || currentStep.found || currentStep.description?.includes('not found in array')) return code[index].includes('//end procedure');
+      if (!currentStep || Object.keys(currentStep).length === 0) return code[index].includes('int linearSearch');
+    }
+    if (id === 'binary') {
+      if (currentStep.description?.startsWith('Starting Binary Search')) return code[index].includes('int binarySearch');
+      if (currentStep.description?.startsWith('Setting search range')) return code[index].includes('while (left <= right)');
+      if (currentStep.description?.startsWith('Comparing')) return code[index].includes('if (arr[mid] == target)');
+      if (currentStep.description?.includes('Found') || currentStep.comparison === 'Match found!') return code[index].includes('return mid;');
+      if (currentStep.description?.includes('search right half') || (currentStep.comparison && currentStep.comparison.includes('eliminate left half'))) return code[index].includes('left = mid + 1;');
+      if (currentStep.description?.includes('search left half') || (currentStep.comparison && currentStep.comparison.includes('eliminate right half'))) return code[index].includes('right = mid - 1;');
+      if (currentStep.comparison === 'Element not found - search space exhausted' || currentStep.description?.includes('not found in array') || currentStep.description?.startsWith('Binary Search Complete!') || currentStep.notFound || currentStep.found) return code[index].includes('//end procedure');
+      if (!currentStep || Object.keys(currentStep).length === 0) return code[index].includes('int binarySearch');
+    }
+    if (id === 'bubble') {
+      if (currentStep.description?.startsWith('Starting i loop iteration')) return code[index].includes('for (int i = 0;');
+      if (currentStep.description?.startsWith('Comparing elements')) return code[index].includes('if (arr[j] > arr[j + 1])') || code[index].includes('for (int j = 0; j < n - i - 1; j++) {');
+      if (currentStep.swapped) return code[index].includes('int temp = arr[j];') || code[index].includes('arr[j] = arr[j + 1];') || code[index].includes('arr[j + 1] = temp;');
+      if (currentStep.description?.startsWith('Starting Bubble Sort')) return code[index].includes('void bubbleSort');
+      if (currentStep.description?.startsWith('Bubble Sort Complete!') || currentStep.completed || currentStep.sorted || currentStep.isFinalGreenStep)
+        return code[index].includes('return arr;');
+      if (!currentStep || Object.keys(currentStep).length === 0) return code[index].includes('void bubbleSort');
+    }
+    if (id === 'selection') {
+      if (currentStep.description?.startsWith('Finding minimum element')) return code[index].includes('minIndex = i;');
+      if (currentStep.description?.startsWith('Comparing element')) return code[index].includes('if (arr[j] < arr[minIndex])');
+      if (currentStep.description?.startsWith('Found new minimum')) return code[index].includes('minIndex = j;');
+      if (currentStep.swapped) return code[index].includes('int temp = arr[i];') || code[index].includes('arr[i] = arr[minIndex];') || code[index].includes('arr[minIndex] = temp;');
+      if (currentStep.description?.startsWith('Starting Selection Sort')) return code[index].includes('void selectionSort');
+      if (currentStep.description?.startsWith('Selection Sort Complete!') || currentStep.completed || currentStep.sorted || currentStep.isFinalGreenStep)
+        return code[index].includes('return arr;');
+      if (!currentStep || Object.keys(currentStep).length === 0) return code[index].includes('void selectionSort');
+    }
+    if (id === 'insertion') {
+      if (currentStep.description?.startsWith('Extracting element')) return code[index].includes('key = arr[i];') || code[index].includes('j = i - 1;');
+      if (currentStep.description?.startsWith('Comparing')) return code[index].includes('while (j >= 0 && arr[j] > key)');
+      if (currentStep.shiftingAndInserting) return code[index].includes('arr[j + 1] = arr[j];');
+      if (currentStep.insertionComplete) return code[index].includes('arr[j + 1] = key;');
+      if (currentStep.description?.startsWith('Starting Insertion Sort')) return code[index].includes('void insertionSort');
+      if (currentStep.description?.startsWith('Insertion Sort Complete!') || currentStep.completed || currentStep.sorted || currentStep.isFinalGreenStep)
+        return code[index].includes('return arr;');
+      if (!currentStep || Object.keys(currentStep).length === 0) return code[index].includes('void insertionSort');
+    }
+    if (id === 'quick') {
+      if (currentStep.description?.startsWith('Starting Quick Sort')) return code[index].includes('void quickSort');
+      if (currentStep.description?.startsWith('Partitioning')) return code[index].includes('int partition') || code[index].includes('int pivotIndex = partition(arr, left, right);');
+      if (currentStep.description?.includes('base case')) return code[index].includes('if (left < right)');
+      if (currentStep.description?.includes('recursive call left')) return code[index].includes('quickSort(arr, left, pivotIndex - 1);');
+      if (currentStep.description?.includes('recursive call right')) return code[index].includes('quickSort(arr, pivotIndex + 1, right);');
+      if (currentStep.comparing) return code[index].includes('if (arr[j] < pivot)');
+      if (currentStep.swapped) return code[index].includes('int temp = arr[i]') || code[index].includes('arr[i] = arr[j];') || code[index].includes('arr[j] = temp;');
+      if (currentStep.pivotPlaced || (currentStep.description && /Element at index \d+ is in correct position/.test(currentStep.description))) return code[index].includes('int temp = arr[i + 1];') || code[index].includes('arr[i + 1] = arr[right];') || code[index].includes('arr[right] = temp;');
+      if (currentStep.description?.startsWith('Quick Sort Complete!') || currentStep.completed || currentStep.sorted || currentStep.isFinalGreenStep)
+        return code[index].includes('return arr;');
+      if (currentStep.sorted) return code[index].includes('return arr;');
+      if (!currentStep || Object.keys(currentStep).length === 0) return code[index].includes('void quickSort');
+    }
+    if (id === 'merge') {
+      if (currentStep.description?.startsWith('Starting Merge Sort')) return code[index].includes('void mergeSort');
+      if (currentStep.description?.includes('Splitting subarray')) return (
+        code[index].includes('mid = left + (right - left) / 2;') ||
+        code[index].includes('mergeSort(arr, left, mid);') ||
+        code[index].includes('mergeSort(arr, mid + 1, right)')
+      );
+      if (currentStep.description?.includes('Merging subarrays')) return (
+        code[index].includes('merge(arr, left, mid, right)') ||
+        code[index].includes('void merge(')
+      );
+
+      if (currentStep.description?.includes('Comparing') && currentStep.description.match(/\d+/g).map(Number).reduce((a, b) => a < b)) return (
+        code[index].includes('if (L[i] <= R[j])') ||
+        code[index].includes('arr[k++] = L[i++]; // place from L')
+      )
+      if (currentStep.description?.includes('Comparing') && currentStep.description.match(/\d+/g).map(Number).reduce((a, b) => a > b)) return (
+        code[index].includes('else') ||
+        code[index].includes('arr[k++] = R[j++]; // place from R')
+      )
+      if (currentStep.description?.includes('(left while')) {
+        return index >= 15 && index < 17;
+      }
+      if (currentStep.description?.includes('(right while')) {
+        return index >= 17 && index < 19;
+      }
+      if (currentStep.description?.startsWith('Merge Sort Complete!') || currentStep.completed || currentStep.sorted || currentStep.isFinalGreenStep)
+        return code[index].includes('return arr;');
+      if (!currentStep || Object.keys(currentStep).length === 0) return code[index].includes('void mergeSort');
+    }
+  }
   return false;
 }
 
@@ -984,6 +1078,7 @@ export default function PseudoCodePanel({ algorithm, currentStep }) {
     else if (language === 'Python') code = pythonCode[algorithm.id];
     else if (language === 'C++') code = cppCode[algorithm.id];
     else if (language === 'Java') code = javaCode[algorithm.id];
+    else if (language === 'C') code = cCode[algorithm.id];
   }
 
   useEffect(() => {
@@ -1102,15 +1197,15 @@ export default function PseudoCodePanel({ algorithm, currentStep }) {
             {/* Single language cycle button */}
             <button
               onClick={() => {
-                const langs = ['Pseudo Code', 'C++', 'Java', 'Python'];
+                const langs = ['Pseudo Code', 'C++', 'Java', 'Python', 'C'];
                 const idx = langs.indexOf(language);
                 setLanguage(langs[(idx + 1) % langs.length]);
               }}
-              className="text-gray-300 hover:text-white transition-colors p-1.5 rounded-lg hover:bg-purple-600/50 bg-purple-500/80 backdrop-blur-sm"
+              className="text-gray-300 hover:text-white transition-colors p-1.5 rounded-lg hover:bg-purple-600/50 bg-purple-500/80 backdrop-blur-sm active:bg-purple-600/30"
               style={{ minWidth: 100 }}
               title="Switch Language"
             >
-              {language}
+                Click Me :3
             </button>
             <button
               onClick={() => setIsMinimized(!isMinimized)}
