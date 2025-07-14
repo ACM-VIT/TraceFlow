@@ -130,7 +130,7 @@ const pythonCode = {
     '        else:',
     '            right = mid - 1',
     '    return -1'
-  ], 
+  ],
   bubble: [
     'def bubble_sort(arr):',
     '    n = len(arr)',
@@ -138,7 +138,7 @@ const pythonCode = {
     '        for j in range(n - i - 1):',
     '            if arr[j] > arr[j + 1]:',
     '                arr[j], arr[j + 1] = arr[j + 1], arr[j]',
-    '//end procedure'
+    '    return arr'
   ],
   selection: [
     'def selection_sort(arr):',
@@ -149,7 +149,7 @@ const pythonCode = {
     '            if arr[j] < arr[min_index]:',
     '                min_index = j',
     '        arr[i], arr[min_index] = arr[min_index], arr[i]',
-    '//end procedure'
+    '    return arr'
   ],
   insertion: [
     'def insertion_sort(arr):',
@@ -161,7 +161,7 @@ const pythonCode = {
     '            arr[j + 1] = arr[j]',
     '            j -= 1',
     '        arr[j + 1] = key',
-    '//end procedure'
+    '    return arr'
   ],
   quick: [
     'def quick_sort(arr, left, right):',
@@ -169,6 +169,8 @@ const pythonCode = {
     '        pivot_index = partition(arr, left, right)',
     '        quick_sort(arr, left, pivot_index - 1)',
     '        quick_sort(arr, pivot_index + 1, right)',
+    '    return arr',
+    '',
     'def partition(arr, left, right):',
     '    pivot = arr[right]',
     '    i = left - 1',
@@ -181,12 +183,6 @@ const pythonCode = {
     '//end procedure'
   ],
   merge: [
-    'def merge_sort(arr, left, right):',
-    '    if left < right:',
-    '        mid = (left + right) // 2',
-    '        merge_sort(arr, left, mid)',
-    '        merge_sort(arr, mid + 1, right)',
-    '        merge(arr, left, mid, right)',
     'def merge(arr, left, mid, right):',
     '    n1 = mid - left + 1',
     '    n2 = right - mid',
@@ -196,21 +192,155 @@ const pythonCode = {
     '    k = left',
     '    while i < n1 and j < n2:',
     '        if L[i] <= R[j]:',
-    '            arr[k] = L[i]',
+    '            arr[k] = L[i] # place from L',
     '            i += 1',
     '        else:',
-    '            arr[k] = R[j]',
+    '            arr[k] = R[j] # place from R',
     '            j += 1',
     '        k += 1',
     '    while i < n1:',
-    '        arr[k] = L[i]',
+    '        arr[k] = L[i] # place rest from L',
     '        i += 1',
     '        k += 1',
     '    while j < n2:',
-    '        arr[k] = R[j]',
+    '        arr[k] = R[j] # place rest from R',
     '        j += 1',
     '        k += 1',
-    '//end procedure'
+    '',
+    'def merge_sort(arr, left, right):',
+    '    if left < right:',
+    '        mid = (left + right) // 2',
+    '        merge_sort(arr, left, mid)',
+    '        merge_sort(arr, mid + 1, right)',
+    '        merge(arr, left, mid, right)',
+    '    return arr'
+  ]
+};
+
+const cCode = {
+  linear: [
+    'int linearSearch(int arr[], int n, int target) {',
+    '    for (int i = 0; i < n; i++) {',
+    '        if (arr[i] == target)',
+    '            return i;',
+    '    }',
+    '    return -1;',
+    '}'
+  ],
+  binary: [
+    'int binarySearch(int arr[], int n, int target) {',
+    '    int left = 0, right = n - 1;',
+    '    while (left <= right) {',
+    '        int mid = left + (right - left) / 2;',
+    '        if (arr[mid] == target)',
+    '            return mid;',
+    '        else if (arr[mid] < target)',
+    '            left = mid + 1;',
+    '        else',
+    '            right = mid - 1;',
+    '    }',
+    '    return -1;',
+    '}'
+  ],
+  bubble: [
+    'void bubbleSort(int arr[], int n) {',
+    '    for (int i = 0; i < n - 1; i++) {',
+    '        for (int j = 0; j < n - i - 1; j++) {',
+    '            if (arr[j] > arr[j + 1]) {',
+    '                int temp = arr[j];',
+    '                arr[j] = arr[j + 1];',
+    '                arr[j + 1] = temp;',
+    '            }',
+    '        }',
+    '    }',
+    '    return arr;',
+    '}'
+  ],
+  selection: [
+    'void selectionSort(int arr[], int n) {',
+    '    for (int i = 0; i < n - 1; i++) {',
+    '        int minIndex = i;',
+    '        for (int j = i + 1; j < n; j++) {',
+    '            if (arr[j] < arr[minIndex])',
+    '                minIndex = j;',
+    '        }',
+    '        int temp = arr[i];',
+    '        arr[i] = arr[minIndex];',
+    '        arr[minIndex] = temp;',
+    '    }',
+    '    return arr;',
+    '}'
+  ],
+  insertion: [
+    'void insertionSort(int arr[], int n) {',
+    '    for (int i = 1; i < n; i++) {',
+    '        int key = arr[i];',
+    '        int j = i - 1;',
+    '        while (j >= 0 && arr[j] > key) {',
+    '            arr[j + 1] = arr[j];',
+    '            j--;',
+    '        }',
+    '        arr[j + 1] = key;',
+    '    }',
+    '    return arr;',
+    '}'
+  ],
+  quick: [
+    'int partition(int arr[], int left, int right) {',
+    '    int pivot = arr[right];',
+    '    int i = left - 1;',
+    '    for (int j = left; j < right; j++) {',
+    '        if (arr[j] < pivot) {',
+    '            i++;',
+    '            int temp = arr[i];',
+    '            arr[i] = arr[j];',
+    '            arr[j] = temp;',
+    '        }',
+    '    }',
+    '    int temp = arr[i + 1];',
+    '    arr[i + 1] = arr[right];',
+    '    arr[right] = temp;',
+    '    return i + 1;',
+    '}',
+    'void quickSort(int arr[], int left, int right) {',
+    '    if (left < right) {',
+    '        int pivotIndex = partition(arr, left, right);',
+    '        quickSort(arr, left, pivotIndex - 1);',
+    '        quickSort(arr, pivotIndex + 1, right);',
+    '    }',
+    '    return arr;',
+    '}'
+  ],
+  merge: [
+    'void merge(int arr[], int left, int mid, int right) {',
+    '    int n1 = mid - left + 1;',
+    '    int n2 = right - mid;',
+    '    int L[n1], R[n2];',
+    '    for (int i = 0; i < n1; i++)',
+    '        L[i] = arr[left + i];',
+    '    for (int j = 0; j < n2; j++)',
+    '        R[j] = arr[mid + 1 + j];',
+    '    int i = 0, j = 0, k = left;',
+    '    while (i < n1 && j < n2) {',
+    '        if (L[i] <= R[j])',
+    '            arr[k++] = L[i++]; // place from L',
+    '        else',
+    '            arr[k++] = R[j++]; // place from R',
+    '    }',
+    '    while (i < n1)',
+    '        arr[k++] = L[i++]; // place rest from L',
+    '    while (j < n2)',
+    '        arr[k++] = R[j++]; // place rest from R',
+    '}',
+    'void mergeSort(int arr[], int left, int right) {',
+    '    if (left < right) {',
+    '        int mid = left + (right - left) / 2;',
+    '        mergeSort(arr, left, mid);',
+    '        mergeSort(arr, mid + 1, right);',
+    '        merge(arr, left, mid, right);',
+    '    }',
+    '    return arr;',
+    '}'
   ]
 };
 
@@ -249,8 +379,8 @@ const cppCode = {
     '            }',
     '        }',
     '    }',
-    '}',
-    '//end procedure'
+    '    return arr;',
+    '}'
   ],
   selection: [
     'void selectionSort(vector<int>& arr) {',
@@ -263,8 +393,8 @@ const cppCode = {
     '        }',
     '        swap(arr[i], arr[minIndex]);',
     '    }',
-    '}',
-    '//end procedure'
+    '    return arr;',
+    '}'
   ],
   insertion: [
     'void insertionSort(vector<int>& arr) {',
@@ -278,8 +408,8 @@ const cppCode = {
     '        }',
     '        arr[j + 1] = key;',
     '    }',
-    '}',
-    '//end procedure'
+    '    return arr;',
+    '}'
   ],
   quick: [
     'int partition(vector<int>& arr, int left, int right) {',
@@ -300,8 +430,8 @@ const cppCode = {
     '        quickSort(arr, left, pivotIndex - 1);',
     '        quickSort(arr, pivotIndex + 1, right);',
     '    }',
-    '}',
-    '//end procedure'
+    '    return arr;',
+    '}'
   ],
   merge: [
     'void merge(vector<int>& arr, int left, int mid, int right) {',
@@ -315,14 +445,14 @@ const cppCode = {
     '    int i = 0, j = 0, k = left;',
     '    while (i < n1 && j < n2) {',
     '        if (L[i] <= R[j])',
-    '            arr[k++] = L[i++];',
+    '            arr[k++] = L[i++]; // place from L',
     '        else',
-    '            arr[k++] = R[j++];',
+    '            arr[k++] = R[j++]; // place from R',
     '    }',
     '    while (i < n1)',
-    '        arr[k++] = L[i++];',
+    '        arr[k++] = L[i++]; // place rest from L',
     '    while (j < n2)',
-    '        arr[k++] = R[j++];',
+    '        arr[k++] = R[j++]; // place rest from R',
     '}',
     'void mergeSort(vector<int>& arr, int left, int right) {',
     '    if (left < right) {',
@@ -331,8 +461,8 @@ const cppCode = {
     '        mergeSort(arr, mid + 1, right);',
     '        merge(arr, left, mid, right);',
     '    }',
-    '}',
-    '//end procedure'
+    '    return arr;',
+    '}'
   ]
 };
 
@@ -373,8 +503,8 @@ const javaCode = {
     '            }',
     '        }',
     '    }',
-    '}',
-    '//end procedure'
+    '    return arr;',
+    '}'
   ],
   selection: [
     'void selectionSort(int[] arr) {',
@@ -389,8 +519,8 @@ const javaCode = {
     '        arr[i] = arr[minIndex];',
     '        arr[minIndex] = temp;',
     '    }',
-    '}',
-    '//end procedure'
+    '    return arr;',
+    '}'
   ],
   insertion: [
     'void insertionSort(int[] arr) {',
@@ -404,8 +534,8 @@ const javaCode = {
     '        }',
     '        arr[j + 1] = key;',
     '    }',
-    '}',
-    '//end procedure'
+    '    return arr;',
+    '}'
   ],
   quick: [
     'int partition(int[] arr, int left, int right) {',
@@ -430,8 +560,8 @@ const javaCode = {
     '        quickSort(arr, left, pivotIndex - 1);',
     '        quickSort(arr, pivotIndex + 1, right);',
     '    }',
-    '}',
-    '//end procedure'
+    '    return arr;',
+    '}'
   ],
   merge: [
     'void merge(int[] arr, int left, int mid, int right) {',
@@ -446,14 +576,14 @@ const javaCode = {
     '    int i = 0, j = 0, k = left;',
     '    while (i < n1 && j < n2) {',
     '        if (L[i] <= R[j])',
-    '            arr[k++] = L[i++];',
+    '            arr[k++] = L[i++]; // place from L',
     '        else',
-    '            arr[k++] = R[j++];',
+    '            arr[k++] = R[j++]; // place from R',
     '    }',
     '    while (i < n1)',
-    '        arr[k++] = L[i++];',
+    '        arr[k++] = L[i++]; // place rest from L',
     '    while (j < n2)',
-    '        arr[k++] = R[j++];',
+    '        arr[k++] = R[j++]; // place rest from R',
     '}',
     'void mergeSort(int[] arr, int left, int right) {',
     '    if (left < right) {',
@@ -462,28 +592,10 @@ const javaCode = {
     '        mergeSort(arr, mid + 1, right);',
     '        merge(arr, left, mid, right);',
     '    }',
-    '}',
-    '//end procedure'
+    '    return arr;',
+    '}'
   ]
 };
-
-// Add unique comments to arr[k] = ... lines in merge sort code arrays
-pythonCode.merge = pythonCode.merge.map(line => {
-  if (line.trim().startsWith('arr[k] = L[i]')) return line + '  # place from L';
-  if (line.trim().startsWith('arr[k] = R[j]')) return line + '  # place from R';
-  return line;
-});
-cppCode.merge = cppCode.merge.map(line => {
-  if (line.trim().startsWith('arr[k++] = L[i++]')) return line + '  // place from L';
-  if (line.trim().startsWith('arr[k++] = R[j++]')) return line + '  // place from R';
-  return line;
-});
-javaCode.merge = javaCode.merge.map(line => {
-  if (line.trim().startsWith('arr[k++] = L[i++]')) return line + '  // place from L';
-  if (line.trim().startsWith('arr[k++] = R[j++]')) return line + '  // place from R';
-  return line;
-});
-
 // Highlight logic function for all languages/algorithms
 function shouldHighlight({ language, algorithm, currentStep, index, code }) {
   if (!algorithm || !currentStep) return index === 0;
@@ -515,7 +627,8 @@ function shouldHighlight({ language, algorithm, currentStep, index, code }) {
       if (currentStep.description?.startsWith('Comparing elements')) return index === 3 || index === 4;
       if (currentStep.swapped) return index === 5;
       if (currentStep.description?.startsWith('Starting Bubble Sort')) return index === 0;
-      if (currentStep.description?.startsWith('Bubble Sort Complete!')) return index === code.length - 1;
+      if (currentStep.description?.startsWith('Bubble Sort Complete!') || currentStep.completed || currentStep.sorted || currentStep.isFinalGreenStep)
+        return index === code.length - 1;
       if (!currentStep || Object.keys(currentStep).length === 0) return index === 0;
     }
     if (id === 'selection') {
@@ -524,7 +637,8 @@ function shouldHighlight({ language, algorithm, currentStep, index, code }) {
       if (currentStep.description?.startsWith('Found new minimum')) return index === 6;
       if (currentStep.swapped) return index === 9;
       if (currentStep.description?.startsWith('Starting Selection Sort')) return index === 0;
-      if (currentStep.description?.startsWith('Selection Sort Complete!') || currentStep.isFinalGreenStep) return index === code.length - 1;
+      if (currentStep.description?.startsWith('Selection Sort Complete!') || currentStep.completed || currentStep.sorted || currentStep.isFinalGreenStep)
+        return index === code.length - 1;
       if (!currentStep || Object.keys(currentStep).length === 0) return index === 0;
     }
     if (id === 'insertion') {
@@ -533,7 +647,8 @@ function shouldHighlight({ language, algorithm, currentStep, index, code }) {
       if (currentStep.shiftingAndInserting) return index === 7;
       if (currentStep.insertionComplete) return index === 8;
       if (currentStep.description?.startsWith('Starting Insertion Sort')) return index === 0;
-      if (currentStep.description?.startsWith('Insertion Sort Complete!') || currentStep.completed) return index === code.length - 1;
+      if (currentStep.description?.startsWith('Insertion Sort Complete!') || currentStep.completed || currentStep.sorted || currentStep.isFinalGreenStep)
+        return index === code.length - 1;
       if (!currentStep || Object.keys(currentStep).length === 0) return index === 0;
     }
     if (id === 'quick') {
@@ -545,7 +660,8 @@ function shouldHighlight({ language, algorithm, currentStep, index, code }) {
       if (currentStep.comparing) return index === 10 || index === 11;
       if (currentStep.swapped) return index === 13;
       if (currentStep.pivotPlaced || (currentStep.description && /Element at index \d+ is in correct position/.test(currentStep.description))) return index === 16;
-      if (currentStep.description?.startsWith('Quick Sort Complete!')) return index === code.length - 1;
+      if (currentStep.description?.startsWith('Quick Sort Complete!') || currentStep.completed || currentStep.sorted || currentStep.isFinalGreenStep)
+        return index === code.length - 1;
       if (currentStep.sorted) return index === code.length - 1;
       if (!currentStep || Object.keys(currentStep).length === 0) return index === 0;
     }
@@ -555,7 +671,8 @@ function shouldHighlight({ language, algorithm, currentStep, index, code }) {
       if (currentStep.description?.includes('Merging subarrays')) return index === 5 || index === 6;
       if (currentStep.description?.includes('Comparing')) return index === 13;
       if (currentStep.description?.includes('Placed')) return index === 14;
-      if (currentStep.description?.startsWith('Merge Sort Complete!') || currentStep.completed) return index === code.length - 1;
+      if (currentStep.description?.startsWith('Merge Sort Complete!') || currentStep.completed || currentStep.sorted || currentStep.isFinalGreenStep)
+        return index === code.length - 1;
       if (!currentStep || Object.keys(currentStep).length === 0) return index === 0;
     }
   }
@@ -585,7 +702,8 @@ function shouldHighlight({ language, algorithm, currentStep, index, code }) {
       if (currentStep.description?.startsWith('Comparing elements')) return code[index].includes('if arr[j] > arr[j + 1]');
       if (currentStep.swapped) return code[index].includes('arr[j], arr[j + 1] = arr[j + 1], arr[j]');
       if (currentStep.description?.startsWith('Starting Bubble Sort')) return code[index].includes('def bubble_sort');
-      if (currentStep.description?.startsWith('Bubble Sort Complete!')) return code[index].includes('//end procedure');
+      if (currentStep.description?.startsWith('Bubble Sort Complete!') || currentStep.completed || currentStep.sorted || currentStep.isFinalGreenStep)
+        return code[index].includes('return arr');
       if (!currentStep || Object.keys(currentStep).length === 0) return code[index].includes('def bubble_sort');
     }
     if (id === 'selection') {
@@ -594,7 +712,8 @@ function shouldHighlight({ language, algorithm, currentStep, index, code }) {
       if (currentStep.description?.startsWith('Found new minimum')) return code[index].includes('min_index = j');
       if (currentStep.swapped) return code[index].includes('arr[i], arr[min_index] = arr[min_index], arr[i]');
       if (currentStep.description?.startsWith('Starting Selection Sort')) return code[index].includes('def selection_sort');
-      if (currentStep.description?.startsWith('Selection Sort Complete!') || currentStep.isFinalGreenStep) return code[index].includes('//end procedure');
+      if (currentStep.description?.startsWith('Selection Sort Complete!') || currentStep.completed || currentStep.sorted || currentStep.isFinalGreenStep)
+        return code[index].includes('return arr');
       if (!currentStep || Object.keys(currentStep).length === 0) return code[index].includes('def selection_sort');
     }
     if (id === 'insertion') {
@@ -603,7 +722,8 @@ function shouldHighlight({ language, algorithm, currentStep, index, code }) {
       if (currentStep.shiftingAndInserting) return code[index].includes('arr[j + 1] = arr[j]');
       if (currentStep.insertionComplete) return code[index].includes('arr[j + 1] = key');
       if (currentStep.description?.startsWith('Starting Insertion Sort')) return code[index].includes('def insertion_sort');
-      if (currentStep.description?.startsWith('Insertion Sort Complete!') || currentStep.completed) return code[index].includes('//end procedure');
+      if (currentStep.description?.startsWith('Insertion Sort Complete!') || currentStep.completed || currentStep.sorted || currentStep.isFinalGreenStep)
+        return code[index].includes('return arr');
       if (!currentStep || Object.keys(currentStep).length === 0) return code[index].includes('def insertion_sort');
     }
     if (id === 'quick') {
@@ -615,8 +735,9 @@ function shouldHighlight({ language, algorithm, currentStep, index, code }) {
       if (currentStep.comparing) return code[index].includes('if arr[j] < pivot:');
       if (currentStep.swapped) return code[index].includes('arr[i], arr[j] = arr[j], arr[i]');
       if (currentStep.pivotPlaced || (currentStep.description && /Element at index \d+ is in correct position/.test(currentStep.description))) return code[index].includes('arr[i + 1], arr[right] = arr[right], arr[i + 1]');
-      if (currentStep.description?.startsWith('Quick Sort Complete!')) return code[index].includes('//end procedure');
-      if (currentStep.sorted) return code[index].includes('//end procedure');
+      if (currentStep.description?.startsWith('Quick Sort Complete!') || currentStep.completed || currentStep.sorted || currentStep.isFinalGreenStep)
+        return code[index].includes('return arr');
+      if (currentStep.sorted) return code[index].includes('return arr');
       if (!currentStep || Object.keys(currentStep).length === 0) return code[index].includes('def quick_sort');
     }
     if (id === 'merge') {
@@ -630,22 +751,24 @@ function shouldHighlight({ language, algorithm, currentStep, index, code }) {
         code[index].includes('merge(arr, left, mid, right)') ||
         code[index].includes('def merge(')
       );
-      if (currentStep.description?.includes('Comparing')) return (
+
+      if (currentStep.description?.includes('Comparing') && currentStep.description.match(/\d+/g).map(Number).reduce((a, b) => a < b)) return (
         code[index].includes('if L[i] <= R[j]:') ||
-        code[index].includes('arr[k] = L[i]  # place from L') ||
-        code[index].includes('arr[k] = R[j]  # place from R')
-      );
-      if (currentStep.description?.includes('Placed from L')) return code[index].includes('arr[k] = L[i]  # place from L');
-      if (currentStep.description?.includes('Placed from R')) return code[index].includes('arr[k] = R[j]  # place from R');
-      if (currentStep.description?.includes('Copying remaining elements')) return (
-        code[index].includes('while i < n1:') ||
-        code[index].includes('arr[k] = L[i]  # place from L') ||
-        code[index].includes('i += 1') ||
-        code[index].includes('while j < n2:') ||
-        code[index].includes('arr[k] = R[j]  # place from R') ||
-        code[index].includes('j += 1')
-      );
-      if (currentStep.description?.startsWith('Merge Sort Complete!') || currentStep.completed) return code[index].includes('//end procedure');
+        code[index].includes('arr[k] = L[i] # place from L')
+      )
+      if (currentStep.description?.includes('Comparing') && currentStep.description.match(/\d+/g).map(Number).reduce((a, b) => a > b)) return (
+        code[index].includes('else:') ||
+        code[index].includes('arr[k] = R[j] # place from R')
+      )
+      if (currentStep.description?.includes('(left while')) {
+        return index >= 15 && index < 19;
+      }
+
+      if (currentStep.description?.includes('(right while')) {
+        return index >= 19 && index < 23;
+      }
+      if (currentStep.description?.startsWith('Merge Sort Complete!') || currentStep.completed || currentStep.sorted || currentStep.isFinalGreenStep)
+        return code[index].includes('return arr');
       if (!currentStep || Object.keys(currentStep).length === 0) return code[index].includes('def merge_sort');
     }
   }
@@ -675,7 +798,8 @@ function shouldHighlight({ language, algorithm, currentStep, index, code }) {
       if (currentStep.description?.startsWith('Comparing elements')) return code[index].includes('if (arr[j] > arr[j + 1])');
       if (currentStep.swapped) return code[index].includes('swap(arr[j], arr[j + 1]);');
       if (currentStep.description?.startsWith('Starting Bubble Sort')) return code[index].includes('void bubbleSort');
-      if (currentStep.description?.startsWith('Bubble Sort Complete!')) return code[index].includes('//end procedure');
+      if (currentStep.description?.startsWith('Bubble Sort Complete!') || currentStep.completed || currentStep.sorted || currentStep.isFinalGreenStep)
+        return code[index].includes('return arr;');
       if (!currentStep || Object.keys(currentStep).length === 0) return code[index].includes('void bubbleSort');
     }
     if (id === 'selection') {
@@ -684,7 +808,8 @@ function shouldHighlight({ language, algorithm, currentStep, index, code }) {
       if (currentStep.description?.startsWith('Found new minimum')) return code[index].includes('minIndex = j;');
       if (currentStep.swapped) return code[index].includes('swap(arr[i], arr[minIndex]);');
       if (currentStep.description?.startsWith('Starting Selection Sort')) return code[index].includes('void selectionSort');
-      if (currentStep.description?.startsWith('Selection Sort Complete!') || currentStep.isFinalGreenStep) return code[index].includes('//end procedure');
+      if (currentStep.description?.startsWith('Selection Sort Complete!') || currentStep.completed || currentStep.sorted || currentStep.isFinalGreenStep)
+        return code[index].includes('return arr;');
       if (!currentStep || Object.keys(currentStep).length === 0) return code[index].includes('void selectionSort');
     }
     if (id === 'insertion') {
@@ -693,7 +818,8 @@ function shouldHighlight({ language, algorithm, currentStep, index, code }) {
       if (currentStep.shiftingAndInserting) return code[index].includes('arr[j + 1] = arr[j];');
       if (currentStep.insertionComplete) return code[index].includes('arr[j + 1] = key;');
       if (currentStep.description?.startsWith('Starting Insertion Sort')) return code[index].includes('void insertionSort');
-      if (currentStep.description?.startsWith('Insertion Sort Complete!') || currentStep.completed) return code[index].includes('//end procedure');
+      if (currentStep.description?.startsWith('Insertion Sort Complete!') || currentStep.completed || currentStep.sorted || currentStep.isFinalGreenStep)
+        return code[index].includes('return arr;');
       if (!currentStep || Object.keys(currentStep).length === 0) return code[index].includes('void insertionSort');
     }
     if (id === 'quick') {
@@ -705,8 +831,9 @@ function shouldHighlight({ language, algorithm, currentStep, index, code }) {
       if (currentStep.comparing) return code[index].includes('if (arr[j] < pivot)');
       if (currentStep.swapped) return code[index].includes('swap(arr[i], arr[j]);');
       if (currentStep.pivotPlaced || (currentStep.description && /Element at index \d+ is in correct position/.test(currentStep.description))) return code[index].includes('swap(arr[i + 1], arr[right]);');
-      if (currentStep.description?.startsWith('Quick Sort Complete!')) return code[index].includes('//end procedure');
-      if (currentStep.sorted) return code[index].includes('//end procedure');
+      if (currentStep.description?.startsWith('Quick Sort Complete!') || currentStep.completed || currentStep.sorted || currentStep.isFinalGreenStep)
+        return code[index].includes('return arr;');
+      if (currentStep.sorted) return code[index].includes('return arr;');
       if (!currentStep || Object.keys(currentStep).length === 0) return code[index].includes('void quickSort');
     }
     if (id === 'merge') {
@@ -720,20 +847,23 @@ function shouldHighlight({ language, algorithm, currentStep, index, code }) {
         code[index].includes('merge(arr, left, mid, right)') ||
         code[index].includes('void merge(')
       );
-      if (currentStep.description?.includes('Comparing')) return (
+
+      if (currentStep.description?.includes('Comparing') && currentStep.description.match(/\d+/g).map(Number).reduce((a, b) => a < b)) return (
         code[index].includes('if (L[i] <= R[j])') ||
-        code[index].includes('arr[k++] = L[i++]  // place from L') ||
-        code[index].includes('arr[k++] = R[j++]  // place from R')
-      );
-      if (currentStep.description?.includes('Placed from L')) return code[index].includes('arr[k++] = L[i++]  // place from L');
-      if (currentStep.description?.includes('Placed from R')) return code[index].includes('arr[k++] = R[j++]  // place from R');
-      if (currentStep.description?.includes('Copying remaining elements')) return (
-        code[index].includes('while (i < n1)') ||
-        code[index].includes('arr[k++] = L[i++]  // place from L') ||
-        code[index].includes('while (j < n2)') ||
-        code[index].includes('arr[k++] = R[j++]  // place from R')
-      );
-      if (currentStep.description?.startsWith('Merge Sort Complete!') || currentStep.completed) return code[index].includes('//end procedure');
+        code[index].includes('arr[k++] = L[i++]; // place from L')
+      )
+      if (currentStep.description?.includes('Comparing') && currentStep.description.match(/\d+/g).map(Number).reduce((a, b) => a > b)) return (
+        code[index].includes('else') ||
+        code[index].includes('arr[k++] = R[j++]; // place from R')
+      )
+      if (currentStep.description?.includes('(left while')) {
+        return index >= 15 && index < 17;
+      }
+      if (currentStep.description?.includes('(right while')) {
+        return index >= 17 && index < 19;
+      }
+      if (currentStep.description?.startsWith('Merge Sort Complete!') || currentStep.completed || currentStep.sorted || currentStep.isFinalGreenStep)
+        return code[index].includes('return arr;');
       if (!currentStep || Object.keys(currentStep).length === 0) return code[index].includes('void mergeSort');
     }
   }
@@ -768,7 +898,8 @@ function shouldHighlight({ language, algorithm, currentStep, index, code }) {
         code[index].includes('arr[j + 1] = temp;')
       );
       if (currentStep.description?.startsWith('Starting Bubble Sort')) return code[index].includes('void bubbleSort');
-      if (currentStep.description?.startsWith('Bubble Sort Complete!')) return code[index].includes('//end procedure');
+      if (currentStep.description?.startsWith('Bubble Sort Complete!') || currentStep.completed || currentStep.sorted || currentStep.isFinalGreenStep)
+        return code[index].includes('return arr');
       if (!currentStep || Object.keys(currentStep).length === 0) return code[index].includes('void bubbleSort');
     }
     if (id === 'selection') {
@@ -782,7 +913,8 @@ function shouldHighlight({ language, algorithm, currentStep, index, code }) {
         code[index].includes('arr[minIndex] = temp;')
       );
       if (currentStep.description?.startsWith('Starting Selection Sort')) return code[index].includes('void selectionSort');
-      if (currentStep.description?.startsWith('Selection Sort Complete!') || currentStep.isFinalGreenStep) return code[index].includes('//end procedure');
+      if (currentStep.description?.startsWith('Selection Sort Complete!') || currentStep.completed || currentStep.sorted || currentStep.isFinalGreenStep)
+        return code[index].includes('return arr');
       if (!currentStep || Object.keys(currentStep).length === 0) return code[index].includes('void selectionSort');
     }
     if (id === 'insertion') {
@@ -791,7 +923,8 @@ function shouldHighlight({ language, algorithm, currentStep, index, code }) {
       if (currentStep.shiftingAndInserting) return code[index].includes('arr[j + 1] = arr[j];');
       if (currentStep.insertionComplete) return code[index].includes('arr[j + 1] = key;');
       if (currentStep.description?.startsWith('Starting Insertion Sort')) return code[index].includes('void insertionSort');
-      if (currentStep.description?.startsWith('Insertion Sort Complete!') || currentStep.completed) return code[index].includes('//end procedure');
+      if (currentStep.description?.startsWith('Insertion Sort Complete!') || currentStep.completed || currentStep.sorted || currentStep.isFinalGreenStep)
+        return code[index].includes('return arr');
       if (!currentStep || Object.keys(currentStep).length === 0) return code[index].includes('void insertionSort');
     }
     if (id === 'quick') {
@@ -801,10 +934,11 @@ function shouldHighlight({ language, algorithm, currentStep, index, code }) {
       if (currentStep.description?.includes('recursive call left')) return code[index].includes('quickSort(arr, left, pivotIndex - 1);');
       if (currentStep.description?.includes('recursive call right')) return code[index].includes('quickSort(arr, pivotIndex + 1, right);');
       if (currentStep.comparing) return code[index].includes('if (arr[j] < pivot)');
-      if (currentStep.swapped) return code[index].includes('arr[i] = arr[j];') && code[index - 1]?.includes('int temp = arr[i];');
-      if (currentStep.pivotPlaced || (currentStep.description && /Element at index \d+ is in correct position/.test(currentStep.description))) return code[index].includes('arr[i + 1] = arr[right];') && code[index - 1]?.includes('int temp = arr[i + 1];');
-      if (currentStep.description?.startsWith('Quick Sort Complete!')) return code[index].includes('//end procedure');
-      if (currentStep.sorted) return code[index].includes('//end procedure');
+      if (currentStep.swapped) return code[index].includes('swap(arr[i], arr[j]);');
+      if (currentStep.pivotPlaced || (currentStep.description && /Element at index \d+ is in correct position/.test(currentStep.description))) return code[index].includes('swap(arr[i + 1], arr[right]);');
+      if (currentStep.description?.startsWith('Quick Sort Complete!') || currentStep.completed || currentStep.sorted || currentStep.isFinalGreenStep)
+        return code[index].includes('return arr');
+      if (currentStep.sorted) return code[index].includes('return arr');
       if (!currentStep || Object.keys(currentStep).length === 0) return code[index].includes('void quickSort');
     }
     if (id === 'merge') {
@@ -818,20 +952,22 @@ function shouldHighlight({ language, algorithm, currentStep, index, code }) {
         code[index].includes('merge(arr, left, mid, right)') ||
         code[index].includes('void merge(')
       );
-      if (currentStep.description?.includes('Comparing')) return (
-        code[index].includes('if (L[i] <= R[j]:') ||
-        code[index].includes('arr[k++] = L[i++]  // place from L') ||
-        code[index].includes('arr[k++] = R[j++]  // place from R')
-      );
-      if (currentStep.description?.includes('Placed from L')) return code[index].includes('arr[k++] = L[i++]  // place from L');
-      if (currentStep.description?.includes('Placed from R')) return code[index].includes('arr[k++] = R[j++]  // place from R');
-      if (currentStep.description?.includes('Copying remaining elements')) return (
-        code[index].includes('while (i < n1)') ||
-        code[index].includes('arr[k++] = L[i++]  // place from L') ||
-        code[index].includes('while (j < n2)') ||
-        code[index].includes('arr[k++] = R[j++]  // place from R')
-      );
-      if (currentStep.description?.startsWith('Merge Sort Complete!') || currentStep.completed) return code[index].includes('//end procedure');
+      if (currentStep.description?.includes('Comparing') && currentStep.description.match(/\d+/g).map(Number).reduce((a, b) => a < b)) return (
+        code[index].includes('if (L[i] <= R[j])') ||
+        code[index].includes('arr[k++] = L[i++]; // place from L')
+      )
+      if (currentStep.description?.includes('Comparing') && currentStep.description.match(/\d+/g).map(Number).reduce((a, b) => a > b)) return (
+        code[index].includes('else') ||
+        code[index].includes('arr[k++] = R[j++]; // place from R')
+      )
+      if (currentStep.description?.includes('(left while')) {
+        return index >= 16 && index < 18;
+      }
+      if (currentStep.description?.includes('(right while')) {
+        return index >= 18 && index < 20;
+      }
+      if (currentStep.description?.startsWith('Merge Sort Complete!') || currentStep.completed || currentStep.sorted || currentStep.isFinalGreenStep)
+        return code[index].includes('return arr');
       if (!currentStep || Object.keys(currentStep).length === 0) return code[index].includes('void mergeSort');
     }
   }
