@@ -1,13 +1,18 @@
-import React, { useRef, useEffect } from 'react';
+import React, { useRef, useEffect, useState } from 'react';
 import { gsap } from 'gsap';
 
 export default function LinkedListVisualizationArea({ data = [], isFullscreen, onFullscreenChange, onReset, history = [], lastAction, deletingId, justDeleted }) {
   const nodeRefs = useRef({});
   const arrowRefs = useRef({});
+  const [highlightedInsertId, setHighlightedInsertId] = useState(null);
+  const [highlightedDeleteId, setHighlightedDeleteId] = useState(null);
+
   useEffect(() => {
     if (!lastAction) return;
     if (lastAction.type === 'insert') {
       const { id } = lastAction;
+      setHighlightedInsertId(id);
+      setTimeout(() => setHighlightedInsertId(null), 900);
       const node = nodeRefs.current[id];
       let arrowToAnimate = null;
       const idx = data.findIndex(n => n.id === id);
@@ -22,6 +27,8 @@ export default function LinkedListVisualizationArea({ data = [], isFullscreen, o
       }
     } else if (lastAction.type === 'delete') {
       const { id } = lastAction;
+      setHighlightedDeleteId(id);
+      setTimeout(() => setHighlightedDeleteId(null), 700);
       const node = nodeRefs.current[id];
       let arrowToAnimate = null;
       const idx = data.findIndex(n => n.id === id);
@@ -36,6 +43,16 @@ export default function LinkedListVisualizationArea({ data = [], isFullscreen, o
       }
     }
   }, [data, lastAction]);
+
+  function getNodeHighlight(nodeId) {
+    if (highlightedInsertId === nodeId) {
+      return 'bg-green-600 border-green-400';
+    }
+    if (highlightedDeleteId === nodeId) {
+      return 'bg-red-600 border-red-400';
+    }
+    return 'bg-[#212237] border-[#746EE533]';
+  }
 
   const getMinHeight = () => {
     if (isFullscreen) {
@@ -105,11 +122,7 @@ export default function LinkedListVisualizationArea({ data = [], isFullscreen, o
                     >
                       <div className="mb-2 text-white font-semibold text-sm">i={idx}</div>
                       <div
-                        className={
-                          `w-[72px] h-[72px] rounded-[20%] flex items-center justify-center \
-                          font-bold text-2xl border transition-all duration-300 \
-                          bg-[#212237] text-white border-[#746EE533]`
-                        }
+                        className={`w-[72px] h-[72px] rounded-[20%] flex items-center justify-center font-bold text-2xl border transition-all duration-300 text-white ${getNodeHighlight(node.id)}`}
                       >
                         {node.value}
                       </div>
