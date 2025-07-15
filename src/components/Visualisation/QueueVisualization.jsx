@@ -170,7 +170,7 @@ export default function Queue({ isPlaying, onStepChange, onComplete }) {
 
   return (
     <div className="min-h-screen p-2 sm:p-4 overflow-x-hidden w-full min-w-0 max-w-full">
-      <div className="mx-auto space-y-10 transition-all duration-300 w-full max-w-full sm:max-w-7xl">
+      <div className="mx-auto space-y-4 transition-all duration-300 w-full max-w-full sm:max-w-7xl sm:w-auto sm:min-w-[0]">
         <div className="text-center">
           <h2 className="text-white text-[64px] font-bold mb-8">Queue</h2>
         </div>
@@ -269,7 +269,7 @@ export default function Queue({ isPlaying, onStepChange, onComplete }) {
             />
           </div>
 
-          <div className="xl:col-span-3 max-h-[calc(100vh-200px)] overflow-y-auto pr-2 flex flex-col min-h-[vh] space-y-6">
+          <div className="xl:col-span-3 space-y-5">
             <ExplanationPanel
               algorithm={{ id: 'queue', name: 'Queue' }}
               currentStepData={currentStepData}
