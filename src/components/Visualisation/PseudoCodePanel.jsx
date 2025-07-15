@@ -832,8 +832,8 @@ function shouldHighlight({ language, algorithm, currentStep, index, code }) {
       if (currentStep.swapped) return code[index].includes('swap(arr[i], arr[j]);');
       if (currentStep.pivotPlaced || (currentStep.description && /Element at index \d+ is in correct position/.test(currentStep.description))) return code[index].includes('swap(arr[i + 1], arr[right]);');
       if (currentStep.description?.startsWith('Quick Sort Complete!') || currentStep.completed || currentStep.sorted || currentStep.isFinalGreenStep)
-        return code[index].includes('return arr;');
-      if (currentStep.sorted) return code[index].includes('return arr;');
+        return code[index].includes('return arr');
+      if (currentStep.sorted) return code[index].includes('return arr');
       if (!currentStep || Object.keys(currentStep).length === 0) return code[index].includes('void quickSort');
     }
     if (id === 'merge') {
@@ -863,7 +863,7 @@ function shouldHighlight({ language, algorithm, currentStep, index, code }) {
         return index >= 17 && index < 19;
       }
       if (currentStep.description?.startsWith('Merge Sort Complete!') || currentStep.completed || currentStep.sorted || currentStep.isFinalGreenStep)
-        return code[index].includes('return arr;');
+        return code[index].includes('return arr');
       if (!currentStep || Object.keys(currentStep).length === 0) return code[index].includes('void mergeSort');
     }
   }
@@ -952,6 +952,7 @@ function shouldHighlight({ language, algorithm, currentStep, index, code }) {
         code[index].includes('merge(arr, left, mid, right)') ||
         code[index].includes('void merge(')
       );
+
       if (currentStep.description?.includes('Comparing') && currentStep.description.match(/\d+/g).map(Number).reduce((a, b) => a < b)) return (
         code[index].includes('if (L[i] <= R[j])') ||
         code[index].includes('arr[k++] = L[i++]; // place from L')
@@ -1007,7 +1008,7 @@ function shouldHighlight({ language, algorithm, currentStep, index, code }) {
       if (currentStep.swapped) return code[index].includes('int temp = arr[i];') || code[index].includes('arr[i] = arr[minIndex];') || code[index].includes('arr[minIndex] = temp;');
       if (currentStep.description?.startsWith('Starting Selection Sort')) return code[index].includes('void selectionSort');
       if (currentStep.description?.startsWith('Selection Sort Complete!') || currentStep.completed || currentStep.sorted || currentStep.isFinalGreenStep)
-        return code[index].includes('return arr;');
+        return code[index].includes('return arr');
       if (!currentStep || Object.keys(currentStep).length === 0) return code[index].includes('void selectionSort');
     }
     if (id === 'insertion') {
@@ -1017,7 +1018,7 @@ function shouldHighlight({ language, algorithm, currentStep, index, code }) {
       if (currentStep.insertionComplete) return code[index].includes('arr[j + 1] = key;');
       if (currentStep.description?.startsWith('Starting Insertion Sort')) return code[index].includes('void insertionSort');
       if (currentStep.description?.startsWith('Insertion Sort Complete!') || currentStep.completed || currentStep.sorted || currentStep.isFinalGreenStep)
-        return code[index].includes('return arr;');
+        return code[index].includes('return arr');
       if (!currentStep || Object.keys(currentStep).length === 0) return code[index].includes('void insertionSort');
     }
     if (id === 'quick') {
@@ -1030,8 +1031,8 @@ function shouldHighlight({ language, algorithm, currentStep, index, code }) {
       if (currentStep.swapped) return code[index].includes('int temp = arr[i]') || code[index].includes('arr[i] = arr[j];') || code[index].includes('arr[j] = temp;');
       if (currentStep.pivotPlaced || (currentStep.description && /Element at index \d+ is in correct position/.test(currentStep.description))) return code[index].includes('int temp = arr[i + 1];') || code[index].includes('arr[i + 1] = arr[right];') || code[index].includes('arr[right] = temp;');
       if (currentStep.description?.startsWith('Quick Sort Complete!') || currentStep.completed || currentStep.sorted || currentStep.isFinalGreenStep)
-        return code[index].includes('return arr;');
-      if (currentStep.sorted) return code[index].includes('return arr;');
+        return code[index].includes('return arr');
+      if (currentStep.sorted) return code[index].includes('return arr');
       if (!currentStep || Object.keys(currentStep).length === 0) return code[index].includes('void quickSort');
     }
     if (id === 'merge') {
@@ -1055,13 +1056,13 @@ function shouldHighlight({ language, algorithm, currentStep, index, code }) {
         code[index].includes('arr[k++] = R[j++]; // place from R')
       )
       if (currentStep.description?.includes('(left while')) {
-        return index >= 15 && index < 17;
+        return index >= 16 && index < 18;
       }
       if (currentStep.description?.includes('(right while')) {
-        return index >= 17 && index < 19;
+        return index >= 18 && index < 20;
       }
       if (currentStep.description?.startsWith('Merge Sort Complete!') || currentStep.completed || currentStep.sorted || currentStep.isFinalGreenStep)
-        return code[index].includes('return arr;');
+        return code[index].includes('return arr');
       if (!currentStep || Object.keys(currentStep).length === 0) return code[index].includes('void mergeSort');
     }
   }
@@ -1194,28 +1195,29 @@ export default function PseudoCodePanel({ algorithm, currentStep }) {
         <div className="flex items-center justify-between p-4 border-b border-gray-700/50">
           <h2 className="text-white text-lg font-bold">{language}</h2>
           <div className="flex items-center gap-4">
-            {/* Single language cycle button */}
-            <button
-              onClick={() => {
-                const langs = ['Pseudo Code', 'C++', 'Java', 'Python', 'C'];
-                const idx = langs.indexOf(language);
-                setLanguage(langs[(idx + 1) % langs.length]);
-              }}
-              className="text-gray-300 hover:text-white transition-colors py-1.5 px-3 rounded-lg hover:bg-purple-600/50 bg-purple-500/70 backdrop-blur-sm active:bg-purple-600/30"
-              style={{ minWidth: 100 }}
-              title="Switch Language"
+            {/* Language dropdown */}
+            <select
+              value={language}
+              onChange={e => setLanguage(e.target.value)}
+              className="text-[0.9rem] ml-2 text-gray-300 bg-gray-500/70 hover:bg-grey-700/50 backdrop-blur-sm py-1.5 px-1 rounded-lg transition-colors"
+              style={{ minWidth: 120 }}
+              title="Select Language"
             >
-                Switch Code
-            </button>
+              <option value="Pseudo Code" className="text-black">Pseudo Code</option>
+              <option value="C++" className="text-black">C++</option>
+              <option value="Java" className="text-black">Java</option>
+              <option value="Python" className="text-black">Python</option>
+              <option value="C" className="text-black">C</option>
+            </select>
             <button
               onClick={() => setIsMinimized(!isMinimized)}
-              className="text-gray-400 hover:text-white transition-colors p-2 rounded-lg hover:bg-gray-700/50 bg-gray-500/80 backdrop-blur-sm"
+              className="text-gray-400 hover:text-white transition-colors p-2 ml-[-3%] rounded-lg hover:bg-gray-700/50 bg-gray-500/80 backdrop-blur-sm"
               title={isMinimized ? "Maximize" : "Minimize"}
             >
               {isMinimized ? (
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                   <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3" />
-                </svg>
+              </svg>
               ) : (
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                   <path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3" />
@@ -1226,8 +1228,7 @@ export default function PseudoCodePanel({ algorithm, currentStep }) {
               {[0, 1, 2].map((dot) => (
                 <div
                   key={dot}
-                  className={`w-2 h-2 rounded-full ${dot === 2 ? 'bg-gray-400' : 'bg-gray-600'
-                    }`}
+                  className={`w-2 h-2 rounded-full ${dot === 2 ? 'bg-gray-400' : 'bg-gray-600'}`}
                 />
               ))}
             </div>
@@ -1236,7 +1237,7 @@ export default function PseudoCodePanel({ algorithm, currentStep }) {
 
         {!isMinimized && (
           <div className="flex-1 p-4 scrollbar-hide overflow-y-auto">
-            <pre className="bg-gray-900/50 backdrop-blur-sm rounded-lg p-3 font-mono text-xs h-full whitespace-pre-wrap break-words scrollbar-hide overflow-x-auto">
+            <pre className="bg-gray-900/50 backdrop-blur-sm rounded-lg p-3 font-mono text-[0.85rem] h-full whitespace-pre-wrap break-words scrollbar-hide overflow-x-auto">
               {code.map((line, index) => {
                 const highlight = shouldHighlight({ language, algorithm, currentStep, index, code });
                 return (
