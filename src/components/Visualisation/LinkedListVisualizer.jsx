@@ -30,11 +30,16 @@ export default function LinkedListVisualizer() {
   const [customInput, setCustomInput] = useState('');
   const [randomSize, setRandomSize] = useState(5);
   const [inputError, setInputError] = useState('');
+  const [lastAction, setLastAction] = useState(null);
 
   // Handle operation
   const handleAction = () => {
     let actionDesc = '';
     if (operation === 'insert') {
+      if (list.length >= 8) {
+        setError('Maximum 8 elements allowed in the linked list.');
+        return;
+      }
       let idx;
       if (position === 'start') idx = 0;
       else if (position === 'end') idx = list.length;
@@ -50,6 +55,7 @@ export default function LinkedListVisualizer() {
       const val = Number(inputValue);
       const newArr = [...list.slice(0, idx), val, ...list.slice(idx)];
       setList(newArr);
+      setLastAction({ type: 'insert', position, index: idx });
       setInputValue('');
       setIndexValue('');
       setError('');
@@ -70,6 +76,7 @@ export default function LinkedListVisualizer() {
       const removed = list[idx];
       const newArr = [...list.slice(0, idx), ...list.slice(idx + 1)];
       setList(newArr);
+      setLastAction(null);
       setIndexValue('');
       setError('');
       actionDesc = `Deleted ${removed} at ${position}${position === 'index' ? ` (index ${idx})` : ''}`;
@@ -249,6 +256,7 @@ export default function LinkedListVisualizer() {
                 onFullscreenChange={handleFullscreenChange}
                 onReset={handleReset}
                 history={history}
+                lastAction={lastAction}
               />
             </div>
           </div>
@@ -261,6 +269,7 @@ export default function LinkedListVisualizer() {
                 onFullscreenChange={handleFullscreenChange}
                 onReset={handleReset}
                 history={history}
+                lastAction={lastAction}
               />
             </div>
             <div className="xl:col-span-3 space-y-5">

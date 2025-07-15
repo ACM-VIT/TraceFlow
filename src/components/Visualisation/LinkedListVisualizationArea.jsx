@@ -1,6 +1,58 @@
-import React from 'react';
+import React, { useRef, useEffect } from 'react';
+import { gsap } from 'gsap';
 
-export default function LinkedListVisualizationArea({ data = [10, 20, 30], isFullscreen, onFullscreenChange, onReset, history = [] }) {
+export default function LinkedListVisualizationArea({ data = [10, 20, 30], isFullscreen, onFullscreenChange, onReset, history = [], lastAction }) {
+  const nodeRefs = useRef([]);
+  const arrowRefs = useRef([]);
+
+  // Track previous data for animation diff
+  const prevDataRef = useRef(data);
+  useEffect(() => {
+    prevDataRef.current = data;
+  }, [data]);
+
+  useEffect(() => {
+    if (!lastAction || lastAction.type !== 'insert') return;
+    const { position, index } = lastAction;
+    // Animate the new node
+    const nodeIdx = index;
+    const node = nodeRefs.current[nodeIdx];
+    if (!node) return;
+    let fromVars = {};
+    let arrowToAnimate = null;
+    if (position === 'start') {
+      fromVars = { x: -100, opacity: 0 };
+      arrowToAnimate = arrowRefs.current[nodeIdx]; // arrow after new node
+    } else if (position === 'end') {
+      fromVars = { x: 100, opacity: 0 };
+      arrowToAnimate = arrowRefs.current[nodeIdx - 1]; // arrow before new node
+    } else {
+      fromVars = { y: 100, opacity: 0 };
+      arrowToAnimate = arrowRefs.current[nodeIdx]; // arrow after new node
+    }
+    gsap.fromTo(node, fromVars, { x: 0, y: 0, opacity: 1, duration: 0.6, ease: 'back.out(1.7)' });
+    // Animate the arrow with the same effect as the node, but start slightly before node finishes
+    if (arrowToAnimate) {
+      gsap.fromTo(
+        arrowToAnimate,
+        { opacity: 0, y: fromVars.y || 0, x: fromVars.x || 0 },
+        { opacity: 1, y: 0, x: 0, duration: 0.5, ease: 'back.out(1.7)', delay: 0.05 }
+      );
+    }
+    // Shift rest of the nodes (no bounce, just a subtle slide)
+    if (position === 'start' || position === 'end') {
+      for (let i = 0; i < data.length; i++) {
+        if (i !== nodeIdx) {
+          gsap.fromTo(
+            nodeRefs.current[i],
+            { x: position === 'start' ? 40 : -40 },
+            { x: 0, duration: 0.4, ease: 'power1.out', delay: 0.05 }
+          );
+        }
+      }
+    }
+  }, [data, lastAction]);
+
   const getMinHeight = () => {
     if (isFullscreen) {
       return '85vh';
@@ -64,7 +116,10 @@ export default function LinkedListVisualizationArea({ data = [10, 20, 30], isFul
               <>
                 {data.map((val, idx) => (
                   <React.Fragment key={idx}>
-                    <div className="flex flex-col items-center w-20 font-[Poppins]">
+                    <div
+                      className="flex flex-col items-center w-20 font-[Poppins]"
+                      ref={el => (nodeRefs.current[idx] = el)}
+                    >
                       <div className="mb-2 text-white font-semibold text-sm">i={idx}</div>
                       <div
                         className={
@@ -77,7 +132,12 @@ export default function LinkedListVisualizationArea({ data = [10, 20, 30], isFul
                       </div>
                     </div>
                     {idx < data.length - 1 && (
-                      <span className="text-3xl text-gray-300 mx-1 mb-6 transition-all duration-300">→</span>
+                      <span
+                        className="text-3xl text-gray-300 mx-1 mb-6 transition-all duration-300"
+                        ref={el => (arrowRefs.current[idx] = el)}
+                      >
+                        →
+                      </span>
                     )}
                   </React.Fragment>
                 ))}
