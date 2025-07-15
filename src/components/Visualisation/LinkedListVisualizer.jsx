@@ -25,14 +25,12 @@ export default function LinkedListVisualizer() {
   const [error, setError] = useState('');
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [history, setHistory] = useState([]);
-  // For custom/random input
   const [inputMode, setInputMode] = useState('custom');
   const [customInput, setCustomInput] = useState('');
   const [randomSize, setRandomSize] = useState(5);
   const [inputError, setInputError] = useState('');
   const [lastAction, setLastAction] = useState(null);
 
-  // Handle operation
   const handleAction = () => {
     let actionDesc = '';
     if (operation === 'insert') {
@@ -90,7 +88,6 @@ export default function LinkedListVisualizer() {
     setHistory([]);
   };
 
-  // Custom/random input system
   const handleInputModeChange = (mode) => {
     setInputMode(mode);
     setCustomInput('');

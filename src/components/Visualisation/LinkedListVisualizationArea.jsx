@@ -4,17 +4,13 @@ import { gsap } from 'gsap';
 export default function LinkedListVisualizationArea({ data = [10, 20, 30], isFullscreen, onFullscreenChange, onReset, history = [], lastAction }) {
   const nodeRefs = useRef([]);
   const arrowRefs = useRef([]);
-
-  // Track previous data for animation diff
   const prevDataRef = useRef(data);
   useEffect(() => {
     prevDataRef.current = data;
   }, [data]);
-
   useEffect(() => {
     if (!lastAction || lastAction.type !== 'insert') return;
     const { position, index } = lastAction;
-    // Animate the new node
     const nodeIdx = index;
     const node = nodeRefs.current[nodeIdx];
     if (!node) return;
@@ -22,44 +18,40 @@ export default function LinkedListVisualizationArea({ data = [10, 20, 30], isFul
     let arrowToAnimate = null;
     if (position === 'start') {
       fromVars = { x: -100, opacity: 0 };
-      arrowToAnimate = arrowRefs.current[nodeIdx]; // arrow after new node
+      arrowToAnimate = arrowRefs.current[nodeIdx];
     } else if (position === 'end') {
       fromVars = { x: 100, opacity: 0 };
-      arrowToAnimate = arrowRefs.current[nodeIdx - 1]; // arrow before new node
+      arrowToAnimate = arrowRefs.current[nodeIdx - 1];
     } else {
       fromVars = { y: 100, opacity: 0 };
-      arrowToAnimate = arrowRefs.current[nodeIdx]; // arrow after new node
+      arrowToAnimate = arrowRefs.current[nodeIdx];
     }
-    gsap.fromTo(node, fromVars, { x: 0, y: 0, opacity: 1, duration: 0.6, ease: 'back.out(1.7)' });
-    // Animate the arrow with the same effect as the node, but start slightly before node finishes
+    gsap.fromTo(node, fromVars, { x: 0, y: 0, opacity: 1, duration: 0.9, ease: 'back.out(1.7)' });
     if (arrowToAnimate) {
       gsap.fromTo(
         arrowToAnimate,
         { opacity: 0, y: fromVars.y || 0, x: fromVars.x || 0 },
-        { opacity: 1, y: 0, x: 0, duration: 0.5, ease: 'back.out(1.7)', delay: 0.05 }
+        { opacity: 1, y: 0, x: 0, duration: 0.7, ease: 'back.out(1.7)', delay: 0.08 }
       );
     }
-    // Shift rest of the nodes (no bounce, just a subtle slide)
     if (position === 'start' || position === 'end') {
       for (let i = 0; i < data.length; i++) {
         if (i !== nodeIdx) {
           gsap.fromTo(
             nodeRefs.current[i],
-            { x: position === 'start' ? 40 : -40 },
-            { x: 0, duration: 0.4, ease: 'power1.out', delay: 0.05 }
+            { x: position === 'start' ? 40 : -40, opacity: 0.7 },
+            { x: 0, opacity: 1, duration: 0.6, ease: 'power1.out', delay: 0.07 }
           );
         }
       }
     }
   }, [data, lastAction]);
-
   const getMinHeight = () => {
     if (isFullscreen) {
       return '85vh';
     }
     return '700px';
   };
-
   return (
     <div
       className="cards border-mask relative group w-full rounded-2xl p-[2px] overflow-hidden transition-all duration-300"
@@ -141,7 +133,6 @@ export default function LinkedListVisualizationArea({ data = [10, 20, 30], isFul
                     )}
                   </React.Fragment>
                 ))}
-                {/* Final arrow and null box as direct siblings */}
                 <span className="text-3xl text-gray-300 mx-1 mb-6 transition-all duration-300">→</span>
                 <div className="flex flex-col items-center w-20 font-[Poppins] ml-2">
                   <div className="mb-2 text-transparent font-semibold text-sm select-none">i=null</div>
