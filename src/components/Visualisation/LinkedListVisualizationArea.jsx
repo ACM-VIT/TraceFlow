@@ -1,51 +1,42 @@
 import React, { useRef, useEffect } from 'react';
 import { gsap } from 'gsap';
 
-export default function LinkedListVisualizationArea({ data = [10, 20, 30], isFullscreen, onFullscreenChange, onReset, history = [], lastAction }) {
-  const nodeRefs = useRef([]);
-  const arrowRefs = useRef([]);
-  const prevDataRef = useRef(data);
+export default function LinkedListVisualizationArea({ data = [], isFullscreen, onFullscreenChange, onReset, history = [], lastAction, deletingId, justDeleted }) {
+  const nodeRefs = useRef({});
+  const arrowRefs = useRef({});
   useEffect(() => {
-    prevDataRef.current = data;
-  }, [data]);
-  useEffect(() => {
-    if (!lastAction || lastAction.type !== 'insert') return;
-    const { position, index } = lastAction;
-    const nodeIdx = index;
-    const node = nodeRefs.current[nodeIdx];
-    if (!node) return;
-    let fromVars = {};
-    let arrowToAnimate = null;
-    if (position === 'start') {
-      fromVars = { x: -100, opacity: 0 };
-      arrowToAnimate = arrowRefs.current[nodeIdx];
-    } else if (position === 'end') {
-      fromVars = { x: 100, opacity: 0 };
-      arrowToAnimate = arrowRefs.current[nodeIdx - 1];
-    } else {
-      fromVars = { y: 100, opacity: 0 };
-      arrowToAnimate = arrowRefs.current[nodeIdx];
-    }
-    gsap.fromTo(node, fromVars, { x: 0, y: 0, opacity: 1, duration: 0.9, ease: 'back.out(1.7)' });
-    if (arrowToAnimate) {
-      gsap.fromTo(
-        arrowToAnimate,
-        { opacity: 0, y: fromVars.y || 0, x: fromVars.x || 0 },
-        { opacity: 1, y: 0, x: 0, duration: 0.7, ease: 'back.out(1.7)', delay: 0.08 }
-      );
-    }
-    if (position === 'start' || position === 'end') {
-      for (let i = 0; i < data.length; i++) {
-        if (i !== nodeIdx) {
-          gsap.fromTo(
-            nodeRefs.current[i],
-            { x: position === 'start' ? 40 : -40, opacity: 0.7 },
-            { x: 0, opacity: 1, duration: 0.6, ease: 'power1.out', delay: 0.07 }
-          );
-        }
+    if (!lastAction) return;
+    if (lastAction.type === 'insert') {
+      const { id } = lastAction;
+      const node = nodeRefs.current[id];
+      let arrowToAnimate = null;
+      const idx = data.findIndex(n => n.id === id);
+      if (idx === 0) arrowToAnimate = arrowRefs.current[data[0]?.id];
+      else if (idx === data.length - 1) arrowToAnimate = arrowRefs.current[data[idx - 1]?.id];
+      else arrowToAnimate = arrowRefs.current[data[idx]?.id];
+      if (node) {
+        gsap.fromTo(node, { y: 100, opacity: 0 }, { y: 0, opacity: 1, duration: 0.9, ease: 'back.out(1.7)' });
+      }
+      if (arrowToAnimate) {
+        gsap.fromTo(arrowToAnimate, { opacity: 0, y: 100 }, { opacity: 1, y: 0, duration: 0.7, ease: 'back.out(1.7)', delay: 0.08 });
+      }
+    } else if (lastAction.type === 'delete') {
+      const { id } = lastAction;
+      const node = nodeRefs.current[id];
+      let arrowToAnimate = null;
+      const idx = data.findIndex(n => n.id === id);
+      if (idx === 0) arrowToAnimate = arrowRefs.current[data[0]?.id];
+      else if (idx === data.length - 1) arrowToAnimate = arrowRefs.current[data[idx - 1]?.id];
+      else arrowToAnimate = arrowRefs.current[data[idx]?.id];
+      if (node) {
+        gsap.to(node, { opacity: 0, scale: 0.7, duration: 0.7, ease: 'power1.in' });
+      }
+      if (arrowToAnimate) {
+        gsap.to(arrowToAnimate, { opacity: 0, scale: 0.7, duration: 0.7, ease: 'power1.in' });
       }
     }
   }, [data, lastAction]);
+
   const getMinHeight = () => {
     if (isFullscreen) {
       return '85vh';
@@ -106,11 +97,11 @@ export default function LinkedListVisualizationArea({ data = [10, 20, 30], isFul
               <span className="text-gray-400 text-lg">No elements</span>
             ) : (
               <>
-                {data.map((val, idx) => (
-                  <React.Fragment key={idx}>
+                {data.map((node, idx) => (
+                  <React.Fragment key={node.id}>
                     <div
                       className="flex flex-col items-center w-20 font-[Poppins]"
-                      ref={el => (nodeRefs.current[idx] = el)}
+                      ref={el => (nodeRefs.current[node.id] = el)}
                     >
                       <div className="mb-2 text-white font-semibold text-sm">i={idx}</div>
                       <div
@@ -120,19 +111,20 @@ export default function LinkedListVisualizationArea({ data = [10, 20, 30], isFul
                           bg-[#212237] text-white border-[#746EE533]`
                         }
                       >
-                        {val}
+                        {node.value}
                       </div>
                     </div>
                     {idx < data.length - 1 && (
                       <span
                         className="text-3xl text-gray-300 mx-1 mb-6 transition-all duration-300"
-                        ref={el => (arrowRefs.current[idx] = el)}
+                        ref={el => (arrowRefs.current[node.id] = el)}
                       >
                         →
                       </span>
                     )}
                   </React.Fragment>
                 ))}
+                {/* Always show the final arrow and null box */}
                 <span className="text-3xl text-gray-300 mx-1 mb-6 transition-all duration-300">→</span>
                 <div className="flex flex-col items-center w-20 font-[Poppins] ml-2">
                   <div className="mb-2 text-transparent font-semibold text-sm select-none">i=null</div>

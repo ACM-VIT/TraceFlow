@@ -1,19 +1,21 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import LinkedListVisualizationArea from './LinkedListVisualizationArea';
 import LinkedListExplanationPanel from './LinkedListExplanationPanel';
 import LinkedListPseudoCodePanel from './LinkedListPseudoCodePanel';
 
 const clamp = (val, min, max) => Math.max(min, Math.min(max, val));
-const INITIAL_LIST = [10, 20, 30];
+const INITIAL_LIST = [10, 20, 30].map((v, i) => ({ id: i + 1, value: v }));
 
-function parseListInput(input) {
+function parseListInput(input, idStart = 1) {
+  let id = idStart;
   return input
     .split(',')
     .map(v => v.trim())
     .filter(v => v !== '')
     .map(Number)
     .filter(v => !isNaN(v))
-    .slice(0, 8);
+    .slice(0, 8)
+    .map(v => ({ id: id++, value: v }));
 }
 
 export default function LinkedListVisualizer() {
@@ -30,6 +32,9 @@ export default function LinkedListVisualizer() {
   const [randomSize, setRandomSize] = useState(5);
   const [inputError, setInputError] = useState('');
   const [lastAction, setLastAction] = useState(null);
+  const [deletingId, setDeletingId] = useState(null);
+  const [justDeleted, setJustDeleted] = useState(false);
+  const idCounter = useRef(INITIAL_LIST.length + 1);
 
   const handleAction = () => {
     let actionDesc = '';
@@ -51,12 +56,14 @@ export default function LinkedListVisualizer() {
         return;
       }
       const val = Number(inputValue);
-      const newArr = [...list.slice(0, idx), val, ...list.slice(idx)];
+      const node = { id: idCounter.current++, value: val };
+      const newArr = [...list.slice(0, idx), node, ...list.slice(idx)];
       setList(newArr);
-      setLastAction({ type: 'insert', position, index: idx });
+      setLastAction({ type: 'insert', position, id: node.id });
       setInputValue('');
       setIndexValue('');
       setError('');
+      setJustDeleted(false);
       actionDesc = `Inserted ${val} at ${position}${position === 'index' ? ` (index ${idx})` : ''}`;
     } else if (operation === 'delete') {
       if (list.length === 0) {
@@ -71,13 +78,20 @@ export default function LinkedListVisualizer() {
         setError('Enter a valid index.');
         return;
       }
-      const removed = list[idx];
-      const newArr = [...list.slice(0, idx), ...list.slice(idx + 1)];
-      setList(newArr);
-      setLastAction(null);
+      const node = list[idx];
+      setLastAction({ type: 'delete', position, id: node.id });
+      setDeletingId(node.id);
+      setJustDeleted(false);
+      setTimeout(() => {
+        setList(prev => prev.filter(n => n.id !== node.id));
+        setLastAction(null);
+        setDeletingId(null);
+        setJustDeleted(true);
+        setTimeout(() => setJustDeleted(false), 400);
+      }, 700);
       setIndexValue('');
       setError('');
-      actionDesc = `Deleted ${removed} at ${position}${position === 'index' ? ` (index ${idx})` : ''}`;
+      actionDesc = `Deleted ${node.value} at ${position}${position === 'index' ? ` (index ${idx})` : ''}`;
     }
     if (actionDesc) setHistory(h => [actionDesc, ...h].slice(0, 10));
   };
@@ -110,17 +124,14 @@ export default function LinkedListVisualizer() {
         setHistory([]);
         return;
       }
-      const values = parseListInput(customInput);
-      if (values.length === 0) {
-        setInputError('Enter at least one valid number.');
-        return;
-      }
+      const values = parseListInput(customInput, idCounter.current);
+      idCounter.current += values.length;
       setList(values);
       setHistory([]);
     } else {
       const size = Number(randomSize) || 5;
       const min = -99, max = 999;
-      const values = Array(size).fill(0).map(() => Math.floor(Math.random() * (max - min + 1)) + min);
+      const values = Array(size).fill(0).map(() => ({ id: idCounter.current++, value: Math.floor(Math.random() * (max - min + 1)) + min }));
       setList(values);
       setHistory([]);
     }
@@ -254,6 +265,8 @@ export default function LinkedListVisualizer() {
                 onReset={handleReset}
                 history={history}
                 lastAction={lastAction}
+                deletingId={deletingId}
+                justDeleted={justDeleted}
               />
             </div>
           </div>
@@ -267,6 +280,8 @@ export default function LinkedListVisualizer() {
                 onReset={handleReset}
                 history={history}
                 lastAction={lastAction}
+                deletingId={deletingId}
+                justDeleted={justDeleted}
               />
             </div>
             <div className="xl:col-span-3 space-y-5">
