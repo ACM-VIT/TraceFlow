@@ -107,7 +107,21 @@ const pseudoCode = {
     '  merge the temp arrays back into arr[left..right]',
     '  copy any remaining elements of L and R',
     'end procedure'
-  ]
+  ],
+  queue: [
+  'procedure enqueue(queue, value)',
+  '  rear = rear + 1',
+  '  queue[rear] = value',
+  'end procedure',
+  '',
+  'procedure dequeue(queue)',
+  '  if queue is empty then',
+  '    return "Queue Underflow"',
+  '  value = queue[front]',
+  '  front = front + 1',
+  '  return value',
+  'end procedure'
+]
 };
 
 const pythonCode = {
