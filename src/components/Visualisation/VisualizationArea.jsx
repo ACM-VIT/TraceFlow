@@ -7,6 +7,7 @@ import SelectionSort from '../Algorithms/SelectionSort';
 import InsertionSort from '../Algorithms/InsertionSort';
 import QuickSort from '../Algorithms/QuickSort';
 import MergeSort from '../Algorithms/MergeSort';
+import Queue from '../Algorithms/Queue';
 
 export default function VisualizationArea({ array, algorithm, searchValue, isPlaying, onPlayStateChange, onStepChange, onFullscreenChange, isFullscreen }) {
   const [currentStepData, setCurrentStepData] = useState(null);
@@ -18,7 +19,6 @@ export default function VisualizationArea({ array, algorithm, searchValue, isPla
 
   useEffect(() => {
     if (!cardRef.current) return;
-
     const card = cardRef.current;
     let angle = 135;
     let tween;
@@ -151,7 +151,22 @@ export default function VisualizationArea({ array, algorithm, searchValue, isPla
       onManualStep: handleManualStep,
     };
 
+    if (algorithm.id === 'queue' && array.length === 0) {
+      return (
+        <div className="text-center text-gray-400 py-20">
+          <div className="space-y-2">
+            <svg className="w-12 h-12 mx-auto text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M3 10h18M3 14h18" />
+            </svg>
+            <p className="text-lg italic">The queue is currently empty.</p>
+          </div>
+        </div>
+      );
+    }
+
     switch (algorithm.id) {
+      case 'queue':
+        return <Queue key={restartKey} {...commonProps} />;
       case 'bubble':
         return <BubbleSort key={restartKey} {...commonProps} />;
       case 'selection':

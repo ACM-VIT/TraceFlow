@@ -92,48 +92,92 @@ const algorithmData = {
       'Merge the sorted halves back together',
       'Base case: subarray of size 0 or 1 is already sorted'
     ]
+  },
+  queue: {
+    title: 'Queue',
+    explanation: 'A queue is a linear data structure that follows the First In First Out (FIFO) principle. Elements are added from the rear and removed from the front.',
+    timeComplexity: 'Enqueue: O(1), Dequeue: O(1)',
+    spaceComplexity: 'O(n)',
+    steps: [
+      'Enqueue: Add element to the rear of the queue',
+      'Dequeue: Remove element from the front of the queue',
+      'Front points to the first element',
+      'Rear points to the last element',
+      'Queue is empty when front > rear or array is empty'
+    ]
   }
 };
 
-export default function ExplanationPanel({ algorithm, currentStepData, searchValue, array }) {
+function OperationHistoryContent({ operationHistory }) {
+  return (
+    <div className="mt-2 overflow-y-auto max-h-40 text-white text-sm">
+      {operationHistory.length === 0 ? (
+        <p className="text-gray-400">No operations yet</p>
+      ) : (
+        operationHistory.map(({ operation, value }, idx) => (
+          <div key={idx} className="flex items-center gap-2 mb-1 last:mb-0">
+            <span className={`${operation === 'enqueue' ? 'text-green-400' : 'text-red-400'}`}>
+              {operation === 'enqueue' ? '↓' : '↑'}
+            </span>
+            <span className="capitalize">{operation}: {value}</span>
+          </div>
+        ))
+      )}
+    </div>
+  );
+}
+
+function ExplanationPanelHeader({ title, isMinimized, toggleMinimized }) {
+  return (
+    <div className="flex items-center justify-between p-4 border-b border-gray-700/50">
+      <h2 className="text-white text-lg font-bold">{title}</h2>
+      <button
+        onClick={toggleMinimized}
+        className="text-gray-400 hover:text-white transition-colors p-2 rounded-lg hover:bg-gray-700/50 bg-gray-500/80 backdrop-blur-sm"
+        title={isMinimized ? "Maximize" : "Minimize"}
+      >
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+          <path d={isMinimized
+            ? "M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"
+            : "M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"} />
+        </svg>
+      </button>
+    </div>
+  );
+}
+
+export default function ExplanationPanel({ algorithm, currentStepData, operationHistory }) {
   const [isMinimized, setIsMinimized] = useState(false);
   const cardRef = useRef(null);
   const data = algorithm ? algorithmData[algorithm.id] : null;
 
   useEffect(() => {
     if (!cardRef.current) return;
-
     const card = cardRef.current;
     let angle = 135;
     let tween;
 
     const mouseEnter = () => {
-      tween = gsap.to(
-        {},
-        {
-          duration: 0.03,
-          repeat: -1,
-          onRepeat: () => {
-            angle += 2;
-            card.style.setProperty("--angle", `${angle % 360}deg`);
-          },
-        }
-      );
+      tween = gsap.to({}, {
+        duration: 0.03,
+        repeat: -1,
+        onRepeat: () => {
+          angle += 2;
+          card.style.setProperty("--angle", `${angle % 360}deg`);
+        },
+      });
     };
 
     const mouseLeave = () => {
       if (tween) tween.kill();
-      gsap.to(
-        {},
-        {
-          duration: 1.2,
-          ease: "power2.out",
-          onUpdate: () => {
-            angle = gsap.utils.interpolate(angle, 135, 0.1);
-            card.style.setProperty("--angle", `${angle % 360}deg`);
-          },
-        }
-      );
+      gsap.to({}, {
+        duration: 1.2,
+        ease: "power2.out",
+        onUpdate: () => {
+          angle = gsap.utils.interpolate(angle, 135, 0.1);
+          card.style.setProperty("--angle", `${angle % 360}deg`);
+        },
+      });
     };
 
     card.addEventListener("mouseenter", mouseEnter);
@@ -150,49 +194,15 @@ export default function ExplanationPanel({ algorithm, currentStepData, searchVal
     return (
       <div
         ref={cardRef}
-        className="cards border-mask scrollbar-hide relative group w-full rounded-2xl p-[2px] overflow-hidden transition-all duration-300"
-        style={{ minHeight: isMinimized ? '70px' : '340px' }}
+        className="cards border-mask relative group w-full rounded-2xl p-[2px] overflow-hidden transition-all duration-300"
+        style={{ minHeight: isMinimized ? '10vh' : '48vh' }}
       >
         <div className="absolute inset-[2px] bg-gradient-to-br from-slate-800/10 to-gray-700/10 backdrop-blur-[2px] rounded-2xl z-0"></div>
-
         <div className="relative z-10 h-full flex flex-col">
-          <div className="flex items-center justify-between p-4 border-b border-gray-700/50">
-            <h2 className="text-white text-xl font-bold">Explanation</h2>
-            <div className="flex items-center gap-4">
-              <button
-                onClick={() => setIsMinimized(!isMinimized)}
-                className="text-gray-400 hover:text-white transition-colors p-2 rounded-lg hover:bg-gray-700/50 bg-gray-500/80 backdrop-blur-sm"
-                title={isMinimized ? "Maximize" : "Minimize"}
-              >
-                {isMinimized ? (
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                    <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3" />
-                  </svg>
-                ) : (
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                    <path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3" />
-                  </svg>
-                )}
-              </button>
-              <div className="flex gap-1">
-                {[0, 1, 2].map((dot) => (
-                  <div
-                    key={dot}
-                    className={`w-2 h-2 rounded-full ${dot === 1 ? 'bg-gray-400' : 'bg-gray-600'
-                      }`}
-                  />
-                ))}
-              </div>
-            </div>
-          </div>
+          <ExplanationPanelHeader title="Explanation" isMinimized={isMinimized} toggleMinimized={() => setIsMinimized(!isMinimized)} />
           {!isMinimized && (
             <div className="flex-1 p-6 flex items-center justify-center">
-              <div className="text-center space-y-4">
-                <svg className="w-12 h-12 mx-auto text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
-                <p className="text-gray-400 text-sm">Select an algorithm to see explanation</p>
-              </div>
+              <p className="text-gray-400 text-sm">Select an algorithm to see explanation</p>
             </div>
           )}
         </div>
@@ -201,43 +211,18 @@ export default function ExplanationPanel({ algorithm, currentStepData, searchVal
   }
 
   return (
-    <div 
-        ref={cardRef}
-        className="cards border-mask scrollbar-hide relative group w-full rounded-2xl p-[2px] overflow-hidden transition-all duration-300"
-        style={{ height: isMinimized ? '70px' : '340px' }} 
-      >
+    <div
+      ref={cardRef}
+      className="cards border-mask relative group w-full rounded-2xl p-[2px] overflow-hidden transition-all duration-300"
+      style={{ height: isMinimized ? '10vh' : '48vh' }}
+    >
       <div className="absolute inset-[2px] bg-gradient-to-br from-slate-800/10 to-gray-700/10 backdrop-blur-[2px] rounded-2xl z-0"></div>
-
       <div className="relative z-10 h-full flex flex-col">
-        <div className="flex items-center justify-between p-4 border-b border-gray-700/50">
-          <h2 className="text-white text-lg font-bold">Explanation</h2>
-          <div className="flex items-center gap-4">
-            <button
-              onClick={() => setIsMinimized(!isMinimized)}
-              className="text-gray-400 hover:text-white transition-colors p-2 rounded-lg hover:bg-gray-700/50 bg-gray-500/80 backdrop-blur-sm"
-              title={isMinimized ? "Maximize" : "Minimize"}
-            >
-              {isMinimized ? (
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3" />
-                </svg>
-              ) : (
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                  <path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3" />
-                </svg>
-              )}
-            </button>
-            <div className="flex gap-1">
-              {[0, 1, 2].map((dot) => (
-                <div
-                  key={dot}
-                  className={`w-2 h-2 rounded-full ${dot === 1 ? 'bg-gray-400' : 'bg-gray-600'
-                    }`}
-                />
-              ))}
-            </div>
-          </div>
-        </div>
+        <ExplanationPanelHeader
+          title={algorithm.id === 'queue' ? 'Queue Explanation' : 'Explanation'}
+          isMinimized={isMinimized}
+          toggleMinimized={() => setIsMinimized(!isMinimized)}
+        />
         {!isMinimized && (
           <div className="scrollbar-hide flex-1 p-4 overflow-y-auto">
             <div className="space-y-3">
@@ -304,6 +289,43 @@ export default function ExplanationPanel({ algorithm, currentStepData, searchVal
                 </div>
               )}
             </div>
+
+            {/* Time & Space Complexity */}
+            <div className="grid grid-cols-2 gap-2">
+              <div className="bg-gray-500/30 backdrop-blur-sm rounded-lg p-2">
+                <p className="text-gray-400 text-xs">Time Complexity</p>
+                <p className="text-white font-mono text-xs">{data.timeComplexity}</p>
+              </div>
+              <div className="bg-gray-500/30 backdrop-blur-sm rounded-lg p-2">
+                <p className="text-gray-400 text-xs">Space Complexity</p>
+                <p className="text-white font-mono text-xs">{data.spaceComplexity}</p>
+              </div>
+            </div>
+
+            {/* Current State */}
+            {currentStepData && (
+              <div className="bg-gray-500/30 backdrop-blur-sm rounded-lg p-3 space-y-2">
+                <h4 className="text-white font-semibold text-xs">Current State</h4>
+                <div className="flex justify-between items-center">
+                  <span className="text-gray-400 text-xs">{algorithm.id === 'queue' ? 'Queue:' : 'Array:'}</span>
+                  <span className="text-white font-mono text-xs">
+                    [{(currentStepData.array || []).map(item =>
+                      typeof item === 'object' && item !== null && 'value' in item
+                        ? item.value
+                        : item
+                    ).join(', ')}]
+                  </span>
+                </div>
+              </div>
+            )}
+
+            {/* Operation History */}
+            {algorithm.id === 'queue' && operationHistory && (
+              <div className="bg-gray-500/30 backdrop-blur-sm rounded-lg p-3 space-y-2">
+                <h4 className="text-white font-semibold text-xs">Operation History</h4>
+                <OperationHistoryContent operationHistory={operationHistory} />
+              </div>
+            )}
           </div>
         )}
       </div>
