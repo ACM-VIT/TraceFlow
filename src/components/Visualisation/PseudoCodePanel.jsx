@@ -109,6 +109,7 @@ const pseudoCode = {
     'end procedure'
   ],
   queue: [
+  '',
   'procedure enqueue(queue, value)',
   '  rear = rear + 1',
   '  queue[rear] = value',
@@ -120,7 +121,8 @@ const pseudoCode = {
   '  value = queue[front]',
   '  front = front + 1',
   '  return value',
-  'end procedure'
+  'end procedure',
+  ''
 ]
 };
 
