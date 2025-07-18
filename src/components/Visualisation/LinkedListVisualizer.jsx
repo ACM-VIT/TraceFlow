@@ -51,11 +51,15 @@ export default function LinkedListVisualizer() {
         setError('Enter a valid number to insert.');
         return;
       }
+      const val = Number(inputValue);
+      if (val < -99 || val > 999) {
+        setError('Enter a value between -99 and 999.');
+        return;
+      }
       if (position === 'index' && (indexValue === '' || isNaN(Number(indexValue)) || idx > list.length)) {
         setError('Enter a valid index.');
         return;
       }
-      const val = Number(inputValue);
       const node = { id: idCounter.current++, value: val };
       const newArr = [...list.slice(0, idx), node, ...list.slice(idx)];
       setList(newArr);
@@ -227,6 +231,8 @@ export default function LinkedListVisualizer() {
               value={inputValue}
               onChange={e => setInputValue(e.target.value)}
               placeholder="Value"
+              min={-99}
+              max={999}
               className="bg-[#23223a]/80 text-white border border-gray-600/50 rounded-lg px-3 py-2 w-24 focus:ring-2 focus:ring-purple-500"
             />
           )}
