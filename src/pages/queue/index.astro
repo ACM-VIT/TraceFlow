@@ -1,12 +1,9 @@
 ---
 import "/src/styles/global.css";
 import Layout from "../../layouts/Layout.astro";
+import Queue from "../../components/Visualisation/QueueVisualization";
 ---
+
 <Layout title="TraceFlow Queue">
-<div class="min-h-screen p-2 sm:p-4 overflow-x-hidden w-full min-w-0 max-w-full">
-    <h1 class="text-center text-4xl md:text-5xl font-bold text-white">
-        Queue
-    </h1>
-    <!-- Add Components Here -->
-</div>
+  <Queue client:load />
 </Layout>

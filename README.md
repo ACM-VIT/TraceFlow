@@ -95,6 +95,13 @@ To run the site locally, follow these steps:
       </a>
     </td>
     <td align="center">
+      <a href="https://github.com/NavdhaSharma02">
+        <img src="https://github.com/NavdhaSharma02.png" width="50" height="50" style="border: 2px solid #AB47BC; border-radius: 50%;">
+        <br>
+        <sub><b>Navdha Sharma</b></sub>
+      </a>
+    </td>
+    <td align="center">
       <a href="https://github.com/AasaSingh05">
         <img src="https://github.com/AasaSingh05.png" width="50" height="50" style="border: 2px solid #AB47BC; border-radius: 50%;">
         <br>
@@ -113,13 +120,6 @@ To run the site locally, follow these steps:
         <img src="https://github.com/Mkrishbl4z3.png" width="50" height="50" style="border: 2px solid #AB47BC; border-radius: 50%;">
         <br>
         <sub><b>Mugesh Krishna</b></sub>
-      </a>
-    </td>
-    <td align="center">
-      <a href="https://github.com/NavdhaSharma02">
-        <img src="https://github.com/NavdhaSharma02.png" width="50" height="50" style="border: 2px solid #AB47BC; border-radius: 50%;">
-        <br>
-        <sub><b>Navdha Sharma</b></sub>
       </a>
     </td>
   </tr>
@@ -160,28 +160,14 @@ To run the site locally, follow these steps:
       </a>
     </td>
     <td align="center">
-      <a href="https://github.com/pakhi-15a">
-        <img src="https://github.com/pakhi-15a.png" width="50" height="50" style="border: 2px solid #AB47BC; border-radius: 50%;">
-        <br>
-        <sub><b>Pakhi Agrawal</b></sub>
-      </a>
-    </td>
-    <td align="center">
-      <a href="https://github.com/samaym27">
-        <img src="https://github.com/samaym27.png" width="50" height="50" style="border: 2px solid #AB47BC; border-radius: 50%;">
-        <br>
-        <sub><b>Samay Mundra</b></sub>
-      </a>
-    </td>
-  </tr>
-  <tr>
-    <td align="center">
       <a href="https://github.com/the-samrat">
         <img src="https://github.com/the-samrat.png" width="50" height="50" style="border: 2px solid #AB47BC; border-radius: 50%;">
         <br>
         <sub><b>Samrat Singh</b></sub>
       </a>
     </td>
+  </tr>
+  <tr>
     <td align="center">
       <a href="https://github.com/saradaahalya">
         <img src="https://github.com/saradaahalya.png" width="50" height="50" style="border: 2px solid #AB47BC; border-radius: 50%;">
@@ -194,13 +180,6 @@ To run the site locally, follow these steps:
         <img src="https://github.com/thrid3v.png" width="50" height="50" style="border: 2px solid #AB47BC; border-radius: 50%;">
         <br>
         <sub><b>Thridev SS</b></sub>
-      </a>
-    </td>
-    <td align="center">
-      <a href="https://github.com/Yash-Hirani">
-        <img src="https://github.com/Yash-Hirani.png" width="50" height="50" style="border: 2px solid #AB47BC; border-radius: 50%;">
-        <br>
-        <sub><b>Yash Hirani</b></sub>
       </a>
     </td>
     <td align="center">
