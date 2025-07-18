@@ -109,7 +109,6 @@ const pseudoCode = {
     'end procedure'
   ],
   queue: [
-  '',
   'procedure enqueue(queue, value)',
   '  rear = rear + 1',
   '  queue[rear] = value',
@@ -121,8 +120,7 @@ const pseudoCode = {
   '  value = queue[front]',
   '  front = front + 1',
   '  return value',
-  'end procedure',
-  ''
+  'end procedure'
 ]
 };
 
@@ -230,7 +228,23 @@ const pythonCode = {
     '        merge_sort(arr, mid + 1, right)',
     '        merge(arr, left, mid, right)',
     '    return arr'
-  ]
+  ],
+  queue: [
+    'def enqueue(queue, rear, value, size):',
+    '    if rear[0] == size - 1:',
+    '        print("Queue Overflow")',
+    '        return',
+    '    rear[0] += 1',
+    '    queue[rear[0]] = value',
+    '',
+    'def dequeue(queue, front, rear):',
+    '    if front[0] > rear[0]:',
+    '        print("Queue Underflow")',
+    '        return',
+    '    value = queue[front[0]]',
+    '    front[0] += 1',
+    '    return value',
+  ],
 };
 
 const cCode = {
@@ -357,7 +371,27 @@ const cCode = {
     '    }',
     '    return arr;',
     '}'
-  ]
+  ],
+  queue: [
+    'void enqueue(int queue[], int *rear, int value, int size) {',
+    '    if (*rear == size - 1) {',
+    '        printf("Queue Overflow\n");',
+    '        return;',
+    '    }',
+    '    *rear = *rear + 1;',
+    '    queue[*rear] = value;',
+    '}',
+    '',
+    'int dequeue(int queue[], int *front, int rear) {',
+    '    if (*front > rear) {',
+    '        printf("Queue Underflow\n");',
+    '        return -1;',
+    '    }',
+    '    int value = queue[*front];',
+    '    *front = *front + 1;',
+    '    return value;',
+    '}',
+  ],
 };
 
 const cppCode = {
@@ -479,7 +513,27 @@ const cppCode = {
     '    }',
     '    return arr;',
     '}'
-  ]
+  ],
+  queue: [
+    'void enqueue(int queue[], int &rear, int value, int size) {',
+    '    if (rear == size - 1) {',
+    '        cout << "Queue Overflow" << endl;',
+    '        return;',
+    '    }',
+    '    rear++;',
+    '    queue[rear] = value;',
+    '}',
+    '',
+    'int dequeue(int queue[], int &front, int rear) {',
+    '    if (front > rear) {',
+    '        cout << "Queue Underflow" << endl;',
+    '        return -1;',
+    '    }',
+    '    int value = queue[front];',
+    '    front++;',
+    '    return value;',
+    '}',
+  ],
 };
 
 const javaCode = {
@@ -610,8 +664,29 @@ const javaCode = {
     '    }',
     '    return arr;',
     '}'
-  ]
+  ],
+  queue: [
+    'void enqueue(int[] queue, int[] rear, int value, int size) {',
+    '    if (rear[0] == size - 1) {',
+    '        System.out.println("Queue Overflow");',
+    '        return;',
+    '    }',
+    '    rear[0]++;',
+    '    queue[rear[0]] = value;',
+    '}',
+    '',
+    'int dequeue(int[] queue, int[] front, int rear) {',
+    '    if (front[0] > rear) {',
+    '        System.out.println("Queue Underflow");',
+    '        return -1;',
+    '    }',
+    '    int value = queue[front[0]];',
+    '    front[0]++;',
+    '    return value;',
+    '}',
+  ],
 };
+
 // Highlight logic function for all languages/algorithms
 function shouldHighlight({ language, algorithm, currentStep, index, code }) {
   if (!algorithm || !currentStep) return index === 0;
@@ -787,6 +862,12 @@ function shouldHighlight({ language, algorithm, currentStep, index, code }) {
         return code[index].includes('return arr');
       if (!currentStep || Object.keys(currentStep).length === 0) return code[index].includes('def merge_sort');
     }
+    if (id === 'queue') {
+      if (currentStep.description?.startsWith('Enqueue')) return code[index].includes('def enqueue');
+      if (currentStep.description?.startsWith('Dequeue')) return code[index].includes('def dequeue');
+      if (currentStep.description?.startsWith('Queue Overflow')) return code[index].includes('Queue Overflow');
+      if (currentStep.description?.startsWith('Queue Underflow')) return code[index].includes('Queue Underflow');
+    }
   }
   // C++
   if (language === 'C++') {
@@ -873,14 +954,20 @@ function shouldHighlight({ language, algorithm, currentStep, index, code }) {
         code[index].includes('arr[k++] = R[j++]; // place from R')
       )
       if (currentStep.description?.includes('(left while')) {
-        return index >= 15 && index < 17;
+        return index >= 15 && index < 19;
       }
       if (currentStep.description?.includes('(right while')) {
-        return index >= 17 && index < 19;
+        return index >= 19 && index < 23;
       }
       if (currentStep.description?.startsWith('Merge Sort Complete!') || currentStep.completed || currentStep.sorted || currentStep.isFinalGreenStep)
         return code[index].includes('return arr');
       if (!currentStep || Object.keys(currentStep).length === 0) return code[index].includes('void mergeSort');
+    }
+    if (id === 'queue') {
+      if (currentStep.description?.startsWith('Enqueue')) return code[index].includes('void enqueue');
+      if (currentStep.description?.startsWith('Dequeue')) return code[index].includes('int dequeue');
+      if (currentStep.description?.startsWith('Queue Overflow')) return code[index].includes('Queue Overflow');
+      if (currentStep.description?.startsWith('Queue Underflow')) return code[index].includes('Queue Underflow');
     }
   }
   // Java
@@ -987,6 +1074,12 @@ function shouldHighlight({ language, algorithm, currentStep, index, code }) {
         return code[index].includes('return arr');
       if (!currentStep || Object.keys(currentStep).length === 0) return code[index].includes('void mergeSort');
     }
+    if (id === 'queue') {
+      if (currentStep.description?.startsWith('Enqueue')) return code[index].includes('void enqueue');
+      if (currentStep.description?.startsWith('Dequeue')) return code[index].includes('int dequeue');
+      if (currentStep.description?.startsWith('Queue Overflow')) return code[index].includes('Queue Overflow');
+      if (currentStep.description?.startsWith('Queue Underflow')) return code[index].includes('Queue Underflow');
+    }
   }
   if (language === 'C') {
     if (id === 'linear') {
@@ -1080,6 +1173,12 @@ function shouldHighlight({ language, algorithm, currentStep, index, code }) {
       if (currentStep.description?.startsWith('Merge Sort Complete!') || currentStep.completed || currentStep.sorted || currentStep.isFinalGreenStep)
         return code[index].includes('return arr');
       if (!currentStep || Object.keys(currentStep).length === 0) return code[index].includes('void mergeSort');
+    }
+    if (id === 'queue') {
+      if (currentStep.description?.startsWith('Enqueue')) return code[index].includes('void enqueue');
+      if (currentStep.description?.startsWith('Dequeue')) return code[index].includes('int dequeue');
+      if (currentStep.description?.startsWith('Queue Overflow')) return code[index].includes('Queue Overflow');
+      if (currentStep.description?.startsWith('Queue Underflow')) return code[index].includes('Queue Underflow');
     }
   }
   return false;
