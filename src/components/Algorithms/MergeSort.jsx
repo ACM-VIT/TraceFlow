@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { gsap } from 'gsap';
 import ArrayBox from '../Visualisation/ArrayBox';
 
-export default function MergeSort({ array, isPlaying, onStepChange, onComplete }) {
+export default function MergeSort({ array, isPlaying, onStepChange, onComplete, speed = 1 }) {
   const [steps, setSteps] = useState([]);
   const [currentStep, setCurrentStep] = useState(0);
   const [isAnimating, setIsAnimating] = useState(false);
@@ -29,6 +29,17 @@ export default function MergeSort({ array, isPlaying, onStepChange, onComplete }
   useEffect(() => {
     resetAllBoxScales();
   }, [steps, currentStep]);
+
+  // Restart animation on speed change if playing and animating
+  useEffect(() => {
+    if (isPlaying && isAnimating) {
+      if (timelineRef.current) {
+        timelineRef.current.kill();
+      }
+      startGSAPAnimation();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [speed]);
 
   const resetAllBoxScales = () => {
     if (!containerRef.current) return;
@@ -228,18 +239,18 @@ export default function MergeSort({ array, isPlaying, onStepChange, onComplete }
     const startStep = currentStep;
     steps.slice(startStep).forEach((step, index) => {
       const actualIndex = startStep + index;
-      tl.call(() => setCurrentStep(actualIndex)).to({}, { duration: 0.8 });
+      tl.call(() => setCurrentStep(actualIndex)).to({}, { duration: 0.8 / speed });
       if (step.comparing && step.leftIdx !== undefined && step.rightIdx !== undefined) {
         const leftBox = containerRef.current?.querySelector(`[data-index="${step.leftIdx}"] > div:last-child`);
         const rightBox = containerRef.current?.querySelector(`[data-index="${step.rightIdx}"] > div:last-child`);
         if (leftBox && rightBox) {
-          tl.to([leftBox, rightBox], { scale: 1.1, duration: 0.3 }, "<").to([leftBox, rightBox], { scale: 1, duration: 0.3 });
+          tl.to([leftBox, rightBox], { scale: 1.1, duration: 0.3 / speed }, "<").to([leftBox, rightBox], { scale: 1, duration: 0.3 / speed });
         }
       }
       if ((step.fromLeft || step.fromRight) && step.mergedIdx !== undefined) {
         const mergedBox = containerRef.current?.querySelector(`[data-index="${step.mergedIdx}"] > div:last-child`);
         if (mergedBox) {
-          tl.to(mergedBox, { scale: 1.2, duration: 0.4, ease: "back.out(2)" }, "<").to(mergedBox, { scale: 1, duration: 0.3, ease: "power2.out" });
+          tl.to(mergedBox, { scale: 1.2, duration: 0.4 / speed, ease: "back.out(2)" }, "<").to(mergedBox, { scale: 1, duration: 0.3 / speed, ease: "power2.out" });
         }
       }
     });

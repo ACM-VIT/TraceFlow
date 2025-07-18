@@ -65,6 +65,7 @@ export default function VisualizationArea({ array, algorithm, searchValue, isPla
   useEffect(() => {
     setIsCompleted(false);
     setRestartKey((k) => k + 1);
+    setAnimationSpeed(1);
   }, [algorithm, array]);
 
   const handleStepChange = (stepData) => {
@@ -81,6 +82,9 @@ export default function VisualizationArea({ array, algorithm, searchValue, isPla
 
   const handleManualStep = () => {
     if (!isPlaying) setCanChangeSpeed(true);
+    if (isCompleted) {
+      setIsCompleted(false);
+    }
   };
 
   const handlePlay = () => {
@@ -108,11 +112,18 @@ export default function VisualizationArea({ array, algorithm, searchValue, isPla
   };
 
   const handleRestart = () => {
-    setRestartKey((k) => k + 1);
-    setIsCompleted(false);
-    setCurrentStepData(null);
-    setAnimationSpeed(1);
-    onPlayStateChange(true);
+    onPlayStateChange(false);
+   
+    setTimeout(() => {
+      setRestartKey((k) => k + 1);
+      setIsCompleted(false);
+      setCurrentStepData(null);
+      setAnimationSpeed(1);
+      setCanChangeSpeed(false);
+      setTimeout(() => {
+        onPlayStateChange(true);
+      }, 50);
+    }, 50);
   };
 
   const renderAlgorithm = () => {
@@ -206,38 +217,36 @@ export default function VisualizationArea({ array, algorithm, searchValue, isPla
           <div className="flex items-center gap-4">
             {algorithm && (
               <>
-                {isCompleted ? (
-                  <button
-                    onClick={handleRestart}
-                    className="bg-green-500/80 backdrop-blur-sm text-white p-3 rounded-full hover:bg-green-600/80 transition-all relative overflow-hidden group"
-                    title="Restart"
-                  >
-                    <div className="absolute inset-0 bg-gradient-to-r from-green-400 to-blue-400 opacity-0 group-hover:opacity-20 transition-opacity duration-300"></div>
-                    <span className="relative z-10">
+                <button
+                  onClick={handlePlay}
+                  className="bg-gray-500/80 backdrop-blur-sm text-white p-3 rounded-full hover:bg-gray-600/80 transition-all relative overflow-hidden group"
+                  title={isPlaying ? "Pause" : "Play"}
+                >
+                  <div className="absolute inset-0 bg-gradient-to-r from-purple-400 to-blue-400 opacity-0 group-hover:opacity-20 transition-opacity duration-300"></div>
+                  <span className="relative z-10">
+                    {isPlaying ? (
                       <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-                        <path d="M12 5V2L7 7l5 5V8c3.31 0 6 2.69 6 6 0 1.3-.42 2.5-1.13 3.47l1.46 1.46C20.07 17.09 21 15.15 21 13c0-4.42-3.58-8-8-8z" />
+                        <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z" />
                       </svg>
-                    </span>
-                  </button>
-                ) : (
-                  <button
-                    onClick={handlePlay}
-                    className="bg-gray-500/80 backdrop-blur-sm text-white p-3 rounded-full hover:bg-gray-600/80 transition-all relative overflow-hidden group"
-                  >
-                    <div className="absolute inset-0 bg-gradient-to-r from-purple-400 to-blue-400 opacity-0 group-hover:opacity-20 transition-opacity duration-300"></div>
-                    <span className="relative z-10">
-                      {isPlaying ? (
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-                          <path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z" />
-                        </svg>
-                      ) : (
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-                          <path d="M8 5v14l11-7z" />
-                        </svg>
-                      )}
-                    </span>
-                  </button>
-                )}
+                    ) : (
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M8 5v14l11-7z" />
+                      </svg>
+                    )}
+                  </span>
+                </button>
+                <button
+                  onClick={handleRestart}
+                  className="bg-gray-500/80 backdrop-blur-sm text-white p-3 rounded-full hover:bg-gray-600/80 transition-all relative overflow-hidden group ml-2"
+                  title="Restart"
+                >
+                  <div className="absolute inset-0 bg-gradient-to-r from-purple-400 to-blue-400 opacity-0 group-hover:opacity-20 transition-opacity duration-300"></div>
+                  <span className="relative z-10 -left-px -bottom-px -translate-x-[60%] translate-y-[60%]">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                      <path d="M12 5V2L7 7l5 5V8c3.31 0 6 2.69 6 6 0 1.3-.42 2.5-1.13 3.47l1.46 1.46C20.07 17.09 21 15.15 21 13c0-4.42-3.58-8-8-8z" />
+                    </svg>
+                  </span>
+                </button>
                 <div className="flex items-center ml-2">
                   <label htmlFor="speed-toggle" className="text-gray-300 text-xs mr-1">Speed</label>
                   <button
@@ -248,8 +257,7 @@ export default function VisualizationArea({ array, algorithm, searchValue, isPla
                       const nextIdx = (currentIdx + 1) % speeds.length;
                       setAnimationSpeed(speeds[nextIdx]);
                     }}
-                    className="bg-gray-500/80 backdrop-blur-sm text-white w-12 h-12 flex items-center justify-center rounded-full hover:bg-gray-600/80 transition-all relative overflow-hidden group disabled:opacity-50"
-                    disabled={!canChangeSpeed}
+                    className="bg-gray-500/80 backdrop-blur-sm text-white w-12 h-12 flex items-center justify-center rounded-full hover:bg-gray-600/80 transition-all relative overflow-hidden group"
                     title="Change speed"
                   >
                     <div className="absolute inset-0 bg-gradient-to-r from-purple-400 to-blue-400 opacity-0 group-hover:opacity-20 transition-opacity duration-300"></div>

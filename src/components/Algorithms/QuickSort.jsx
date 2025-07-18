@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { gsap } from 'gsap';
 import ArrayBox from '../Visualisation/ArrayBox';
 
-export default function QuickSort({ array, isPlaying, onStepChange, onComplete }) {
+export default function QuickSort({ array, isPlaying, onStepChange, onComplete, speed = 1 }) {
   const [steps, setSteps] = useState([]);
   const [currentStep, setCurrentStep] = useState(0);
   const [isAnimating, setIsAnimating] = useState(false);
@@ -30,6 +30,17 @@ export default function QuickSort({ array, isPlaying, onStepChange, onComplete }
   useEffect(() => {
     resetAllBoxScales();
   }, [steps, currentStep]);
+
+  // Restart animation on speed change if playing and animating
+  useEffect(() => {
+    if (isPlaying && isAnimating) {
+      if (timelineRef.current) {
+        timelineRef.current.kill();
+      }
+      startGSAPAnimation();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [speed]);
 
   const resetAllBoxScales = () => {
     if (!containerRef.current) return;
@@ -198,26 +209,26 @@ export default function QuickSort({ array, isPlaying, onStepChange, onComplete }
         allBoxes?.forEach((box) => {
           gsap.to(box, {
             scale: 1.15,
-            duration: 0.05,
+            duration: 0.05 / speed,
             ease: 'back.out(2)'
           });
           gsap.to(box, {
             scale: 1,
-            duration: 0.1,
+            duration: 0.1 / speed,
             ease: 'power2.out',
-            delay: 0.05
+            delay: 0.05 / speed
           });
         });
         gsap.to(containerRef.current, {
           scale: 1.05,
-          duration: 0.3,
+          duration: 0.3 / speed,
           ease: 'back.out(1.7)'
         });
         gsap.to(containerRef.current, {
           scale: 1,
-          duration: 0.3,
+          duration: 0.3 / speed,
           ease: 'power2.out',
-          delay: 0.3
+          delay: 0.3 / speed
         });
         onComplete?.();
       }
@@ -239,13 +250,13 @@ export default function QuickSort({ array, isPlaying, onStepChange, onComplete }
           const iRect = iBox.getBoundingClientRect();
           const jRect = jBox.getBoundingClientRect();
           const dx = jRect.left - iRect.left;
-          tl.to(iBox, { x: dx, duration: 0.6, ease: "power2.inOut" }, ">0.2")
-            .to(jBox, { x: -dx, duration: 0.6, ease: "power2.inOut" }, "<")
+          tl.to(iBox, { x: dx, duration: 0.6 / speed, ease: "power2.inOut" }, `>${0.2 / speed}`)
+            .to(jBox, { x: -dx, duration: 0.6 / speed, ease: "power2.inOut" }, "<")
             .call(() => setCurrentStep(actualIndex))
-            .to([iBox, jBox], { x: 0, scale: 1, duration: 0.3, ease: "power2.out" }, ">0.1");
+            .to([iBox, jBox], { x: 0, scale: 1, duration: 0.3 / speed, ease: "power2.out" }, `>${0.1 / speed}`);
         } else {
           tl.call(() => setCurrentStep(actualIndex));
-          tl.to({}, { duration: 0.5 });
+          tl.to({}, { duration: 0.5 / speed });
         }
         return; // Don't process other animations for this step
       }
@@ -256,10 +267,10 @@ export default function QuickSort({ array, isPlaying, onStepChange, onComplete }
         const comparingBox = containerRef.current?.querySelector(`[data-index="${step.comparingIndex}"] > div:last-child`);
         if (comparingBox) {
           tl.set(comparingBox, { scale: 1, x: 0 }, "<");
-          tl.to(comparingBox, { scale: 1.1, duration: 0.3, ease: "back.out(1.7)" }, "<0.1");
-          tl.to(comparingBox, { scale: 1, duration: 0.3, ease: "power2.out" }, ">0.1");
+          tl.to(comparingBox, { scale: 1.1, duration: 0.3 / speed, ease: "back.out(1.7)" }, `<${0.1 / speed}`);
+          tl.to(comparingBox, { scale: 1, duration: 0.3 / speed, ease: "power2.out" }, `>${0.1 / speed}`);
         } else {
-          tl.to({}, { duration: 0.5 });
+          tl.to({}, { duration: 0.5 / speed });
         }
         return;
       }
@@ -274,25 +285,25 @@ export default function QuickSort({ array, isPlaying, onStepChange, onComplete }
           const newRect = newPivotBox.getBoundingClientRect();
           const oldRect = oldPivotBox.getBoundingClientRect();
           const dx = oldRect.left - newRect.left;
-          tl.to(newPivotBox, { x: dx, duration: 0.6, ease: "power2.inOut" }, ">0.2")
-            .to(oldPivotBox, { x: -dx, duration: 0.6, ease: "power2.inOut" }, "<")
+          tl.to(newPivotBox, { x: dx, duration: 0.6 / speed, ease: "power2.inOut" }, `>${0.2 / speed}`)
+            .to(oldPivotBox, { x: -dx, duration: 0.6 / speed, ease: "power2.inOut" }, "<")
             .call(() => setCurrentStep(actualIndex))
-            .to([newPivotBox, oldPivotBox], { x: 0, scale: 1, duration: 0.3, ease: "power2.out" }, ">0.1")
-            .to(newPivotBox, { scale: 1.2, duration: 0.3, ease: "back.out(2)" }, ">0.1")
-            .to(newPivotBox, { scale: 1, duration: 0.3, ease: "power2.out" });
+            .to([newPivotBox, oldPivotBox], { x: 0, scale: 1, duration: 0.3 / speed, ease: "power2.out" }, `>${0.1 / speed}`)
+            .to(newPivotBox, { scale: 1.2, duration: 0.3 / speed, ease: "back.out(2)" }, `>${0.1 / speed}`)
+            .to(newPivotBox, { scale: 1, duration: 0.3 / speed, ease: "power2.out" });
         } else if (newPivotBox) {
           tl.set(newPivotBox, { scale: 1 }, "<");
-          tl.to(newPivotBox, { scale: 1.2, duration: 0.3, ease: "back.out(2)" }, "<");
-          tl.to(newPivotBox, { scale: 1, duration: 0.3, ease: "power2.out" });
+          tl.to(newPivotBox, { scale: 1.2, duration: 0.3 / speed, ease: "back.out(2)" }, "<");
+          tl.to(newPivotBox, { scale: 1, duration: 0.3 / speed, ease: "power2.out" });
         } else {
-          tl.to({}, { duration: 0.5 });
+          tl.to({}, { duration: 0.5 / speed });
         }
         return;
       }
 
       // For all other steps, just update the state with a short delay
       tl.call(() => setCurrentStep(actualIndex));
-      tl.to({}, { duration: 0.5 });
+      tl.to({}, { duration: 0.5 / speed });
     });
   };
 
