@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { gsap } from 'gsap';
 import ArrayBox from '../Visualisation/ArrayBox';
 
-export default function InsertionSort({ array, isPlaying, onStepChange, onComplete }) {
+export default function InsertionSort({ array, isPlaying, onStepChange, onComplete, speed = 1 }) {
   const [steps, setSteps] = useState([]);
   const [currentStep, setCurrentStep] = useState(0);
   const [isAnimating, setIsAnimating] = useState(false);
@@ -225,28 +225,28 @@ export default function InsertionSort({ array, isPlaying, onStepChange, onComple
           allBoxes.forEach((box) => {
             gsap.to(box, {
               scale: 1.15,
-              duration: 0.05,
+              duration: 0.05 / speed,
               ease: 'back.out(2)'
             });
             gsap.to(box, {
               scale: 1,
-              duration: 0.1,
+              duration: 0.1 / speed,
               ease: 'power2.out',
-              delay: 0.05
+              delay: 0.05 / speed
             });
           });
         }
         if (containerRef.current) {
           gsap.to(containerRef.current, {
             scale: 1.05,
-            duration: 0.3,
+            duration: 0.3 / speed,
             ease: 'back.out(1.7)'
           });
           gsap.to(containerRef.current, {
             scale: 1,
-            duration: 0.3,
+            duration: 0.3 / speed,
             ease: 'power2.out',
-            delay: 0.3
+            delay: 0.3 / speed
           });
         }
         if (onComplete) onComplete();
@@ -269,7 +269,7 @@ export default function InsertionSort({ array, isPlaying, onStepChange, onComple
       });
       
       if (index > 0) {
-        tl.to({}, { duration: 0.8 });
+        tl.to({}, { duration: 0.8 / speed });
       }
       
       const allBoxes = containerRef.current?.querySelectorAll('[data-index] > div:last-child');
@@ -291,7 +291,7 @@ export default function InsertionSort({ array, isPlaying, onStepChange, onComple
           tl.to(keyElement, {
             scale: 1.2,
             y: 120,
-            duration: 0.6,
+            duration: 0.6 / speed,
             ease: "power2.out"
           }, "<");
         }
@@ -313,7 +313,7 @@ export default function InsertionSort({ array, isPlaying, onStepChange, onComple
               x: targetX,
               y: 120,
               scale: 1.1,
-              duration: 0.7,
+              duration: 0.7 / speed,
               ease: "power2.inOut"
             }, "<");
           }
@@ -325,7 +325,7 @@ export default function InsertionSort({ array, isPlaying, onStepChange, onComple
         if (comparingBox && step.comparingIndex !== keyOriginalIndex) {
           tl.to(comparingBox, {
             scale: 1.1,
-            duration: 0.3,
+            duration: 0.3 / speed,
             ease: "back.out(1.7)"
           }, "<");
         }
@@ -350,7 +350,7 @@ export default function InsertionSort({ array, isPlaying, onStepChange, onComple
                     const boxWidth = 92; 
                     tl.to(shiftingBox, {
                       x: boxWidth,
-                      duration: 0.5,
+                      duration: 0.5 / speed,
                       ease: "power2.inOut"
                     }, "<0.1");
                   }
@@ -362,12 +362,12 @@ export default function InsertionSort({ array, isPlaying, onStepChange, onComple
               x: finalX,
               y: 0,
               scale: 1.3,
-              duration: 0.7,
+              duration: 0.7 / speed,
               ease: "back.out(1.7)"
             }, "<0.3")
             .to(keyElement, {
               scale: 1,
-              duration: 0.3,
+              duration: 0.3 / speed,
               ease: "power2.out"
             });
             
@@ -389,12 +389,12 @@ export default function InsertionSort({ array, isPlaying, onStepChange, onComple
           tl.to(keyElement, {
             y: 0,
             scale: 1.2,
-            duration: 0.5,
+            duration: 0.5 / speed,
             ease: "back.out(1.7)"
           }, "<")
           .to(keyElement, {
             scale: 1,
-            duration: 0.3,
+            duration: 0.3 / speed,
             ease: "power2.out"
           });
           
@@ -410,18 +410,28 @@ export default function InsertionSort({ array, isPlaying, onStepChange, onComple
         if (positionBox && step.comparingIndex !== keyOriginalIndex) {
           tl.to(positionBox, {
             scale: 1.15,
-            duration: 0.4,
+            duration: 0.4 / speed,
             ease: "back.out(2)"
           }, "<")
           .to(positionBox, {
             scale: 1,
-            duration: 0.3,
+            duration: 0.3 / speed,
             ease: "power2.out"
           });
         }
       }
     });
   };
+  // Restart animation on speed change if playing and animating
+  useEffect(() => {
+    if (isPlaying && isAnimating) {
+      if (timelineRef.current) {
+        timelineRef.current.kill();
+      }
+      startGSAPAnimation();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [speed]);
 
   const goToStep = (step) => {
     if (timelineRef.current) {

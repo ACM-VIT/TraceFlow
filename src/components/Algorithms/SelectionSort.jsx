@@ -39,7 +39,7 @@ function ArrayBox({ value, index, isActive, isComparing, isSwapping, isMinIndex,
   );
 }
 
-export default function SelectionSort({ array, isPlaying, onStepChange, onComplete }) {
+export default function SelectionSort({ array, isPlaying, onStepChange, onComplete, speed = 1 }) {
   const [steps, setSteps] = useState([]);
   const [currentStep, setCurrentStep] = useState(0);
   const [isAnimating, setIsAnimating] = useState(false);
@@ -273,7 +273,7 @@ export default function SelectionSort({ array, isPlaying, onStepChange, onComple
           setCurrentStep(actualIndex);
         }
       })
-      .to({}, { duration: 0.3 }); // Small delay for state update to render
+      .to({}, { duration: 0.3 / speed }); // Small delay for state update to render
 
       // Handle animations for active, comparing, and minIndex elements
       if (step.activeIndex !== undefined) {
@@ -291,9 +291,9 @@ export default function SelectionSort({ array, isPlaying, onStepChange, onComple
           tl.set(boxesToHighlight, { scale: 1, x: 0 }, "<"); // Ensure reset before scaling
           tl.to(boxesToHighlight, {
             scale: 1.1,
-            duration: 0.3,
+            duration: 0.3 / speed,
             ease: "back.out(1.7)"
-          }, "<0.1"); // Staggered start for scale animation
+          }, `<${0.1 / speed}`); // Staggered start for scale animation
         }
 
         // Handle swap animation
@@ -306,12 +306,12 @@ export default function SelectionSort({ array, isPlaying, onStepChange, onComple
           // Swap animation sequence
           tl.to(activeBox, {
             x: distance, // Move activeBox to minBox's position
-            duration: 0.6,
+            duration: 0.6 / speed,
             ease: "power2.inOut"
-          }, ">0.2") // Start after initial highlight
+          }, `>${0.2 / speed}`) // Start after initial highlight
           .to(minBox, {
             x: -distance, // Move minBox to activeBox's original position
-            duration: 0.6,
+            duration: 0.6 / speed,
             ease: "power2.inOut"
           }, "<") // Start simultaneously with activeBox movement
           .call(() => {
@@ -320,20 +320,20 @@ export default function SelectionSort({ array, isPlaying, onStepChange, onComple
           .to([activeBox, minBox], {
             x: 0, // Reset positions after visual swap
             scale: 1, // Scale back to normal
-            duration: 0.3,
+            duration: 0.3 / speed,
             ease: "power2.out"
-          }, ">0.1"); // Small delay after swap for visual clarity
+          }, `>${0.1 / speed}`); // Small delay after swap for visual clarity
         } else if (!isSwapStep && boxesToHighlight.length > 0) {
           // If no swap, just scale back after comparison
           tl.to(boxesToHighlight, {
             scale: 1,
-            duration: 0.3,
+            duration: 0.3 / speed,
             ease: "power2.out"
-          }, ">0.2");
+          }, `>${0.2 / speed}`);
         }
       } else {
         // Add some delay for steps without specific box animations (e.g., initial/final steps)
-        tl.to({}, { duration: 0.5 });
+        tl.to({}, { duration: 0.5 / speed });
       }
 
       // Animation for the final sorted state (all green)
@@ -342,29 +342,40 @@ export default function SelectionSort({ array, isPlaying, onStepChange, onComple
         if (allBoxes) {
           tl.to(allBoxes, {
             scale: 1.15,
-            duration: 0.3,
+            duration: 0.3 / speed,
             ease: 'back.out(2)'
-          }, ">0.2") // Staggered slightly after previous animations
+          }, `>${0.2 / speed}`) // Staggered slightly after previous animations
           .to(allBoxes, {
             scale: 1,
-            duration: 0.3,
+            duration: 0.3 / speed,
             ease: 'power2.out'
-          }, ">0.1");
+          }, `>${0.1 / speed}`);
         }
 
         // Optional: Scale the entire container slightly for emphasis
         tl.to(containerRef.current, {
           scale: 1.02, // Slightly smaller scale for container to avoid too much jump
-          duration: 0.4,
+          duration: 0.4 / speed,
           ease: 'back.out(1.7)'
-        }, ">0.1").to(containerRef.current, {
+        }, `>${0.1 / speed}`).to(containerRef.current, {
           scale: 1,
-          duration: 0.3,
+          duration: 0.3 / speed,
           ease: 'power2.out'
         });
       }
     });
   };
+
+  // Restart animation on speed change if playing and animating
+  useEffect(() => {
+    if (isPlaying && isAnimating) {
+      if (timelineRef.current) {
+        timelineRef.current.kill();
+      }
+      startGSAPAnimation();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [speed]);
 
   /**
    * Navigates to a specific step in the sorting visualization.
