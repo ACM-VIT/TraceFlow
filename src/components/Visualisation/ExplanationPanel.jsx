@@ -224,41 +224,78 @@ export default function ExplanationPanel({ algorithm, currentStepData, operation
           toggleMinimized={() => setIsMinimized(!isMinimized)}
         />
         {!isMinimized && (
-          <div className="flex-1 p-4 scrollbar-hide overflow-y-auto space-y-4">
-            {/* Description */}
-            <div>
-              <h3 className="text-white font-semibold mb-1 text-sm">{data.title}</h3>
-              <p className="text-gray-300 text-xs leading-relaxed">{data.explanation}</p>
-            </div>
-
-            {/* Time & Space Complexity */}
-            <div className="grid grid-cols-2 gap-2">
-              <div className="bg-gray-500/30 backdrop-blur-sm rounded-lg p-2">
-                <p className="text-gray-400 text-xs">Time Complexity</p>
-                <p className="text-white font-mono text-xs">{data.timeComplexity}</p>
+          <div className="scrollbar-hide flex-1 p-4 overflow-y-auto space-y-3">
+            <div className="space-y-3">
+              <div>
+                <h3 className="text-white font-semibold mb-1 text-sm">{data.title}</h3>
+                <p className="text-gray-300 text-xs leading-relaxed">{data.explanation}</p>
               </div>
-              <div className="bg-gray-500/30 backdrop-blur-sm rounded-lg p-2">
-                <p className="text-gray-400 text-xs">Space Complexity</p>
-                <p className="text-white font-mono text-xs">{data.spaceComplexity}</p>
-              </div>
-            </div>
 
-            {/* Current State */}
-            {currentStepData && (
-              <div className="bg-gray-500/30 backdrop-blur-sm rounded-lg p-3 space-y-2">
-                <h4 className="text-white font-semibold text-xs">Current State</h4>
-                <div className="flex justify-between items-center">
-                  <span className="text-gray-400 text-xs">{algorithm.id === 'queue' ? 'Queue:' : 'Array:'}</span>
-                  <span className="text-white font-mono text-xs">
-                    [{(currentStepData.array || []).map(item =>
-                      typeof item === 'object' && item !== null && 'value' in item
-                        ? item.value
-                        : item
-                    ).join(', ')}]
-                  </span>
+              <div className="grid grid-cols-2 gap-2">
+                <div className="bg-gray-500/30 backdrop-blur-sm rounded-lg p-2">
+                  <p className="text-gray-400 text-xs">Time Complexity</p>
+                  <p className="text-white font-mono text-xs">{data.timeComplexity}</p>
+                </div>
+                <div className="bg-gray-500/30 backdrop-blur-sm rounded-lg p-2">
+                  <p className="text-gray-400 text-xs">Space Complexity</p>
+                  <p className="text-white font-mono text-xs">{data.spaceComplexity}</p>
                 </div>
               </div>
-            )}
+
+              {/* Current State */}
+              {currentStepData && (
+                <div className="bg-gray-500/30 backdrop-blur-sm rounded-lg p-3 space-y-2">
+                  <h4 className="text-white font-semibold text-xs">Current State</h4>
+
+                  <div className="space-y-1">
+                    <div className="flex justify-between items-center">
+                      <span className="text-gray-400 text-xs">{algorithm.id === 'queue' ? 'Queue:' : 'Array:'}</span>
+                      <span className="text-white font-mono text-xs">
+                        [{(currentStepData.array || []).map(item =>
+                          typeof item === 'object' && item !== null && 'value' in item
+                            ? item.value
+                            : item
+                        ).join(', ')}]
+                      </span>
+                    </div>
+                    {/* Show j value and value at j if present */}
+                    {currentStepData.variables && currentStepData.variables.j !== undefined && (
+                      <div className="flex justify-between items-center">
+                        <span className="text-gray-400 text-xs">j (comparing index):</span>
+                        <span className="text-white font-mono text-xs">{currentStepData.variables.j} {typeof currentStepData.variables.j === 'number' && Array.isArray(currentStepData.array) && currentStepData.variables.j >= 0 && currentStepData.variables.j < currentStepData.array.length ? `(value: ${currentStepData.array[currentStepData.variables.j]})` : ''}</span>
+                      </div>
+                    )}
+
+                    {currentStepData.variables && Object.entries(currentStepData.variables).map(([key, value]) => (
+                      key !== 'j' && (
+                        <div key={key} className="flex justify-between items-center">
+                          <span className="text-gray-400 text-xs">{key}:</span>
+                          <span className="text-white font-mono text-xs">{value !== null ? value : 'null'}</span>
+                        </div>
+                      )
+                    ))}
+
+                    {currentStepData.comparison && (
+                      <div className="space-y-1">
+                        <span className="text-gray-400 text-xs">Comparison:</span>
+                        <div className="bg-gray-600/50 backdrop-blur-sm rounded p-1">
+                          <span className="text-yellow-400 font-mono text-xs">{currentStepData.comparison}</span>
+                        </div>
+                      </div>
+                    )}
+
+                    {currentStepData.description && (
+                      <div className="space-y-1">
+                        <span className="text-gray-400 text-xs">Current Step:</span>
+                        <div className="bg-gray-600/50 backdrop-blur-sm rounded p-1">
+                          <span className="text-blue-400 text-xs">{currentStepData.description}</span>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
+            </div>
 
             {/* Operation History */}
             {algorithm.id === 'queue' && operationHistory && (
