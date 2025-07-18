@@ -766,6 +766,12 @@ function shouldHighlight({ language, algorithm, currentStep, index, code }) {
         return index === code.length - 1;
       if (!currentStep || Object.keys(currentStep).length === 0) return index === 0;
     }
+    if (id === 'queue') {
+      if (currentStep.description?.startsWith('Enqueue')) return index >= 0 && index <= 3;
+      if (currentStep.description?.startsWith('Dequeue')) return index >= 5 && index <= 12;
+      if (currentStep.description?.startsWith('Queue Overflow')) return code[index].includes('Queue Overflow');
+      if (currentStep.description?.startsWith('Queue Underflow')) return code[index].includes('Queue Underflow');
+    }
   }
   // Python
   if (language === 'Python') {
@@ -863,8 +869,8 @@ function shouldHighlight({ language, algorithm, currentStep, index, code }) {
       if (!currentStep || Object.keys(currentStep).length === 0) return code[index].includes('def merge_sort');
     }
     if (id === 'queue') {
-      if (currentStep.description?.startsWith('Enqueue')) return code[index].includes('def enqueue');
-      if (currentStep.description?.startsWith('Dequeue')) return code[index].includes('def dequeue');
+      if (currentStep.description?.startsWith('Enqueue')) return index >= 0 && index <= 5;
+      if (currentStep.description?.startsWith('Dequeue')) return index >= 7 && index <= 14;
       if (currentStep.description?.startsWith('Queue Overflow')) return code[index].includes('Queue Overflow');
       if (currentStep.description?.startsWith('Queue Underflow')) return code[index].includes('Queue Underflow');
     }
@@ -964,8 +970,8 @@ function shouldHighlight({ language, algorithm, currentStep, index, code }) {
       if (!currentStep || Object.keys(currentStep).length === 0) return code[index].includes('void mergeSort');
     }
     if (id === 'queue') {
-      if (currentStep.description?.startsWith('Enqueue')) return code[index].includes('void enqueue');
-      if (currentStep.description?.startsWith('Dequeue')) return code[index].includes('int dequeue');
+      if (currentStep.description?.startsWith('Enqueue')) return index >= 0 && index <= 7;
+      if (currentStep.description?.startsWith('Dequeue')) return index >= 9 && index <= 17;
       if (currentStep.description?.startsWith('Queue Overflow')) return code[index].includes('Queue Overflow');
       if (currentStep.description?.startsWith('Queue Underflow')) return code[index].includes('Queue Underflow');
     }
@@ -1075,8 +1081,8 @@ function shouldHighlight({ language, algorithm, currentStep, index, code }) {
       if (!currentStep || Object.keys(currentStep).length === 0) return code[index].includes('void mergeSort');
     }
     if (id === 'queue') {
-      if (currentStep.description?.startsWith('Enqueue')) return code[index].includes('void enqueue');
-      if (currentStep.description?.startsWith('Dequeue')) return code[index].includes('int dequeue');
+      if (currentStep.description?.startsWith('Enqueue')) return index >= 0 && index <= 7;
+      if (currentStep.description?.startsWith('Dequeue')) return index >= 9 && index <= 17;
       if (currentStep.description?.startsWith('Queue Overflow')) return code[index].includes('Queue Overflow');
       if (currentStep.description?.startsWith('Queue Underflow')) return code[index].includes('Queue Underflow');
     }
@@ -1175,8 +1181,8 @@ function shouldHighlight({ language, algorithm, currentStep, index, code }) {
       if (!currentStep || Object.keys(currentStep).length === 0) return code[index].includes('void mergeSort');
     }
     if (id === 'queue') {
-      if (currentStep.description?.startsWith('Enqueue')) return code[index].includes('void enqueue');
-      if (currentStep.description?.startsWith('Dequeue')) return code[index].includes('int dequeue');
+      if (currentStep.description?.startsWith('Enqueue')) return index >= 0 && index <= 7;
+      if (currentStep.description?.startsWith('Dequeue')) return index >= 9 && index <= 18;
       if (currentStep.description?.startsWith('Queue Overflow')) return code[index].includes('Queue Overflow');
       if (currentStep.description?.startsWith('Queue Underflow')) return code[index].includes('Queue Underflow');
     }
