@@ -121,7 +121,56 @@ const pseudoCode = {
   '  front = front + 1',
   '  return value',
   'end procedure'
-]
+  ],
+  linkedlist: [
+    'function insertAtBeginning(value):',
+    '  newNode = Node(value)',
+    '  newNode.next = head',
+    '  head = newNode',
+    'end procedure',
+    '',
+    'function insertAtEnd(value):',
+    '  newNode = Node(value)',
+    '  if head == null:',
+    '    head = newNode',
+    '  else:',
+    '    traverse to last node',
+    '    lastNode.next = newNode',
+    'end procedure',
+    '',
+    'function insertAtIndex(index, value):',
+    '  if index == 0:',
+    '    insertAtBeginning(value)',
+    '  else:',
+    '    traverse to (index-1)th node',
+    '    newNode = Node(value)',
+    '    newNode.next = prev.next',
+    '    prev.next = newNode',
+    'end procedure',
+    '',
+    'function deleteFromBeginning():',
+    '  if head != null:',
+    '    head = head.next',
+    'end procedure',
+    '',
+    'function deleteFromEnd():',
+    '  if head == null:',
+    '    return',
+    '  if head.next == null:',
+    '    head = null',
+    '  else:',
+    '    traverse to second last node',
+    '    secondLast.next = null',
+    'end procedure',
+    '',
+    'function deleteAtIndex(index):',
+    '  if index == 0:',
+    '    deleteFromBeginning()',
+    '  else:',
+    '    traverse to (index-1)th node',
+    '    prev.next = prev.next.next',
+    'end procedure',
+  ],
 };
 
 const pythonCode = {
@@ -244,6 +293,63 @@ const pythonCode = {
     '    value = queue[front[0]]',
     '    front[0] += 1',
     '    return value',
+  ],
+  linkedlist: [
+    'class Node:',
+    '    def __init__(self, value):',
+    '        self.value = value',
+    '        self.next = None',
+    '',
+    'def insert_at_beginning(head, value):',
+    '    new_node = Node(value)',
+    '    new_node.next = head',
+    '    return new_node',
+    '',
+    'def insert_at_end(head, value):',
+    '    new_node = Node(value)',
+    '    if not head:',
+    '        return new_node',
+    '    curr = head',
+    '    while curr.next:',
+    '        curr = curr.next',
+    '    curr.next = new_node',
+    '    return head',
+    '',
+    'def insert_at_index(head, index, value):',
+    '    if index == 0:',
+    '        return insert_at_beginning(head, value)',
+    '    curr = head',
+    '    for _ in range(index-1):',
+    '        curr = curr.next',
+    '    new_node = Node(value)',
+    '    new_node.next = curr.next',
+    '    curr.next = new_node',
+    '    return head',
+    '',
+    'def delete_from_beginning(head):',
+    '    if head:',
+    '        return head.next',
+    '    return None',
+    '',
+    'def delete_from_end(head):',
+    '    if not head:',
+    '        return None',
+    '    if not head.next:',
+    '        return None',
+    '    curr = head',
+    '    while curr.next.next:',
+    '        curr = curr.next',
+    '    curr.next = None',
+    '    return head',
+    '',
+    'def delete_at_index(head, index):',
+    '    if index == 0:',
+    '        return delete_from_beginning(head)',
+    '    curr = head',
+    '    for _ in range(index-1):',
+    '        curr = curr.next',
+    '    curr.next = curr.next.next',
+    '    return head',
   ],
 };
 
@@ -392,6 +498,63 @@ const cCode = {
     '    return value;',
     '}',
   ],
+  linkedlist: [
+    'struct Node {',
+    '    int value;',
+    '    struct Node* next;',
+    '};',
+    '',
+    'struct Node* insertAtBeginning(struct Node* head, int value) {',
+    '    struct Node* newNode = malloc(sizeof(struct Node));',
+    '    newNode->value = value;',
+    '    newNode->next = head;',
+    '    return newNode;',
+    '}',
+    '',
+    'struct Node* insertAtEnd(struct Node* head, int value) {',
+    '    struct Node* newNode = malloc(sizeof(struct Node));',
+    '    newNode->value = value;',
+    '    newNode->next = NULL;',
+    '    if (!head) return newNode;',
+    '    struct Node* curr = head;',
+    '    while (curr->next) curr = curr->next;',
+    '    curr->next = newNode;',
+    '    return head;',
+    '}',
+    '',
+    'struct Node* insertAtIndex(struct Node* head, int index, int value) {',
+    '    if (index == 0) return insertAtBeginning(head, value);',
+    '    struct Node* curr = head;',
+    '    for (int i = 0; i < index-1; i++) curr = curr->next;',
+    '    struct Node* newNode = malloc(sizeof(struct Node));',
+    '    newNode->value = value;',
+    '    newNode->next = curr->next;',
+    '    curr->next = newNode;',
+    '    return head;',
+    '}',
+    '',
+    'struct Node* deleteFromBeginning(struct Node* head) {',
+    '    if (head) return head->next;',
+    '    return NULL;',
+    '}',
+    '',
+    'struct Node* deleteFromEnd(struct Node* head) {',
+    '    if (!head) return NULL;',
+    '    if (!head->next) return NULL;',
+    '    struct Node* curr = head;',
+    '    while (curr->next->next) curr = curr->next;',
+    '    curr->next = NULL;',
+    '    return head;',
+    '}',
+    '',
+    'struct Node* deleteAtIndex(struct Node* head, int index) {',
+    '    if (index == 0) return deleteFromBeginning(head);',
+    '    struct Node* curr = head;',
+    '    for (int i = 0; i < index-1; i++) curr = curr->next;',
+    '    curr->next = curr->next->next;',
+    '    return head;',
+    '}',
+  ],
 };
 
 const cppCode = {
@@ -532,6 +695,63 @@ const cppCode = {
     '    int value = queue[front];',
     '    front++;',
     '    return value;',
+    '}',
+  ],
+  linkedlist: [
+    'struct Node {',
+    '    int value;',
+    '    Node* next;',
+    '};',
+    '',
+    'Node* insertAtBeginning(Node* head, int value) {',
+    '    Node* newNode = new Node;',
+    '    newNode->value = value;',
+    '    newNode->next = head;',
+    '    return newNode;',
+    '}',
+    '',
+    'Node* insertAtEnd(Node* head, int value) {',
+    '    Node* newNode = new Node;',
+    '    newNode->value = value;',
+    '    newNode->next = nullptr;',
+    '    if (!head) return newNode;',
+    '    Node* curr = head;',
+    '    while (curr->next) curr = curr->next;',
+    '    curr->next = newNode;',
+    '    return head;',
+    '}',
+    '',
+    'Node* insertAtIndex(Node* head, int index, int value) {',
+    '    if (index == 0) return insertAtBeginning(head, value);',
+    '    Node* curr = head;',
+    '    for (int i = 0; i < index-1; i++) curr = curr->next;',
+    '    Node* newNode = new Node;',
+    '    newNode->value = value;',
+    '    newNode->next = curr->next;',
+    '    curr->next = newNode;',
+    '    return head;',
+    '}',
+    '',
+    'Node* deleteFromBeginning(Node* head) {',
+    '    if (head) return head->next;',
+    '    return nullptr;',
+    '}',
+    '',
+    'Node* deleteFromEnd(Node* head) {',
+    '    if (!head) return nullptr;',
+    '    if (!head->next) return nullptr;',
+    '    Node* curr = head;',
+    '    while (curr->next->next) curr = curr->next;',
+    '    curr->next = nullptr;',
+    '    return head;',
+    '}',
+    '',
+    'Node* deleteAtIndex(Node* head, int index) {',
+    '    if (index == 0) return deleteFromBeginning(head);',
+    '    Node* curr = head;',
+    '    for (int i = 0; i < index-1; i++) curr = curr->next;',
+    '    curr->next = curr->next->next;',
+    '    return head;',
     '}',
   ],
 };
@@ -685,6 +905,60 @@ const javaCode = {
     '    return value;',
     '}',
   ],
+  linkedlist: [
+    'class Node {',
+    '    int value;',
+    '    Node next;',
+    '    Node(int value) { this.value = value; this.next = null; }',
+    '}',
+    '',
+    'Node insertAtBeginning(Node head, int value) {',
+    '    Node newNode = new Node(value);',
+    '    newNode.next = head;',
+    '    return newNode;',
+    '}',
+    '',
+    'Node insertAtEnd(Node head, int value) {',
+    '    Node newNode = new Node(value);',
+    '    if (head == null) return newNode;',
+    '    Node curr = head;',
+    '    while (curr.next != null) curr = curr.next;',
+    '    curr.next = newNode;',
+    '    return head;',
+    '}',
+    '',
+    'Node insertAtIndex(Node head, int index, int value) {',
+    '    if (index == 0) return insertAtBeginning(head, value);',
+    '    Node curr = head;',
+    '    for (int i = 0; i < index-1; i++) curr = curr.next;',
+    '    Node newNode = new Node(value);',
+    '    newNode.next = curr.next;',
+    '    curr.next = newNode;',
+    '    return head;',
+    '}',
+    '',
+    'Node deleteFromBeginning(Node head) {',
+    '    if (head != null) return head.next;',
+    '    return null;',
+    '}',
+    '',
+    'Node deleteFromEnd(Node head) {',
+    '    if (head == null) return null;',
+    '    if (head.next == null) return null;',
+    '    Node curr = head;',
+    '    while (curr.next.next != null) curr = curr.next;',
+    '    curr.next = null;',
+    '    return head;',
+    '}',
+    '',
+    'Node deleteAtIndex(Node head, int index) {',
+    '    if (index == 0) return deleteFromBeginning(head);',
+    '    Node curr = head;',
+    '    for (int i = 0; i < index-1; i++) curr = curr.next;',
+    '    curr.next = curr.next.next;',
+    '    return head;',
+    '}',
+  ],
 };
 
 // Highlight logic function for all languages/algorithms
@@ -771,6 +1045,14 @@ function shouldHighlight({ language, algorithm, currentStep, index, code }) {
       if (currentStep.description?.startsWith('Dequeue')) return index >= 5 && index <= 12;
       if (currentStep.description?.startsWith('Queue Overflow')) return code[index].includes('Queue Overflow');
       if (currentStep.description?.startsWith('Queue Underflow')) return code[index].includes('Queue Underflow');
+    }
+    if (id === 'linkedlist') {
+      if (currentStep.description?.startsWith('Insert at beginning')) return index >= 0 && index < 5;
+      if (currentStep.description?.startsWith('Insert at end')) return index >= 6 && index < 14;
+      if (currentStep.description?.startsWith('Insert at index')) return index >= 15 && index < 24;
+      if (currentStep.description?.startsWith('Delete from beginning')) return index >= 25 && index <= 28;
+      if (currentStep.description?.startsWith('Delete from end')) return index >= 30 && index <= 38;
+      if (currentStep.description?.startsWith('Delete at index')) return index >= 40 && index < 47;
     }
   }
   // Python
@@ -874,6 +1156,14 @@ function shouldHighlight({ language, algorithm, currentStep, index, code }) {
       if (currentStep.description?.startsWith('Queue Overflow')) return code[index].includes('Queue Overflow');
       if (currentStep.description?.startsWith('Queue Underflow')) return code[index].includes('Queue Underflow');
     }
+    if (id === 'linkedlist') {
+      if (currentStep.description?.startsWith('Insert at beginning')) return index >= 5 && index <= 8;
+      if (currentStep.description?.startsWith('Insert at end')) return index >= 10 && index <= 18;
+      if (currentStep.description?.startsWith('Insert at index')) return index >= 20 && index <= 29;
+      if (currentStep.description?.startsWith('Delete from beginning')) return index >= 31 && index <= 34;
+      if (currentStep.description?.startsWith('Delete from end')) return index >= 36 && index <= 45;
+      if (currentStep.description?.startsWith('Delete at index')) return index >= 47 && index <= 54;
+    }
   }
   // C++
   if (language === 'C++') {
@@ -974,6 +1264,14 @@ function shouldHighlight({ language, algorithm, currentStep, index, code }) {
       if (currentStep.description?.startsWith('Dequeue')) return index >= 9 && index <= 17;
       if (currentStep.description?.startsWith('Queue Overflow')) return code[index].includes('Queue Overflow');
       if (currentStep.description?.startsWith('Queue Underflow')) return code[index].includes('Queue Underflow');
+    }
+    if (id === 'linkedlist') {
+      if (currentStep.description?.startsWith('Insert at beginning')) return index >= 5 && index <= 10;
+      if (currentStep.description?.startsWith('Insert at end')) return index >= 12 && index <= 21;
+      if (currentStep.description?.startsWith('Insert at index')) return index >= 23 && index <= 32;
+      if (currentStep.description?.startsWith('Delete from beginning')) return index >= 34 && index <= 37;
+      if (currentStep.description?.startsWith('Delete from end')) return index >= 39 && index <= 46;
+      if (currentStep.description?.startsWith('Delete at index')) return index >= 48 && index <= 54;
     }
   }
   // Java
@@ -1086,6 +1384,14 @@ function shouldHighlight({ language, algorithm, currentStep, index, code }) {
       if (currentStep.description?.startsWith('Queue Overflow')) return code[index].includes('Queue Overflow');
       if (currentStep.description?.startsWith('Queue Underflow')) return code[index].includes('Queue Underflow');
     }
+    if (id === 'linkedlist') {
+      if (currentStep.description?.startsWith('Insert at beginning')) return index >= 5 && index <= 10;
+      if (currentStep.description?.startsWith('Insert at end')) return index >= 12 && index <= 19;
+      if (currentStep.description?.startsWith('Insert at index')) return index >= 21 && index <= 29;
+      if (currentStep.description?.startsWith('Delete from beginning')) return index >= 31 && index <= 34;
+      if (currentStep.description?.startsWith('Delete from end')) return index >= 36 && index <= 43;
+      if (currentStep.description?.startsWith('Delete at index')) return index >= 45 && index <= 51;
+    }
   }
   if (language === 'C') {
     if (id === 'linear') {
@@ -1185,6 +1491,14 @@ function shouldHighlight({ language, algorithm, currentStep, index, code }) {
       if (currentStep.description?.startsWith('Dequeue')) return index >= 9 && index <= 18;
       if (currentStep.description?.startsWith('Queue Overflow')) return code[index].includes('Queue Overflow');
       if (currentStep.description?.startsWith('Queue Underflow')) return code[index].includes('Queue Underflow');
+    }
+    if (id === 'linkedlist') {
+      if (currentStep.description?.startsWith('Insert at beginning')) return index >= 5 && index <= 10;
+      if (currentStep.description?.startsWith('Insert at end')) return index >= 12 && index <= 21;
+      if (currentStep.description?.startsWith('Insert at index')) return index >= 23 && index <= 32;
+      if (currentStep.description?.startsWith('Delete from beginning')) return index >= 34 && index <= 37;
+      if (currentStep.description?.startsWith('Delete from end')) return index >= 39 && index <= 46;
+      if (currentStep.description?.startsWith('Delete at index')) return index >= 48 && index <= 54;
     }
   }
   return false;
