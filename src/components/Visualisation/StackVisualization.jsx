@@ -16,6 +16,8 @@ export default function Stack({ isPlaying, onStepChange, onComplete }) {
   const [popError, setPopError] = useState('');
   const [invalidValues, setInvalidValues] = useState(new Set());
   const [animationFlags, setAnimationFlags] = useState({});
+  const [removingId, setRemovingId] = useState(null);
+
 
   const idCounter = useRef(0);
   const lastPushedId = useRef(null);
@@ -128,6 +130,8 @@ export default function Stack({ isPlaying, onStepChange, onComplete }) {
     const removedItem = array[array.length - 1];
     const removedId = removedItem.id;
     const removedValue = removedItem.value;
+
+    setRemovingId(removedId);
 
     setAnimationFlags(prev => ({
       ...prev,
@@ -254,8 +258,9 @@ export default function Stack({ isPlaying, onStepChange, onComplete }) {
               topIndex={topIndex}
               lastPushedId={lastPushedId.current}
               animationFlags={animationFlags}
+              removingId={removingId}
               algorithm={{ id: 'stack', name: 'Stack' }}
-            />
+          />
           </div>
 
           <div className="xl:col-span-3 space-y-5">
