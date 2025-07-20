@@ -105,7 +105,20 @@ const algorithmData = {
       'Rear points to the last element',
       'Queue is empty when front > rear or array is empty'
     ]
-  }
+  },
+  stack: {
+  title: 'Stack',
+  explanation: 'A stack is a linear data structure that follows the Last In First Out (LIFO) principle. Elements are added and removed from the top of the stack.',
+  timeComplexity: 'Push: O(1), Pop: O(1)',
+  spaceComplexity: 'O(n)',
+  steps: [
+    'Push: Add element to the top of the stack',
+    'Pop: Remove element from the top of the stack',
+    'Top points to the most recently added element',
+    'Stack is empty when top is -1 or stack has no elements'
+  ]
+}
+
 };
 
 function OperationHistoryContent({ operationHistory }) {

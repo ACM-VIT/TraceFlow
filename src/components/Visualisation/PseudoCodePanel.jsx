@@ -121,8 +121,24 @@ const pseudoCode = {
   '  front = front + 1',
   '  return value',
   'end procedure'
+],
+ stack: [
+  'procedure push(stack, value)',
+  '  top = top + 1',
+  '  stack[top] = value',
+  'end procedure',
+  '',
+  'procedure pop(stack)',
+  '  if stack is empty then',
+  '    return "Stack Underflow"',
+  '  value = stack[top]',
+  '  top = top - 1',
+  '  return value',
+  'end procedure'
 ]
+
 };
+
 
 const pythonCode = {
   linear: [
