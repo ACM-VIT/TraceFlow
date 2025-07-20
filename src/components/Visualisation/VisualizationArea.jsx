@@ -8,7 +8,6 @@ import InsertionSort from '../Algorithms/InsertionSort';
 import QuickSort from '../Algorithms/QuickSort';
 import MergeSort from '../Algorithms/MergeSort';
 import Queue from '../Algorithms/Queue';
-import Stack from '../Algorithms/Stack';
 
 export default function VisualizationArea({ array, algorithm, searchValue, isPlaying, onPlayStateChange, onStepChange, onFullscreenChange, isFullscreen }) {
   const [currentStepData, setCurrentStepData] = useState(null);
@@ -168,8 +167,6 @@ export default function VisualizationArea({ array, algorithm, searchValue, isPla
     switch (algorithm.id) {
       case 'queue':
         return <Queue key={restartKey} {...commonProps} />;
-      case 'stack':
-        return <Stack key={restartKey} {...commonProps} />;
       case 'bubble':
         return <BubbleSort key={restartKey} {...commonProps} />;
       case 'selection':
