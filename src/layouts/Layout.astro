@@ -27,15 +27,16 @@ const { title } = Astro.props;
         id="bg-layer-1"
         class="absolute left-1/2 top-0 -translate-x-1/2 w-[2021px] h-[1317px] opacity-[0.55] rounded-[2021px] blur-[20px]"
         style="background: radial-gradient(50% 50% at 50% 50%, rgba(123, 157, 249, 0.45) 0%, rgba(58, 110, 255, 0.03) 100%);"
-
       >
       </div>
       <div
         id="bg-layer-2"
         class="absolute left-1/2 top-0 -translate-x-1/2 w-[2021px] h-[1317px] opacity-[0.55] rounded-[2021px] blur-[20px]"
         style="background: radial-gradient(50% 50% at 50% 50%, rgba(123, 157, 249, 0.45) 0%, rgba(58, 110, 255, 0.03) 100%);"
-
       >
+      </div>
+      <div id="stars-layer" class="absolute inset-0 opacity-70">
+        <img src="assets/stars.svg" alt="Stars" class="w-full h-full object-cover" />
       </div>
     </div>
 
@@ -60,6 +61,7 @@ const { title } = Astro.props;
         const scrollDistance = documentHeight - window.innerHeight;
         const layer1 = document.getElementById("bg-layer-1")!;
         const layer2 = document.getElementById("bg-layer-2")!;
+        const starsLayer = document.getElementById("stars-layer")!;
         const layer1Height = layer1.offsetHeight;
         const layer2Height = layer2.offsetHeight;
 
@@ -67,6 +69,7 @@ const { title } = Astro.props;
         gsap.set("#bg-layer-2", {
           top: `${window.innerHeight + layer2Height * 0.2}px`,
         });
+        gsap.set("#stars-layer", { top: `-${window.innerHeight * 0.1}px` });
 
         gsap.to("#bg-layer-1", {
           y: -scrollDistance * 0.4,
@@ -87,7 +90,28 @@ const { title } = Astro.props;
             scrub: 1.5,
           },
         });
+
+        gsap.to("#stars-layer", {
+          y: -scrollDistance * 0.5,
+          scrollTrigger: {
+            trigger: "body",
+            start: "top top",
+            end: "bottom bottom",
+            scrub: 1.5,
+          },
+        });
+    
+      gsap.to("#stars-layer img", {
+        x: "+=16",
+        y: "+=16",
+        duration: 3,
+        repeat: -1,
+        yoyo: true,
+        ease: "sine.inOut"
+      });
+
       });
     </script>
+    
   </body>
 </html>
