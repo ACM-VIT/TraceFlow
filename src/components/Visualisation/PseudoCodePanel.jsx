@@ -109,18 +109,18 @@ const pseudoCode = {
     'end procedure'
   ],
   queue: [
-  'procedure enqueue(queue, value)',
-  '  rear = rear + 1',
-  '  queue[rear] = value',
-  'end procedure',
-  '',
-  'procedure dequeue(queue)',
-  '  if queue is empty then',
-  '    return "Queue Underflow"',
-  '  value = queue[front]',
-  '  front = front + 1',
-  '  return value',
-  'end procedure'
+    'procedure enqueue(queue, value)',
+    '  rear = rear + 1',
+    '  queue[rear] = value',
+    'end procedure',
+    '',
+    'procedure dequeue(queue)',
+    '  if queue is empty then',
+    '    return "Queue Underflow"',
+    '  value = queue[front]',
+    '  front = front + 1',
+    '  return value',
+    'end procedure'
   ],
   linkedlist: [
     'function insertAtBeginning(value):',
@@ -171,7 +171,23 @@ const pseudoCode = {
     '    prev.next = prev.next.next',
     'end procedure',
   ],
+  stack: [
+    'procedure push(stack, value)',
+    '  top = top + 1',
+    '  stack[top] = value',
+    'end procedure',
+    '',
+    'procedure pop(stack)',
+    '  if stack is empty then',
+    '    return "Stack Underflow"',
+    '  value = stack[top]',
+    '  top = top - 1',
+    '  return value',
+    'end procedure'
+  ]
+
 };
+
 
 const pythonCode = {
   linear: [
@@ -1032,7 +1048,7 @@ function shouldHighlight({ language, algorithm, currentStep, index, code }) {
     }
     if (id === 'merge') {
       if (currentStep.description?.startsWith('Starting Merge Sort')) return index === 0;
-      if (currentStep.description?.includes('Splitting subarray')) return [1,2,3,4].includes(index);
+      if (currentStep.description?.includes('Splitting subarray')) return [1, 2, 3, 4].includes(index);
       if (currentStep.description?.includes('Merging subarrays')) return index === 5 || index === 6;
       if (currentStep.description?.includes('Comparing')) return index === 13;
       if (currentStep.description?.includes('Placed')) return index === 14;
@@ -1652,7 +1668,7 @@ export default function PseudoCodePanel({ algorithm, currentStep }) {
               {isMinimized ? (
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                   <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3" />
-              </svg>
+                </svg>
               ) : (
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                   <path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3" />
@@ -1680,7 +1696,7 @@ export default function PseudoCodePanel({ algorithm, currentStep }) {
                     key={index}
                     className={`py-0.5 px-1 transition-colors flex items-center ${highlight ? 'bg-purple-300/15' : ''}`}
                   >
-                    <span className="text-gray-500 mr-2 select-none" style={{minWidth: 24, textAlign: 'right'}}>
+                    <span className="text-gray-500 mr-2 select-none" style={{ minWidth: 24, textAlign: 'right' }}>
                       {(index + 1).toString().padStart(2, ' ')}.
                     </span>
                     <span className={
