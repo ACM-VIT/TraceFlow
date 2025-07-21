@@ -1,7 +1,7 @@
 import React, { useState, useRef } from 'react';
 import LinkedListVisualizationArea from './LinkedListVisualizationArea';
 import LinkedListExplanationPanel from './LinkedListExplanationPanel';
-import LinkedListPseudoCodePanel from './LinkedListPseudoCodePanel';
+import PseudoCodePanel from './PseudoCodePanel';
 
 const clamp = (val, min, max) => Math.max(min, Math.min(max, val));
 const INITIAL_LIST = [10, 20, 30].map((v, i) => ({ id: i + 1, value: v }));
@@ -34,10 +34,14 @@ export default function LinkedListVisualizer() {
   const [lastAction, setLastAction] = useState(null);
   const [deletingId, setDeletingId] = useState(null);
   const [justDeleted, setJustDeleted] = useState(false);
+  const [steps, setSteps] = useState([]);
+  const [currentStep, setCurrentStep] = useState(0);
   const idCounter = useRef(INITIAL_LIST.length + 1);
 
   const handleAction = () => {
     let actionDesc = '';
+    let newSteps = [];
+    // Insertion
     if (operation === 'insert') {
       if (list.length >= 8) {
         setError('Maximum 8 elements allowed in the linked list.');
@@ -61,7 +65,47 @@ export default function LinkedListVisualizer() {
         return;
       }
       const node = { id: idCounter.current++, value: val };
+      // 1. Start
+      newSteps.push({
+        array: [...list],
+        description:
+          position === 'start'
+            ? 'Insert at beginning'
+            : position === 'end'
+            ? 'Insert at end'
+            : 'Insert at index',
+        variables: { index: idx, value: val },
+      });
+      // 2. Traverse (for index)
+      if (position === 'index' && idx > 0) {
+        for (let i = 0; i < idx; i++) {
+          newSteps.push({
+            array: [...list],
+            description: `Traverse to node ${i}`,
+            variables: { current: i, target: idx },
+          });
+        }
+      }
+      // 3. Create new node
+      newSteps.push({
+        array: [...list],
+        description: 'Create new node',
+        variables: { value: val },
+      });
+      // 4. Insert node
       const newArr = [...list.slice(0, idx), node, ...list.slice(idx)];
+      newSteps.push({
+        array: newArr,
+        description:
+          position === 'start'
+            ? 'Insert at beginning (complete)'
+            : position === 'end'
+            ? 'Insert at end (complete)'
+            : 'Insert at index (complete)',
+        variables: { index: idx, value: val },
+      });
+      setSteps(newSteps);
+      setCurrentStep(0);
       setList(newArr);
       setLastAction({ type: 'insert', position, id: node.id });
       setInputValue('');
@@ -69,6 +113,7 @@ export default function LinkedListVisualizer() {
       setError('');
       setJustDeleted(false);
       actionDesc = `Inserted ${val} at ${position}${position === 'index' ? ` (index ${idx})` : ''}`;
+      //Deletion
     } else if (operation === 'delete') {
       if (list.length === 0) {
         setError('Nothing to delete.');
@@ -83,6 +128,41 @@ export default function LinkedListVisualizer() {
         return;
       }
       const node = list[idx];
+      // 1. Start
+      newSteps.push({
+        array: [...list],
+        description:
+          position === 'start'
+            ? 'Delete from beginning'
+            : position === 'end'
+            ? 'Delete from end'
+            : 'Delete at index',
+        variables: { index: idx, value: node.value },
+      });
+      // 2. Traverse (for index)
+      if (position === 'index' && idx > 0) {
+        for (let i = 0; i < idx; i++) {
+          newSteps.push({
+            array: [...list],
+            description: `Traverse to node ${i}`,
+            variables: { current: i, target: idx },
+          });
+        }
+      }
+      // 3. Delete node
+      const newArr = list.filter((n, i) => i !== idx);
+      newSteps.push({
+        array: newArr,
+        description:
+          position === 'start'
+            ? 'Delete from beginning (complete)'
+            : position === 'end'
+            ? 'Delete from end (complete)'
+            : 'Delete at index (complete)',
+        variables: { index: idx, value: node.value },
+      });
+      setSteps(newSteps);
+      setCurrentStep(0);
       setLastAction({ type: 'delete', position, id: node.id });
       setDeletingId(node.id);
       setJustDeleted(false);
@@ -140,6 +220,9 @@ export default function LinkedListVisualizer() {
       setHistory([]);
     }
   };
+
+  // For visualization and pseudo code panel, use current step if available
+  const currentStepData = steps[currentStep] || { array: list, description: '' };
 
   return (
     <div className="min-h-screen w-full">
@@ -280,7 +363,7 @@ export default function LinkedListVisualizer() {
           <div className="grid grid-cols-1 xl:grid-cols-10 gap-4 mt-16">
             <div className={`xl:col-span-7`}>
               <LinkedListVisualizationArea
-                data={list}
+                data={currentStepData.array}
                 isFullscreen={isFullscreen}
                 onFullscreenChange={handleFullscreenChange}
                 onReset={handleReset}
@@ -292,7 +375,7 @@ export default function LinkedListVisualizer() {
             </div>
             <div className="xl:col-span-3 space-y-5">
               <LinkedListExplanationPanel history={history} />
-              <LinkedListPseudoCodePanel />
+              <PseudoCodePanel algorithm={{ id: 'linkedlist', name: 'Linked List' }} currentStep={currentStepData} />
             </div>
           </div>
         )}

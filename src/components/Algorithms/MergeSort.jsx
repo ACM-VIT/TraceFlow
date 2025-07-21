@@ -151,7 +151,7 @@ export default function MergeSort({ array, isPlaying, onStepChange, onComplete, 
           fromLeft: true,
           leftIndices: [...leftIndices],
           rightIndices: [...rightIndices],
-          description: `Placed ${left[leftIdx]} at index ${k}`,
+          description: `Placed ${left[leftIdx]} at index ${k} (left while)`,
           variables: { l, m, r, k }
         });
         leftIdx++;
@@ -167,7 +167,7 @@ export default function MergeSort({ array, isPlaying, onStepChange, onComplete, 
           fromRight: true,
           leftIndices: [...leftIndices],
           rightIndices: [...rightIndices],
-          description: `Placed ${right[rightIdx]} at index ${k}`,
+          description: `Placed ${right[rightIdx]} at index ${k} (right while)`, 
           variables: { l, m, r, k }
         });
         rightIdx++;
@@ -321,4 +321,4 @@ export default function MergeSort({ array, isPlaying, onStepChange, onComplete, 
       </div>
     </div>
   );
-} 
+}
