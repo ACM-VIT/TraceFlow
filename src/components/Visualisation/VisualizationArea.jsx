@@ -285,16 +285,6 @@ export default function VisualizationArea({ array, algorithm, searchValue, isPla
                 </svg>
               )}
             </button>
-
-            <div className="flex gap-1">
-              {[0, 1, 2].map((dot) => (
-                <div
-                  key={dot}
-                  className={`w-2 h-2 rounded-full ${dot === 0 ? 'bg-gray-400' : 'bg-gray-600'
-                    }`}
-                />
-              ))}
-            </div>
           </div>
         </div>
 
