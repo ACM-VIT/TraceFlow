@@ -1,9 +1,9 @@
 ---
 import "/src/styles/global.css";
 import Layout from "../../layouts/Layout.astro";
-import Queue from "../../components/Visualisation/QueueVisualization";
+import QueueVisualizer from "../../components/Visualisation/QueueVisualization";
 ---
 
 <Layout title="TraceFlow Queue">
-  <Queue client:load />
+  <QueueVisualizer client:load />
 </Layout>

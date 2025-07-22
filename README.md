@@ -16,15 +16,15 @@
 
 ## Overview
 
-Project Description
+Visualization for algorithms and data structures with iteration explanation and code highlighting
 
 ---
 
 ## Features
 
-- Project Feature 1
-- Project Feature 2
-- Project Feature 3
+- Array (Search & Sort)
+- Stack & Queue
+- Linked List
 
 ---
 
@@ -193,9 +193,5 @@ To run the site locally, follow these steps:
 </table>
 
 ---
-
-<p align="center">
-  <em>Watch Logic Come to Life with TraceFlow</em>
-</p>
 
 ### Developed with 💜 and ☕ by Association For Computing Machinery-VIT

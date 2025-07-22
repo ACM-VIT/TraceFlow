@@ -1,9 +1,9 @@
 ---
 import "/src/styles/global.css";
 import Layout from "../../layouts/Layout.astro";
-import Stack from "../../components/Visualisation/StackVisualization";
+import StackVisualizer from "../../components/Visualisation/StackVisualization";
 ---
 
-<Layout title="TraceFlow Queue">
-  <Stack client:load />
+<Layout title="TraceFlow Stack">
+  <StackVisualizer client:load />
 </Layout>

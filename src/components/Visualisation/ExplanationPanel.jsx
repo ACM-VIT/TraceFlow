@@ -262,7 +262,7 @@ export default function ExplanationPanel({ algorithm, currentStepData, operation
 
                   <div className="space-y-1">
                     <div className="flex justify-between items-center">
-                      <span className="text-gray-400 text-xs">{algorithm.id === 'queue' ? 'Queue:' : 'Array:'}</span>
+                      <span className="text-gray-400 text-xs">{algorithm.id === 'queue' ? 'Queue:' : algorithm.id === 'stack' ?  'Stack:' : 'Array:'}</span>
                       <span className="text-white font-mono text-xs">
                         [{(currentStepData.array || []).map(item =>
                           typeof item === 'object' && item !== null && 'value' in item
