@@ -1,12 +1,12 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { gsap } from 'gsap';
-import BubbleSort from '../Algorithms/BubbleSort';
-import LinearSearch from '../Algorithms/LinearSearch';
-import BinarySearch from '../Algorithms/BinarySearch';
-import SelectionSort from '../Algorithms/SelectionSort';
-import InsertionSort from '../Algorithms/InsertionSort';
-import QuickSort from '../Algorithms/QuickSort';
-import MergeSort from '../Algorithms/MergeSort';
+import BubbleSort from '../Algorithms/Array/BubbleSort';
+import LinearSearch from '../Algorithms/Array/LinearSearch';
+import BinarySearch from '../Algorithms/Array/BinarySearch';
+import SelectionSort from '../Algorithms/Array/SelectionSort';
+import InsertionSort from '../Algorithms/Array/InsertionSort';
+import QuickSort from '../Algorithms/Array/QuickSort';
+import MergeSort from '../Algorithms/Array/MergeSort';
 import Queue from '../Algorithms/Queue';
 
 export default function VisualizationArea({ array, algorithm, searchValue, isPlaying, onPlayStateChange, onStepChange, onFullscreenChange, isFullscreen }) {

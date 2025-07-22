@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { gsap } from 'gsap';
-import ArrayBox from '../Visualisation/Queue_box.jsx'; 
+import ArrayBox from '../Visualisation/QueueBox.jsx'; 
 
 export default function StackVisualizationArea({ array, removingId, onReset, isFullscreen, onToggleFullscreen }) {
   const [displayArray, setDisplayArray] = useState(array);

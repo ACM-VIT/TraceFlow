@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { gsap } from 'gsap';
-import ArrayBox from '../Visualisation/ArrayBox';
+import ArrayBox from '../../Visualisation/ArrayBox';
 
 export default function QuickSort({ array, isPlaying, onStepChange, onComplete, speed = 1 }) {
   const [steps, setSteps] = useState([]);

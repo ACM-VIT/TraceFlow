@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import ArrayBox from '../Visualisation/Queue_box.jsx';
+import ArrayBox from '../Visualisation/QueueBox.jsx';
 
 export default function VisualizationArea({ array }) {
   const [displayArray, setDisplayArray] = useState(array);
