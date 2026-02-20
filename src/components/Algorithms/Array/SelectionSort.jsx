@@ -1,43 +1,6 @@
-import React,{ useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { gsap } from 'gsap';
-
-// Basic ArrayBox component definition, as it was a missing dependency.
-// This component is responsible for rendering individual array elements
-// and applying visual styles based on their state during the sorting process.
-function ArrayBox({ value, index, isActive, isComparing, isSwapping, isMinIndex, isFoundNewMin, isSorted }) {
-  let bgColor = 'bg-[#212237] '; // Default background color
-  let textColor = 'text-white'; // Default text color
-
-  // Determine background color based on the state props
-  if (isSorted) {
-    bgColor = 'bg-green-500 text-white border-green-400'; // Green for sorted elements
-  } else if (isSwapping) {
-    bgColor = 'bg-purple-500 text-white border-purple-400'; // Orange during a swap
-  } else if (isFoundNewMin) {
-    bgColor = 'bg-blue-500 text-white border-blue-300'; // Yellow for newly found minimum
-  } else if (isMinIndex) {
-    bgColor = 'bg-purple-500 text-white border-pink-300'; // Blue for the current minimum element
-  } else if (isComparing) {
-    bgColor = 'bg-yellow-500 text-black border-yellow-400'; // Red for elements being compared
-  } else if (isActive) {
-    bgColor = 'bg-red-500 text-white border-red-400'; // Purple for the active element (outer loop index)
-  }
-
-  return (
-    <div className='flex flex-col items-center w-20 font-[Poppins]'>
-      <div className="mb-2 text-white font-semibold text-sm">
-        i={index}
-      </div>
-
-      <div
-        id={`i-${index}`}
-        className={`w-[72px] h-[72px] rounded-[20%] flex items-center justify-center font-bold text-2xl border transition-all duration-300 ${bgColor} ${textColor} border-[#746EE533]`}
-      >
-        {value}
-      </div>
-    </div>
-  );
-}
+import ArrayBox from '../../Visualisation/ArrayBox';
 
 export default function SelectionSort({ array, isPlaying, onStepChange, onComplete, speed = 1 }) {
   const [steps, setSteps] = useState([]);
@@ -416,13 +379,12 @@ export default function SelectionSort({ array, isPlaying, onStepChange, onComple
               value={value}
               index={index}
               prefix="i"
-              // Pass relevant state props to ArrayBox for styling
-              isActive={currentStepData.activeIndex === index}
+              isOuterLoop={currentStepData.activeIndex === index}
               isComparing={currentStepData.comparingIndex === index}
               isSwapping={currentStepData.swapped && (currentStepData.activeIndex === index || currentStepData.minIndex === index)}
               isMinIndex={currentStepData.minIndex === index}
               isFoundNewMin={currentStepData.foundNewMin && currentStepData.minIndex === index}
-              isSorted={currentStepData.isFinalGreenStep} // Apply final sorted style
+              isSortedComplete={currentStepData.isFinalGreenStep}
             />
           </div>
         ))}
