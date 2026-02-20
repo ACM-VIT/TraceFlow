@@ -8,6 +8,7 @@ import InsertionSort from '../Algorithms/Array/InsertionSort';
 import QuickSort from '../Algorithms/Array/QuickSort';
 import MergeSort from '../Algorithms/Array/MergeSort';
 import Queue from '../Algorithms/Queue';
+import ColorLegend from './ColorLegend';
 
 export default function VisualizationArea({ array, algorithm, searchValue, isPlaying, onPlayStateChange, onStepChange, onFullscreenChange, isFullscreen }) {
   const [currentStepData, setCurrentStepData] = useState(null);
@@ -288,6 +289,11 @@ export default function VisualizationArea({ array, algorithm, searchValue, isPla
         <div className="flex-1 p-6 flex flex-col justify-center">
           {renderAlgorithm()}
         </div>
+        {algorithm && (
+          <div className="absolute bottom-0 z-20 flex justify-center w-full">
+              <ColorLegend algorithm={algorithm} />
+          </div>
+        )}
       </div>
     </div>
   );

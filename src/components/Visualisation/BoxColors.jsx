@@ -5,7 +5,7 @@ const BoxColors = {
   pivotPlaced: 'bg-green-500 text-white border-green-400',
   pivot: 'bg-orange-500 text-white border-orange-400',
   swapping: 'bg-purple-500 text-white border-purple-400',
-  minIndex: 'bg-purple-500 text-white border-pink-300',
+  minIndex: 'bg-purple-500 text-white border-none',
   active: 'bg-yellow-500 text-black',
   comparing: 'bg-yellow-500 text-black border-yellow-400',
   outerLoop: 'bg-red-500 text-white border-red-400',
