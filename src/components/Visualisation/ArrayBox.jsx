@@ -1,4 +1,5 @@
 import React from 'react';
+import BoxColors from './BoxColors';
 
 export default function ArrayBox({
   value,
@@ -13,21 +14,24 @@ export default function ArrayBox({
   isLeft = false,
   isRight = false,
   isSortedComplete = false,
+  isMinIndex = false,
+  isFoundNewMin = false,
+  isOuterLoop = false,
   jIndex
 }) {
   const getBoxStyle = () => {
-    if (isSortedComplete) return 'bg-green-500 text-white border-green-400';
-    if (isFound) return 'bg-green-500 text-white border-green-400';
-    if (isPivot) {
-      if (isPivotPlaced) return 'bg-green-500 text-white border-green-400';
-      return 'bg-orange-500 text-white border-orange-400';
-    }
-    if (isSwapping) return 'bg-purple-500 text-white border-purple-400';
-    if (isActive) return 'bg-red-500 text-white border-red-400';
-    if (isComparing) return 'bg-yellow-500 text-black border-yellow-400';
-    if (isLeft) return 'bg-blue-400 text-white border-blue-300';
-    if (isRight) return 'bg-pink-400 text-white border-pink-300';
-    return 'bg-[#212237] text-white border-[#746EE533]';
+    if (isSortedComplete) return BoxColors.sortedComplete;
+    if (isFound) return BoxColors.found;
+    if (isPivot) return isPivotPlaced ? BoxColors.pivotPlaced : BoxColors.pivot;
+    if (isSwapping) return BoxColors.swapping;
+    if (isFoundNewMin) return BoxColors.foundNewMin;
+    if (isMinIndex) return BoxColors.minIndex;
+    if (isOuterLoop) return BoxColors.outerLoop;
+    if (isActive) return BoxColors.active;
+    if (isComparing) return BoxColors.comparing;
+    if (isLeft) return BoxColors.left;
+    if (isRight) return BoxColors.right;
+    return BoxColors.default;
   };
 
   return (
