@@ -123,7 +123,7 @@ const algorithmData = {
 
 function OperationHistoryContent({ operationHistory }) {
   return (
-    <div className="mt-2 overflow-y-auto max-h-40 text-white text-sm">
+    <div className="clean-scrollbar mt-2 overflow-y-auto max-h-40 text-white text-sm">
       {operationHistory.length === 0 ? (
         <p className="text-gray-400">No operations yet</p>
       ) : (

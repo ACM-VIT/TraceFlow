@@ -10,7 +10,22 @@ import MergeSort from '../Algorithms/Array/MergeSort';
 import Queue from '../Algorithms/Queue';
 import ColorLegend from './ColorLegend';
 
-export default function VisualizationArea({ array, algorithm, searchValue, isPlaying, onPlayStateChange, onStepChange, onFullscreenChange, isFullscreen }) {
+export default function VisualizationArea({
+  array,
+  algorithm,
+  searchValue,
+  isPlaying,
+  onPlayStateChange,
+  onStepChange,
+  onFullscreenChange,
+  isFullscreen,
+  frontIndex,
+  rearIndex,
+  queueType,
+  queueSize,
+  queueCapacity,
+  useQueueSlots,
+}) {
   const [currentStepData, setCurrentStepData] = useState(null);
   const [animationSpeed, setAnimationSpeed] = useState(1);
   const [canChangeSpeed, setCanChangeSpeed] = useState(true);
@@ -150,9 +165,15 @@ export default function VisualizationArea({ array, algorithm, searchValue, isPla
       speed: animationSpeed,
       onTimelineStateChange: handleTimelineStateChange,
       onManualStep: handleManualStep,
+      frontIndex,
+      rearIndex,
+      queueType,
+      queueSize,
+      queueCapacity,
+      useQueueSlots,
     };
 
-    if (algorithm.id === 'queue' && array.length === 0) {
+    if (algorithm.id === 'queue' && (queueSize ?? array.length) === 0 && !useQueueSlots) {
       return (
         <div className="text-center text-gray-400 py-20">
           <div className="space-y-2">
