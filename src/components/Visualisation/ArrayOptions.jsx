@@ -59,7 +59,7 @@ export default function ArrOptions({ onAlgorithmSelect, onSearchValueChange }) {
 
   return (
    <div className="relative px-4 min-h-[56vh]">
-      <div className="relative mt-[4vh] flex flex-row items-start justify-center gap-10 sm:text-[2.6vh]">
+      <div className="relative mt-[4vh] flex flex-col lg:flex-row items-start justify-center gap-10 sm:text-[2.6vh]">
         <div className="flex flex-col items-center w-full lg:w-auto group">
           <button
             onClick={() => toggleOptions("sort")}
