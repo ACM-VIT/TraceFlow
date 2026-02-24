@@ -1725,35 +1725,35 @@ function shouldHighlight({ language, algorithm, currentStep, index, code }) {
     }
     if (id === "linkedlist") {
       if (currentStep.description?.startsWith("Insert at beginning"))
-        return index >= 1 && index < 5;
+        return index >= 1 && index <= 5;
       if (currentStep.description?.startsWith("Insert at end"))
-        return index >= 6 && index < 14;
+        return index >= 7 && index <= 14;
       if (currentStep.description?.startsWith("Insert at index"))
-        return index >= 15 && index < 24;
+        return index >= 16 && index <= 24;
       if (currentStep.description?.startsWith("Delete from beginning"))
-        return index >= 25 && index <= 28;
+        return index >= 26 && index <= 29;
       if (currentStep.description?.startsWith("Delete from end"))
-        return index >= 30 && index <= 38;
+        return index >= 31 && index <= 39;
       if (currentStep.description?.startsWith("Delete at index"))
-        return index >= 40 && index < 47;
+        return index >= 41 && index <= 47;
     }
     if (id === "doublylinkedlist") {
       if (currentStep.description?.startsWith("Insert at beginning"))
-        return index >= 3 && index <= 9;
+        return index >= 4 && index <= 10;
       if (currentStep.description?.startsWith("Insert at end"))
-        return index >= 11 && index <= 19;
+        return index >= 12 && index <= 20;
       if (currentStep.description?.startsWith("Delete from beginning"))
-        return index >= 21 && index <= 26;
+        return index >= 22 && index <= 27;
       if (currentStep.description?.startsWith("Delete from end"))
-        return index >= 28 && index <= 30;
+        return index >= 29 && index <= 32;
     }
     if (id === "circularlinkedlist") {
       if (currentStep.description?.startsWith("Insert at beginning"))
-        return index >= 3 && index <= 13;
+        return index >= 4 && index <= 14;
       if (currentStep.description?.startsWith("Insert at end"))
-        return index >= 15 && index <= 24;
+        return index >= 16 && index <= 25;
       if (currentStep.description?.startsWith("Delete from beginning"))
-        return index >= 26 && index <= 32;
+        return index >= 27 && index <= 34;
     }
     if (id === "tortoisehare") {
       return index >= 0 && index < code.length;
@@ -1986,31 +1986,31 @@ function shouldHighlight({ language, algorithm, currentStep, index, code }) {
     }
     if (id === "linkedlist") {
       if (currentStep.description?.startsWith("Insert at beginning"))
-        return index >= 5 && index <= 8;
+        return index >= 6 && index <= 9;
       if (currentStep.description?.startsWith("Insert at end"))
-        return index >= 10 && index <= 18;
+        return index >= 11 && index <= 19;
       if (currentStep.description?.startsWith("Insert at index"))
-        return index >= 20 && index <= 29;
+        return index >= 21 && index <= 30;
       if (currentStep.description?.startsWith("Delete from beginning"))
-        return index >= 31 && index <= 34;
+        return index >= 32 && index <= 35;
       if (currentStep.description?.startsWith("Delete from end"))
-        return index >= 36 && index <= 45;
+        return index >= 37 && index <= 46;
       if (currentStep.description?.startsWith("Delete at index"))
-        return index >= 47 && index <= 54;
+        return index >= 48 && index <= 55;
     }
     if (id === "doublylinkedlist") {
       if (currentStep.description?.startsWith("Insert at beginning"))
-        return index >= 6 && index <= 12;
+        return index >= 7 && index <= 12;
       if (currentStep.description?.startsWith("Insert at end"))
-        return index >= 14 && index <= 22;
+        return index >= 14 && index <= 23;
       if (currentStep.description?.startsWith("Delete from beginning"))
-        return index >= 24 && index <= 28;
+        return index >= 25 && index <= 30;
       if (currentStep.description?.startsWith("Delete from end"))
         return index >= 32 && index <= 39;
     }
     if (id === "circularlinkedlist") {
       if (currentStep.description?.startsWith("Insert at beginning"))
-        return index >= 5 && index <= 15;
+        return index >= 6 && index <= 16;
       if (currentStep.description?.startsWith("Insert at end"))
         return index >= 18 && index <= 28;
       if (currentStep.description?.startsWith("Delete from beginning"))
@@ -2242,17 +2242,17 @@ function shouldHighlight({ language, algorithm, currentStep, index, code }) {
     }
     if (id === "linkedlist") {
       if (currentStep.description?.startsWith("Insert at beginning"))
-        return index >= 5 && index <= 10;
+        return index >= 6 && index <= 11;
       if (currentStep.description?.startsWith("Insert at end"))
-        return index >= 12 && index <= 21;
+        return index >= 13 && index <= 22;
       if (currentStep.description?.startsWith("Insert at index"))
-        return index >= 23 && index <= 32;
+        return index >= 24 && index <= 33;
       if (currentStep.description?.startsWith("Delete from beginning"))
-        return index >= 34 && index <= 37;
+        return index >= 35 && index <= 38;
       if (currentStep.description?.startsWith("Delete from end"))
-        return index >= 39 && index <= 46;
+        return index >= 40 && index <= 47;
       if (currentStep.description?.startsWith("Delete at index"))
-        return index >= 48 && index <= 54;
+        return index >= 49 && index <= 55;
     }
     if (id === "doublylinkedlist") {
       if (currentStep.description?.startsWith("Insert at beginning"))
@@ -2508,17 +2508,17 @@ function shouldHighlight({ language, algorithm, currentStep, index, code }) {
     }
     if (id === "linkedlist") {
       if (currentStep.description?.startsWith("Insert at beginning"))
-        return index >= 5 && index <= 10;
+        return index >= 7 && index <= 11;
       if (currentStep.description?.startsWith("Insert at end"))
-        return index >= 12 && index <= 19;
+        return index >= 13 && index <= 20;
       if (currentStep.description?.startsWith("Insert at index"))
-        return index >= 21 && index <= 29;
+        return index >= 22 && index <= 30;
       if (currentStep.description?.startsWith("Delete from beginning"))
-        return index >= 31 && index <= 34;
+        return index >= 32 && index <= 35;
       if (currentStep.description?.startsWith("Delete from end"))
-        return index >= 36 && index <= 43;
+        return index >= 37 && index <= 44;
       if (currentStep.description?.startsWith("Delete at index"))
-        return index >= 45 && index <= 51;
+        return index >= 46 && index <= 52;
     }
     if (id === "doublylinkedlist") {
       if (currentStep.description?.startsWith("Insert at beginning"))
@@ -2785,17 +2785,17 @@ function shouldHighlight({ language, algorithm, currentStep, index, code }) {
     }
     if (id === "linkedlist") {
       if (currentStep.description?.startsWith("Insert at beginning"))
-        return index >= 5 && index <= 10;
+        return index >= 6 && index <= 11;
       if (currentStep.description?.startsWith("Insert at end"))
-        return index >= 12 && index <= 21;
+        return index >= 13 && index <= 22;
       if (currentStep.description?.startsWith("Insert at index"))
-        return index >= 23 && index <= 32;
+        return index >= 24 && index <= 33;
       if (currentStep.description?.startsWith("Delete from beginning"))
-        return index >= 34 && index <= 37;
+        return index >= 35 && index <= 38;
       if (currentStep.description?.startsWith("Delete from end"))
-        return index >= 39 && index <= 46;
+        return index >= 40 && index <= 47;
       if (currentStep.description?.startsWith("Delete at index"))
-        return index >= 48 && index <= 54;
+        return index >= 49 && index <= 55;
     }
     if (id === "doublylinkedlist") {
       if (currentStep.description?.startsWith("Insert at beginning"))
