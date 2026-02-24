@@ -42,3 +42,34 @@ html {
   scroll-behavior: smooth;
 }
 
+input[type="number"] {
+  color-scheme: dark;
+}
+
+input[type="number"]::-webkit-textfield-decoration-container {
+  background: transparent;
+}
+
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button {
+  margin: 0;
+  background: transparent;
+}
+
+.clean-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: #8a8a8a transparent;
+}
+
+.clean-scrollbar::-webkit-scrollbar {
+  width: 8px;
+}
+
+.clean-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.clean-scrollbar::-webkit-scrollbar-thumb {
+  background: #8a8a8a;
+  border-radius: 9999px;
+}
