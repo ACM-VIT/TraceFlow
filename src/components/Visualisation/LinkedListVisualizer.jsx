@@ -114,14 +114,11 @@ export default function LinkedListVisualizer() {
   const [customInput, setCustomInput] = useState("");
   const [randomSize, setRandomSize] = useState(5);
   const [inputError, setInputError] = useState("");
-  const [lastAction, setLastAction] = useState(null);
-  const [deletingId, setDeletingId] = useState(null);
-  const [justDeleted, setJustDeleted] = useState(false);
   const [steps, setSteps] = useState([]);
   const [currentStep, setCurrentStep] = useState(0);
   const [operationLock, setOperationLock] = useState(false);
+  const [animation, setAnimation] = useState(null);
   const idCounter = useRef(INITIAL_LIST.length + 1);
-  const deleteTimeoutRef = useRef(null);
 
   // Tortoise & Hare state
   const [thRunning, setThRunning] = useState(false);
@@ -152,16 +149,13 @@ export default function LinkedListVisualizer() {
     }
   }, []);
 
-  // When list type changes, reset TH state
   useEffect(() => {
     resetThState();
   }, [listType, resetThState]);
 
-  // Cleanup intervals and timeouts on unmount
   useEffect(() => {
     return () => {
       if (thIntervalRef.current) clearInterval(thIntervalRef.current);
-      if (deleteTimeoutRef.current) clearTimeout(deleteTimeoutRef.current);
     };
   }, []);
 
@@ -194,22 +188,17 @@ export default function LinkedListVisualizer() {
   const doThStep = useCallback(() => {
     const cycleTarget = getCycleTarget();
     const state = thStateRef.current;
-
     if (!state.running) return;
 
     let newTortoise = state.tortoise;
     let newHare = state.hare;
 
-    // Tortoise moves 1 step
     newTortoise = getNextIndex(newTortoise, cycleTarget);
-
-    // Hare moves 2 steps
     newHare = getNextIndex(newHare, cycleTarget);
     if (newHare !== null) {
       newHare = getNextIndex(newHare, cycleTarget);
     }
 
-    // Check if hare fell off the list (no cycle)
     if (newHare === null || newTortoise === null) {
       setTortoiseIdx(newTortoise);
       setHareIdx(newHare);
@@ -236,7 +225,6 @@ export default function LinkedListVisualizer() {
     setHareIdx(newHare);
     setThStepCount((c) => c + 1);
 
-    // Check if they met
     if (newTortoise === newHare) {
       setTortoiseMet(true);
       setThFinished(true);
@@ -262,23 +250,19 @@ export default function LinkedListVisualizer() {
     }
     resetThState();
     setError("");
-
     const cycleTarget = getCycleTarget();
     setTortoiseIdx(0);
     setHareIdx(0);
     setThRunning(true);
     setThFinished(false);
     setTortoiseMet(false);
-
     thStateRef.current = { tortoise: 0, hare: 0, running: true };
-
     setHistory((h) =>
       [
         `Tortoise & Hare: Started ${cycleTarget !== null && cycleTarget !== undefined && cycleTarget >= 0 ? `(cycle at node ${cycleTarget})` : "(no cycle)"}`,
         ...h,
       ].slice(0, 10),
     );
-
     thIntervalRef.current = setInterval(() => {
       doThStep();
     }, thSpeed);
@@ -298,7 +282,6 @@ export default function LinkedListVisualizer() {
     setThPaused(false);
     setThRunning(true);
     thStateRef.current.running = true;
-
     thIntervalRef.current = setInterval(() => {
       doThStep();
     }, thSpeed);
@@ -347,11 +330,20 @@ export default function LinkedListVisualizer() {
     setCycleTargetIdx(null);
   }, [resetThState]);
 
+  const handleAnimationComplete = useCallback((anim) => {
+    setList(anim.listAfter);
+    setAnimation(null);
+    setOperationLock(false);
+    const posLabel = anim.position === "index" ? ` (index ${anim.index})` : "";
+    const actionDesc =
+      anim.type === "insert"
+        ? `Inserted ${anim.node.value} at ${anim.position}${posLabel}`
+        : `Deleted ${anim.node.value} from ${anim.position}${posLabel}`;
+    setHistory((h) => [actionDesc, ...h].slice(0, 10));
+  }, []);
+
   const handleAction = () => {
     if (operationLock) return;
-
-    let actionDesc = "";
-    let newSteps = [];
 
     if (operation === "insert") {
       if (list.length >= 8) {
@@ -378,9 +370,12 @@ export default function LinkedListVisualizer() {
         setError("Enter a valid index.");
         return;
       }
-      const node = { id: idCounter.current++, value: val };
 
-      // Build steps for pseudo-code display
+      const node = { id: idCounter.current++, value: val };
+      const newArr = [...list.slice(0, idx), node, ...list.slice(idx)];
+
+      // Build steps for pseudo-code panel
+      const newSteps = [];
       newSteps.push({
         array: [...list],
         description:
@@ -388,11 +383,11 @@ export default function LinkedListVisualizer() {
             ? "Insert at beginning"
             : position === "end"
               ? "Insert at end"
-              : "Insert at index",
+              : `Insert at index ${idx}`,
         variables: { index: idx, value: val },
       });
-      if (position === "index" && idx > 0) {
-        for (let i = 0; i < idx; i++) {
+      if (idx > 0) {
+        for (let i = 0; i < idx && i < list.length; i++) {
           newSteps.push({
             array: [...list],
             description: `Traverse to node ${i}`,
@@ -402,10 +397,9 @@ export default function LinkedListVisualizer() {
       }
       newSteps.push({
         array: [...list],
-        description: "Create new node",
+        description: `Create new node [${val}]`,
         variables: { value: val },
       });
-      const newArr = [...list.slice(0, idx), node, ...list.slice(idx)];
       newSteps.push({
         array: newArr,
         description:
@@ -413,19 +407,26 @@ export default function LinkedListVisualizer() {
             ? "Insert at beginning (complete)"
             : position === "end"
               ? "Insert at end (complete)"
-              : "Insert at index (complete)",
+              : `Insert at index ${idx} (complete)`,
         variables: { index: idx, value: val },
       });
-
       setSteps(newSteps);
       setCurrentStep(newSteps.length - 1);
-      setList(newArr);
-      setLastAction({ type: "insert", position, id: node.id });
+
+      setOperationLock(true);
+      setError("");
       setInputValue("");
       setIndexValue("");
-      setError("");
-      setJustDeleted(false);
-      actionDesc = `Inserted ${val} at ${position}${position === "index" ? ` (index ${idx})` : ""}`;
+      setAnimation({
+        type: "insert",
+        index: idx,
+        node,
+        listBefore: [...list],
+        listAfter: newArr,
+        listType,
+        position,
+      });
+
       if (listType === "tortoise-hare") resetThState();
     } else if (operation === "delete") {
       if (list.length === 0) {
@@ -444,8 +445,10 @@ export default function LinkedListVisualizer() {
         return;
       }
       const node = list[idx];
+      const newArr = list.filter((_, i) => i !== idx);
 
-      // Build steps for pseudo-code display
+      // Steps for pseudo-code
+      const newSteps = [];
       newSteps.push({
         array: [...list],
         description:
@@ -453,10 +456,10 @@ export default function LinkedListVisualizer() {
             ? "Delete from beginning"
             : position === "end"
               ? "Delete from end"
-              : "Delete at index",
+              : `Delete at index ${idx}`,
         variables: { index: idx, value: node.value },
       });
-      if (position === "index" && idx > 0) {
+      if (idx > 0) {
         for (let i = 0; i < idx; i++) {
           newSteps.push({
             array: [...list],
@@ -465,7 +468,6 @@ export default function LinkedListVisualizer() {
           });
         }
       }
-      const newArr = list.filter((n, i) => i !== idx);
       newSteps.push({
         array: newArr,
         description:
@@ -473,52 +475,34 @@ export default function LinkedListVisualizer() {
             ? "Delete from beginning (complete)"
             : position === "end"
               ? "Delete from end (complete)"
-              : "Delete at index (complete)",
+              : `Delete at index ${idx} (complete)`,
         variables: { index: idx, value: node.value },
       });
-
       setSteps(newSteps);
-      setCurrentStep(0);
-      setLastAction({ type: "delete", position, id: node.id });
-      setDeletingId(node.id);
-      setJustDeleted(false);
+      setCurrentStep(newSteps.length - 1);
+
       setOperationLock(true);
       setError("");
-
-      // Clear any pending delete timeout
-      if (deleteTimeoutRef.current) {
-        clearTimeout(deleteTimeoutRef.current);
-      }
-
-      deleteTimeoutRef.current = setTimeout(() => {
-        setList((prev) => prev.filter((n) => n.id !== node.id));
-        setCurrentStep(newSteps.length - 1);
-        setLastAction(null);
-        setDeletingId(null);
-        setJustDeleted(true);
-        setOperationLock(false);
-        deleteTimeoutRef.current = null;
-        setTimeout(() => setJustDeleted(false), 400);
-      }, 700);
-
       setIndexValue("");
-      actionDesc = `Deleted ${node.value} at ${position}${position === "index" ? ` (index ${idx})` : ""}`;
+      setAnimation({
+        type: "delete",
+        index: idx,
+        node,
+        listBefore: [...list],
+        listAfter: newArr,
+        listType,
+        position,
+      });
+
       if (listType === "tortoise-hare") resetThState();
     }
-    if (actionDesc) setHistory((h) => [actionDesc, ...h].slice(0, 10));
   };
 
   const handleFullscreenChange = (val) => setIsFullscreen(val);
+
   const handleReset = () => {
-    // Cancel any pending delete
-    if (deleteTimeoutRef.current) {
-      clearTimeout(deleteTimeoutRef.current);
-      deleteTimeoutRef.current = null;
-    }
     setOperationLock(false);
-    setDeletingId(null);
-    setLastAction(null);
-    setJustDeleted(false);
+    setAnimation(null);
     setList(INITIAL_LIST);
     setHistory([]);
     setSteps([]);
@@ -549,9 +533,7 @@ export default function LinkedListVisualizer() {
     resetThState();
     setSteps([]);
     setCurrentStep(0);
-    setLastAction(null);
-    setDeletingId(null);
-    setJustDeleted(false);
+    setAnimation(null);
     if (inputMode === "custom") {
       if (customInput.trim() === "") {
         setList(INITIAL_LIST);
@@ -586,11 +568,9 @@ export default function LinkedListVisualizer() {
     setThCycleNode("");
     setSteps([]);
     setCurrentStep(0);
-    setLastAction(null);
-    setDeletingId(null);
+    setAnimation(null);
   };
 
-  // Use the live list for visualization (not steps array) so changes show immediately
   const currentStepData = steps[currentStep] || {
     array: list,
     description: "",
@@ -602,7 +582,7 @@ export default function LinkedListVisualizer() {
       <div
         className={`mx-auto space-y-4 transition-all duration-300 w-full min-w-0 max-w-full sm:max-w-7xl sm:w-auto sm:min-w-[0] ${isFullscreen ? "sm:max-w-[95vw]" : ""}`}
       >
-        {/* List Type Tabs - always interactive, never blocked by lazy loading */}
+        {/* List Type Tabs */}
         <div className="flex justify-center mt-6 mb-2">
           <div className="flex bg-[#181828]/80 backdrop-blur-sm rounded-2xl p-1 border border-gray-700/30">
             {LIST_TYPES.map((type, i) => (
@@ -625,7 +605,7 @@ export default function LinkedListVisualizer() {
           </div>
         </div>
 
-        {/* Input Section - always interactive */}
+        {/* Input Section */}
         <div className="flex flex-col items-center justify-center mt-4 mb-12">
           <div className="flex gap-2 mb-6 justify-center">
             {["custom", "random"].map((m) => (
@@ -750,7 +730,6 @@ export default function LinkedListVisualizer() {
         {/* Tortoise & Hare Controls */}
         {listType === "tortoise-hare" && (
           <div className="mb-8">
-            {/* Insert/Delete row for building the list */}
             <div className="flex flex-wrap items-center gap-2 mb-4 justify-center">
               <select
                 value={operation}
@@ -800,7 +779,6 @@ export default function LinkedListVisualizer() {
               </button>
             </div>
 
-            {/* Cycle & simulation controls */}
             <div className="flex flex-wrap items-center gap-3 justify-center bg-[#181828]/60 backdrop-blur-sm rounded-2xl p-4 border border-gray-700/30 max-w-3xl mx-auto">
               <div className="flex items-center gap-2">
                 <label className="text-gray-300 text-sm font-medium">
@@ -952,14 +930,13 @@ export default function LinkedListVisualizer() {
                   onFullscreenChange={handleFullscreenChange}
                   onReset={handleReset}
                   history={history}
-                  lastAction={lastAction}
-                  deletingId={deletingId}
-                  justDeleted={justDeleted}
                   listType={listType}
                   tortoiseIdx={tortoiseIdx}
                   hareIdx={hareIdx}
                   tortoiseMet={tortoiseMet}
                   cycleTargetIdx={computedCycleTargetIdx}
+                  animation={animation}
+                  onAnimationComplete={handleAnimationComplete}
                 />
               </Suspense>
             </div>
@@ -974,14 +951,13 @@ export default function LinkedListVisualizer() {
                   onFullscreenChange={handleFullscreenChange}
                   onReset={handleReset}
                   history={history}
-                  lastAction={lastAction}
-                  deletingId={deletingId}
-                  justDeleted={justDeleted}
                   listType={listType}
                   tortoiseIdx={tortoiseIdx}
                   hareIdx={hareIdx}
                   tortoiseMet={tortoiseMet}
                   cycleTargetIdx={computedCycleTargetIdx}
+                  animation={animation}
+                  onAnimationComplete={handleAnimationComplete}
                 />
               </Suspense>
             </div>
