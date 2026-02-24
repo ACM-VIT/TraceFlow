@@ -290,7 +290,7 @@ export default function InsertionSort({ array, isPlaying, onStepChange, onComple
         if (keyElement) {
           tl.to(keyElement, {
             scale: 1.2,
-            y: 120,
+            y: 110, // reduced from 120
             duration: 0.6 / speed,
             ease: "power2.out"
           }, "<");
@@ -311,7 +311,7 @@ export default function InsertionSort({ array, isPlaying, onStepChange, onComple
             
             tl.to(keyElement, {
               x: targetX,
-              y: 120,
+              y: 110, // reduced from 120
               scale: 1.1,
               duration: 0.7 / speed,
               ease: "power2.inOut"
