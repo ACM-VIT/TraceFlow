@@ -123,6 +123,7 @@ const pseudoCode = {
     "end procedure",
   ],
   linkedlist: [
+    "<Functions for Single Linked Lists>",
     "function insertAtBeginning(value):",
     "  newNode = Node(value)",
     "  newNode.next = head",
@@ -186,6 +187,7 @@ const pseudoCode = {
     "end procedure",
   ],
   doublylinkedlist: [
+    "<Functions for Doubly Linked Lists>",
     "structure Node:",
     "  value, next, prev",
     "",
@@ -220,6 +222,7 @@ const pseudoCode = {
     "end procedure",
   ],
   circularlinkedlist: [
+    "<Functions for Circular Linked Lists>",
     "structure Node:",
     "  value, next",
     "",
@@ -256,6 +259,7 @@ const pseudoCode = {
     "end procedure",
   ],
   tortoisehare: [
+    "<Code for Tortoise-Hare Problem>",
     "function hasCycle(head):",
     "  tortoise = head",
     "  hare = head",
@@ -404,6 +408,7 @@ const pythonCode = {
     "    return value",
   ],
   linkedlist: [
+    "# <Functions for Single Linked Lists>",
     "class Node:",
     "    def __init__(self, value):",
     "        self.value = value",
@@ -459,8 +464,10 @@ const pythonCode = {
     "        curr = curr.next",
     "    curr.next = curr.next.next",
     "    return head",
+    "# end of functions",
   ],
   doublylinkedlist: [
+    "# <Functions for Doubly Linked Lists>",
     "class DNode:",
     "    def __init__(self, value):",
     "        self.value = value",
@@ -491,8 +498,19 @@ const pythonCode = {
     "        if head:",
     "            head.prev = None",
     "    return head",
+    "",
+    "def delete_from_end(head):",
+    "    if not head or not head.next:",
+    "        return None",
+    "    curr = head",
+    "    while curr.next:",
+    "        curr = curr.next",
+    "    curr.prev.next = None",
+    "    return head",
+    "# end of functions",
   ],
   circularlinkedlist: [
+    "# <Functions for Circular Linked Lists>",
     "class Node:",
     "    def __init__(self, value):",
     "        self.value = value",
@@ -521,8 +539,20 @@ const pythonCode = {
     "    curr.next = new_node",
     "    new_node.next = head",
     "    return head",
+    "",
+    "def delete_from_beginning(head):",
+    "    if head.next == head:",
+    "        return None",
+    "    curr = head",
+    "    while curr.next != head:",
+    "        curr = curr.next",
+    "    head = head.next",
+    "    curr.next = head",
+    "    return head",
+    "# end of functions",
   ],
   tortoisehare: [
+    "# <Code for Tortoise-Hare Problem>",
     "def has_cycle(head):",
     "    tortoise = head",
     "    hare = head",
@@ -549,6 +579,7 @@ const pythonCode = {
     "        tortoise = tortoise.next",
     "        hare = hare.next",
     "    return tortoise  # cycle start",
+    "# end function",
   ],
 };
 
@@ -698,6 +729,7 @@ const cCode = {
     "}",
   ],
   doublylinkedlist: [
+    "// <Functions for Doubly Linked Lists>",
     "struct DNode {",
     "    int value;",
     "    DNode* next;",
@@ -720,8 +752,24 @@ const cCode = {
     "    curr->next = newNode;",
     "    newNode->prev = curr;",
     "}",
+    "",
+    "void deleteFromBeginning(DNode*& head) {",
+    "    if (head) {",
+    "        head = head->next;",
+    "        if (head) head->prev = nullptr;",
+    "    }",
+    "}",
+    "",
+    "void deleteFromEnd(DNode*& head) {",
+    "    if (!head || !head->next) { head = nullptr; return; }",
+    "    DNode* curr = head;",
+    "    while (curr->next) curr = curr->next;",
+    "    curr->prev->next = nullptr;",
+    "}",
+    "// end of functions",
   ],
   circularlinkedlist: [
+    "// <Functions for Circular Linked Lists>",
     "struct Node {",
     "    int value;",
     "    Node* next;",
@@ -741,8 +789,31 @@ const cCode = {
     "    curr->next = newNode;",
     "    head = newNode;",
     "}",
+    "",
+    "void insertAtEnd(Node*& head, int value) {",
+    "    Node* newNode = new Node(value);",
+    "    if (!head) {",
+    "        newNode->next = newNode;",
+    "        head = newNode;",
+    "        return;",
+    "    }",
+    "    Node* curr = head;",
+    "    while (curr->next != head) curr = curr->next;",
+    "    curr->next = newNode;",
+    "    newNode->next = head;",
+    "}",
+    "",
+    "void deleteFromBeginning(Node*& head) {",
+    "    if (head->next == head) { head = nullptr; return; }",
+    "    Node* curr = head;",
+    "    while (curr->next != head) curr = curr->next;",
+    "    head = head->next;",
+    "    curr->next = head;",
+    "}",
+    "// end of functions",
   ],
   tortoisehare: [
+    "// <Code for Tortoise-Hare Problem>",
     "bool hasCycle(Node* head) {",
     "    Node* tortoise = head;",
     "    Node* hare = head;",
@@ -771,8 +842,10 @@ const cCode = {
     "    }",
     "    return tortoise;",
     "}",
+    "// end function",
   ],
   linkedlist: [
+    "// <Functions for Single Linked Lists>",
     "struct Node {",
     "    int value;",
     "    struct Node* next;",
@@ -828,6 +901,7 @@ const cCode = {
     "    curr->next = curr->next->next;",
     "    return head;",
     "}",
+    "// end of functions",
   ],
 };
 
@@ -972,6 +1046,7 @@ const cppCode = {
     "}",
   ],
   linkedlist: [
+    "// <Functions for Single Linked Lists>",
     "struct Node {",
     "    int value;",
     "    Node* next;",
@@ -1027,8 +1102,10 @@ const cppCode = {
     "    curr->next = curr->next->next;",
     "    return head;",
     "}",
+    "// end of functions",
   ],
   doublylinkedlist: [
+    "// <Functions for Doubly Linked Lists>",
     "struct DNode {",
     "    int value;",
     "    DNode* next;",
@@ -1051,8 +1128,24 @@ const cppCode = {
     "    curr->next = newNode;",
     "    newNode->prev = curr;",
     "}",
+    "",
+    "void deleteFromBeginning(DNode*& head) {",
+    "    if (head) {",
+    "        head = head->next;",
+    "        if (head) head->prev = nullptr;",
+    "    }",
+    "}",
+    "",
+    "void deleteFromEnd(DNode*& head) {",
+    "    if (!head || !head->next) { head = nullptr; return; }",
+    "    DNode* curr = head;",
+    "    while (curr->next) curr = curr->next;",
+    "    curr->prev->next = nullptr;",
+    "}",
+    "// end of functions",
   ],
   circularlinkedlist: [
+    "// <Functions for Circular Linked Lists>",
     "struct Node {",
     "    int value;",
     "    Node* next;",
@@ -1072,8 +1165,31 @@ const cppCode = {
     "    curr->next = newNode;",
     "    head = newNode;",
     "}",
+    "",
+    "void insertAtEnd(Node*& head, int value) {",
+    "    Node* newNode = new Node(value);",
+    "    if (!head) {",
+    "        newNode->next = newNode;",
+    "        head = newNode;",
+    "        return;",
+    "    }",
+    "    Node* curr = head;",
+    "    while (curr->next != head) curr = curr->next;",
+    "    curr->next = newNode;",
+    "    newNode->next = head;",
+    "}",
+    "",
+    "void deleteFromBeginning(Node*& head) {",
+    "    if (head->next == head) { head = nullptr; return; }",
+    "    Node* curr = head;",
+    "    while (curr->next != head) curr = curr->next;",
+    "    head = head->next;",
+    "    curr->next = head;",
+    "}",
+    "// end of functions",
   ],
   tortoisehare: [
+    "// <Code for Tortoise-Hare Problem>",
     "bool hasCycle(Node* head) {",
     "    Node* tortoise = head;",
     "    Node* hare = head;",
@@ -1102,6 +1218,7 @@ const cppCode = {
     "    }",
     "    return tortoise;",
     "}",
+    "// end function",
   ],
 };
 
@@ -1255,6 +1372,7 @@ const javaCode = {
     "}",
   ],
   linkedlist: [
+    "// <Functions for Single Linked Lists>",
     "class Node {",
     "    int value;",
     "    Node next;",
@@ -1307,8 +1425,10 @@ const javaCode = {
     "    curr.next = curr.next.next;",
     "    return head;",
     "}",
+    "// end of functions",
   ],
   doublylinkedlist: [
+    "// <Functions for Doubly Linked Lists>",
     "class DNode {",
     "    int value;",
     "    DNode next, prev;",
@@ -1330,8 +1450,24 @@ const javaCode = {
     "    curr.next = newNode;",
     "    newNode.prev = curr;",
     "}",
+    "",
+    "void deleteFromBeginning() {",
+    "    if (head != null) {",
+    "        head = head.next;",
+    "        if (head != null) head.prev = null;",
+    "    }",
+    "}",
+    "",
+    "void deleteFromEnd() {",
+    "    if (head == null || head.next == null) { head = null; return; }",
+    "    DNode curr = head;",
+    "    while (curr.next != null) curr = curr.next;",
+    "    curr.prev.next = null;",
+    "}",
+    "// end of functions",
   ],
   circularlinkedlist: [
+    "// <Functions for Circular Linked Lists>",
     "class Node {",
     "    int value;",
     "    Node next;",
@@ -1351,8 +1487,31 @@ const javaCode = {
     "    curr.next = newNode;",
     "    head = newNode;",
     "}",
+    "",
+    "void insertAtEnd(int value) {",
+    "    Node newNode = new Node(value);",
+    "    if (head == null) {",
+    "        newNode.next = newNode;",
+    "        head = newNode;",
+    "        return;",
+    "    }",
+    "    Node curr = head;",
+    "    while (curr.next != head) curr = curr.next;",
+    "    curr.next = newNode;",
+    "    newNode.next = head;",
+    "}",
+    "",
+    "void deleteFromBeginning() {",
+    "    if (head.next == head) { head = null; return; }",
+    "    Node curr = head;",
+    "    while (curr.next != head) curr = curr.next;",
+    "    head = head.next;",
+    "    curr.next = head;",
+    "}",
+    "// end of functions",
   ],
   tortoisehare: [
+    "// <Code for Tortoise-Hare Problem>",
     "boolean hasCycle(Node head) {",
     "    Node tortoise = head;",
     "    Node hare = head;",
@@ -1381,6 +1540,7 @@ const javaCode = {
     "    }",
     "    return tortoise;",
     "}",
+    "// end function",
   ],
 };
 
@@ -1436,7 +1596,7 @@ function shouldHighlight({ language, algorithm, currentStep, index, code }) {
         return index === 9 || index === 10;
       if (
         currentStep.comparison ===
-          "Element not found - search space exhausted" ||
+        "Element not found - search space exhausted" ||
         currentStep.description?.includes("not found in array") ||
         currentStep.description?.startsWith("Binary Search Complete!") ||
         currentStep.notFound ||
@@ -1565,35 +1725,35 @@ function shouldHighlight({ language, algorithm, currentStep, index, code }) {
     }
     if (id === "linkedlist") {
       if (currentStep.description?.startsWith("Insert at beginning"))
-        return index >= 0 && index < 5;
+        return index >= 1 && index <= 5;
       if (currentStep.description?.startsWith("Insert at end"))
-        return index >= 6 && index < 14;
+        return index >= 7 && index <= 14;
       if (currentStep.description?.startsWith("Insert at index"))
-        return index >= 15 && index < 24;
+        return index >= 16 && index <= 24;
       if (currentStep.description?.startsWith("Delete from beginning"))
-        return index >= 25 && index <= 28;
+        return index >= 26 && index <= 29;
       if (currentStep.description?.startsWith("Delete from end"))
-        return index >= 30 && index <= 38;
+        return index >= 31 && index <= 39;
       if (currentStep.description?.startsWith("Delete at index"))
-        return index >= 40 && index < 47;
+        return index >= 41 && index <= 47;
     }
     if (id === "doublylinkedlist") {
       if (currentStep.description?.startsWith("Insert at beginning"))
-        return index >= 3 && index <= 9;
+        return index >= 4 && index <= 10;
       if (currentStep.description?.startsWith("Insert at end"))
-        return index >= 11 && index <= 19;
+        return index >= 12 && index <= 20;
       if (currentStep.description?.startsWith("Delete from beginning"))
-        return index >= 21 && index <= 26;
+        return index >= 22 && index <= 27;
       if (currentStep.description?.startsWith("Delete from end"))
-        return index >= 28 && index <= 30;
+        return index >= 29 && index <= 32;
     }
     if (id === "circularlinkedlist") {
       if (currentStep.description?.startsWith("Insert at beginning"))
-        return index >= 3 && index <= 13;
+        return index >= 4 && index <= 14;
       if (currentStep.description?.startsWith("Insert at end"))
-        return index >= 15 && index <= 24;
+        return index >= 16 && index <= 25;
       if (currentStep.description?.startsWith("Delete from beginning"))
-        return index >= 26 && index <= 32;
+        return index >= 27 && index <= 34;
     }
     if (id === "tortoisehare") {
       return index >= 0 && index < code.length;
@@ -1648,7 +1808,7 @@ function shouldHighlight({ language, algorithm, currentStep, index, code }) {
         return code[index].includes("right = mid - 1");
       if (
         currentStep.comparison ===
-          "Element not found - search space exhausted" ||
+        "Element not found - search space exhausted" ||
         currentStep.description?.includes("not found in array") ||
         currentStep.description?.startsWith("Binary Search Complete!") ||
         currentStep.notFound ||
@@ -1826,31 +1986,35 @@ function shouldHighlight({ language, algorithm, currentStep, index, code }) {
     }
     if (id === "linkedlist") {
       if (currentStep.description?.startsWith("Insert at beginning"))
-        return index >= 5 && index <= 8;
+        return index >= 6 && index <= 9;
       if (currentStep.description?.startsWith("Insert at end"))
-        return index >= 10 && index <= 18;
+        return index >= 11 && index <= 19;
       if (currentStep.description?.startsWith("Insert at index"))
-        return index >= 20 && index <= 29;
+        return index >= 21 && index <= 30;
       if (currentStep.description?.startsWith("Delete from beginning"))
-        return index >= 31 && index <= 34;
+        return index >= 32 && index <= 35;
       if (currentStep.description?.startsWith("Delete from end"))
-        return index >= 36 && index <= 45;
+        return index >= 37 && index <= 46;
       if (currentStep.description?.startsWith("Delete at index"))
-        return index >= 47 && index <= 54;
+        return index >= 48 && index <= 55;
     }
     if (id === "doublylinkedlist") {
       if (currentStep.description?.startsWith("Insert at beginning"))
-        return index >= 6 && index <= 12;
+        return index >= 7 && index <= 12;
       if (currentStep.description?.startsWith("Insert at end"))
-        return index >= 14 && index <= 22;
+        return index >= 14 && index <= 23;
       if (currentStep.description?.startsWith("Delete from beginning"))
-        return index >= 24 && index <= 28;
+        return index >= 25 && index <= 30;
+      if (currentStep.description?.startsWith("Delete from end"))
+        return index >= 32 && index <= 39;
     }
     if (id === "circularlinkedlist") {
       if (currentStep.description?.startsWith("Insert at beginning"))
-        return index >= 5 && index <= 15;
+        return index >= 6 && index <= 16;
       if (currentStep.description?.startsWith("Insert at end"))
-        return index >= 17 && index <= 27;
+        return index >= 18 && index <= 28;
+      if (currentStep.description?.startsWith("Delete from beginning"))
+        return index >= 30 && index <= 38;
     }
     if (id === "tortoisehare") {
       return index >= 0 && index < code.length;
@@ -1905,7 +2069,7 @@ function shouldHighlight({ language, algorithm, currentStep, index, code }) {
         return code[index].includes("right = mid - 1;");
       if (
         currentStep.comparison ===
-          "Element not found - search space exhausted" ||
+        "Element not found - search space exhausted" ||
         currentStep.description?.includes("not found in array") ||
         currentStep.description?.startsWith("Binary Search Complete!") ||
         currentStep.notFound ||
@@ -2078,27 +2242,35 @@ function shouldHighlight({ language, algorithm, currentStep, index, code }) {
     }
     if (id === "linkedlist") {
       if (currentStep.description?.startsWith("Insert at beginning"))
-        return index >= 5 && index <= 10;
+        return index >= 6 && index <= 11;
       if (currentStep.description?.startsWith("Insert at end"))
-        return index >= 12 && index <= 21;
+        return index >= 13 && index <= 22;
       if (currentStep.description?.startsWith("Insert at index"))
-        return index >= 23 && index <= 32;
+        return index >= 24 && index <= 33;
       if (currentStep.description?.startsWith("Delete from beginning"))
-        return index >= 34 && index <= 37;
+        return index >= 35 && index <= 38;
       if (currentStep.description?.startsWith("Delete from end"))
-        return index >= 39 && index <= 46;
+        return index >= 40 && index <= 47;
       if (currentStep.description?.startsWith("Delete at index"))
-        return index >= 48 && index <= 54;
+        return index >= 49 && index <= 55;
     }
     if (id === "doublylinkedlist") {
       if (currentStep.description?.startsWith("Insert at beginning"))
         return index >= 7 && index <= 13;
       if (currentStep.description?.startsWith("Insert at end"))
         return index >= 15 && index <= 23;
+      if (currentStep.description?.startsWith("Delete from beginning"))
+        return index >= 24 && index <= 29;
+      if (currentStep.description?.startsWith("Delete from end"))
+        return index >= 31 && index <= 36;
     }
     if (id === "circularlinkedlist") {
       if (currentStep.description?.startsWith("Insert at beginning"))
         return index >= 6 && index <= 18;
+      if (currentStep.description?.startsWith("Insert at end"))
+        return index >= 21 && index <= 32;
+      if (currentStep.description?.startsWith("Delete from beginning"))
+        return index >= 34 && index <= 40;
     }
     if (id === "tortoisehare") {
       return index >= 0 && index < code.length;
@@ -2153,7 +2325,7 @@ function shouldHighlight({ language, algorithm, currentStep, index, code }) {
         return code[index].includes("right = mid - 1;");
       if (
         currentStep.comparison ===
-          "Element not found - search space exhausted" ||
+        "Element not found - search space exhausted" ||
         currentStep.description?.includes("not found in array") ||
         currentStep.description?.startsWith("Binary Search Complete!") ||
         currentStep.notFound ||
@@ -2336,27 +2508,35 @@ function shouldHighlight({ language, algorithm, currentStep, index, code }) {
     }
     if (id === "linkedlist") {
       if (currentStep.description?.startsWith("Insert at beginning"))
-        return index >= 5 && index <= 10;
+        return index >= 7 && index <= 11;
       if (currentStep.description?.startsWith("Insert at end"))
-        return index >= 12 && index <= 19;
+        return index >= 13 && index <= 20;
       if (currentStep.description?.startsWith("Insert at index"))
-        return index >= 21 && index <= 29;
+        return index >= 22 && index <= 30;
       if (currentStep.description?.startsWith("Delete from beginning"))
-        return index >= 31 && index <= 34;
+        return index >= 32 && index <= 35;
       if (currentStep.description?.startsWith("Delete from end"))
-        return index >= 36 && index <= 43;
+        return index >= 37 && index <= 44;
       if (currentStep.description?.startsWith("Delete at index"))
-        return index >= 45 && index <= 51;
+        return index >= 46 && index <= 52;
     }
     if (id === "doublylinkedlist") {
       if (currentStep.description?.startsWith("Insert at beginning"))
         return index >= 6 && index <= 11;
       if (currentStep.description?.startsWith("Insert at end"))
         return index >= 13 && index <= 20;
+      if (currentStep.description?.startsWith("Delete from beginning"))
+        return index >= 23 && index <= 28;
+      if (currentStep.description?.startsWith("Delete from end"))
+        return index >= 30 && index <= 35;
     }
     if (id === "circularlinkedlist") {
       if (currentStep.description?.startsWith("Insert at beginning"))
         return index >= 6 && index <= 18;
+      if (currentStep.description?.startsWith("Insert at end"))
+        return index >= 20 && index <= 31;
+      if (currentStep.description?.startsWith("Delete from beginning"))
+        return index >= 33 && index <= 39;
     }
     if (id === "tortoisehare") {
       return index >= 0 && index < code.length;
@@ -2410,7 +2590,7 @@ function shouldHighlight({ language, algorithm, currentStep, index, code }) {
         return code[index].includes("right = mid - 1;");
       if (
         currentStep.comparison ===
-          "Element not found - search space exhausted" ||
+        "Element not found - search space exhausted" ||
         currentStep.description?.includes("not found in array") ||
         currentStep.description?.startsWith("Binary Search Complete!") ||
         currentStep.notFound ||
@@ -2605,27 +2785,35 @@ function shouldHighlight({ language, algorithm, currentStep, index, code }) {
     }
     if (id === "linkedlist") {
       if (currentStep.description?.startsWith("Insert at beginning"))
-        return index >= 5 && index <= 10;
+        return index >= 6 && index <= 11;
       if (currentStep.description?.startsWith("Insert at end"))
-        return index >= 12 && index <= 21;
+        return index >= 13 && index <= 22;
       if (currentStep.description?.startsWith("Insert at index"))
-        return index >= 23 && index <= 32;
+        return index >= 24 && index <= 33;
       if (currentStep.description?.startsWith("Delete from beginning"))
-        return index >= 34 && index <= 37;
+        return index >= 35 && index <= 38;
       if (currentStep.description?.startsWith("Delete from end"))
-        return index >= 39 && index <= 46;
+        return index >= 40 && index <= 47;
       if (currentStep.description?.startsWith("Delete at index"))
-        return index >= 48 && index <= 54;
+        return index >= 49 && index <= 55;
     }
     if (id === "doublylinkedlist") {
       if (currentStep.description?.startsWith("Insert at beginning"))
         return index >= 7 && index <= 13;
       if (currentStep.description?.startsWith("Insert at end"))
         return index >= 15 && index <= 24;
+      if (currentStep.description?.startsWith("Delete from beginning"))
+        return index >= 24 && index <= 29;
+      if (currentStep.description?.startsWith("Delete from end"))
+        return index >= 31 && index <= 36;
     }
     if (id === "circularlinkedlist") {
       if (currentStep.description?.startsWith("Insert at beginning"))
         return index >= 6 && index <= 18;
+      if (currentStep.description?.startsWith("Insert at end"))
+        return index >= 21 && index <= 32;
+      if (currentStep.description?.startsWith("Delete from beginning"))
+        return index >= 34 && index <= 40;
     }
     if (id === "tortoisehare") {
       return index >= 0 && index < code.length;
