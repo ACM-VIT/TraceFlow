@@ -1,21 +1,89 @@
-<!doctype html>
+---
+import "../styles/global.css";
+const { title } = Astro.props;
+---
 <html lang="en">
-	<head>
-		<meta charset="UTF-8" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>TraceFlow</title>
-	</head>
-	<body>
-		<slot />
-	</body>
-</html>
+  <head>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <meta charset="utf-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width" />
+    <meta name="generator" content={Astro.generator} />
+    <title>{title}</title>
+  </head>
 
-<style>
-	html,
-	body {
-		margin: 0;
-		width: 100%;
-		height: 100%;
-	}
-</style>
+  <body class="flex flex-col justify-center items-center bg-[#141414]">
+    <a href="/">
+      <img
+        src="assets/logo.svg"
+        class="fixed top-4 left-7 w-[min(80px,7vw)]"
+        alt="TraceFlow"
+      />
+    </a>
+
+    <div class="fixed inset-0 z-[-5] overflow-hidden">
+      <div
+        id="bg-layer-1"
+        class="absolute w-[150%] rounded-[50%] bg-gradient-to-l from-[rgba(49,49,78,0.10)] to-[rgba(33,33,56,0.10)] aspect-[1995/1345] left-1/2 transform -translate-x-1/2"
+      >
+      </div>
+      <div
+        id="bg-layer-2"
+        class="absolute w-[150%] rounded-[50%] bg-gradient-to-l from-[rgba(49,49,78,0.10)] to-[rgba(33,33,56,0.10)] aspect-[2338/1643] left-1/2 transform -translate-x-1/2"
+      >
+      </div>
+    </div>
+
+    <slot />
+    <footer class="w-full text-center py-4 bg-transparent text-white">
+      Made with &hearts; by ACM-VIT | TraceFlow
+    </footer>
+    <script>
+      import { gsap } from "gsap";
+      import { ScrollTrigger } from "gsap/ScrollTrigger";
+      gsap.registerPlugin(ScrollTrigger);
+
+      window.addEventListener("DOMContentLoaded", () => {
+        const documentHeight = Math.max(
+          document.body.scrollHeight,
+          document.body.offsetHeight,
+          document.documentElement.clientHeight,
+          document.documentElement.scrollHeight,
+          document.documentElement.offsetHeight
+        );
+
+        const scrollDistance = documentHeight - window.innerHeight;
+        const layer1 = document.getElementById("bg-layer-1")!;
+        const layer2 = document.getElementById("bg-layer-2")!;
+        const layer1Height = layer1.offsetHeight;
+        const layer2Height = layer2.offsetHeight;
+
+        gsap.set("#bg-layer-1", { top: `-${layer1Height * 0.65}px` });
+        gsap.set("#bg-layer-2", {
+          top: `${window.innerHeight + layer2Height * 0.2}px`,
+        });
+
+        gsap.to("#bg-layer-1", {
+          y: -scrollDistance * 0.4,
+          scrollTrigger: {
+            trigger: "body",
+            start: "top top",
+            end: "bottom bottom",
+            scrub: 2,
+          },
+        });
+
+        gsap.to("#bg-layer-2", {
+          y: -scrollDistance * 0.4,
+          scrollTrigger: {
+            trigger: "body",
+            start: "top top",
+            end: "bottom bottom",
+            scrub: 2,
+          },
+        });
+      });
+    </script>
+  </body>
+</html>

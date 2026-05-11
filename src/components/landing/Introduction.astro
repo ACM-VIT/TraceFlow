@@ -1,0 +1,30 @@
+---
+---
+<div
+  class="flex flex-col items-center justify-top h-100vh text-white w-[90%] sm:w-[80%] md:w-[60%] p-5 sm:p-10 md:p-20"
+>
+  <h1
+    class="font-montserrat font-extrabold text-[250%] sm:text-[350%] md:text-[450%] p-[5%] [text-shadow:0px_4px_4px_#6745EB]"
+  >
+    TraceFlow
+  </h1>
+  <p
+    class="font-poppins text-[150%] sm:text-[100%] md:text-[150%] items-center text-center"
+  >
+    Understand data structures and algorithms through interactive visualizations
+    with beautiful animations and step-by-step execution
+  </p>
+</div>
+
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    const btn = document.getElementById("explore-button");
+    const section = document.getElementById("outerContainer");
+
+    if (btn && section) {
+      btn.addEventListener("click", () => {
+        section.scrollIntoView({ behavior: "smooth" });
+      });
+    }
+  });
+</script>
