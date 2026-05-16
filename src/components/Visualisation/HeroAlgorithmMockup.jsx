@@ -1,5 +1,9 @@
 export default function HeroAlgorithmMockup() {
-  const values = [12, 21, 43, 23, 17, 32, 29, 16, 45, 5, 18, 22, 28, 35, 42, 45,19, 21, 48, 39, 37, 24, 29, 26];
+  const values = [
+    12, 21, 43, 23, 17, 32, 29, 16,
+    45, 5, 18, 22, 28, 35, 42, 45,
+    19, 21, 48, 39, 37, 24, 29, 26,
+  ];
 
   return (
     <div className="absolute inset-0 flex items-end justify-center overflow-hidden opacity-20 px-12">
